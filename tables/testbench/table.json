@@ -1,0 +1,68 @@
+{
+  "formatVersion": 1,
+  "id": "testbench",
+  "title": "Test Bench",
+  "description": "Our own small table for tuning the physics.",
+  "era": "solidState",
+  "playfield": { "width": 514, "length": 1067 },
+  "theme": { "playfield": "#27424a", "playfieldEdge": "#13242b", "accent": "#ffb347", "cabinet": "#a5522d" },
+  "parts": [
+    { "type": "wall", "id": "leftWall", "path": [[6, 815], [6, 196], [176, 78]], "material": "wood" },
+    { "type": "wall", "id": "laneDivider", "path": [[474, 45], [474, 800]], "material": "wood" },
+    { "type": "wall", "id": "rightApron", "path": [[474, 196], [304, 78]], "material": "wood" },
+    { "type": "wall", "id": "rightWall", "path": [[511, 815], [511, 45], [474, 45]], "material": "wood" },
+    { "type": "arc", "id": "topArc", "center": [258.5, 815], "arcRadius": 252.5, "from": 0, "to": 180 },
+    { "type": "gate", "id": "topGate", "a": [160, 930], "b": [112, 1018], "pass": [1, 0.4] },
+    { "type": "gate", "id": "laneGate", "a": [474, 800], "b": [510, 848], "pass": [-0.2, 1] },
+    { "type": "plunger", "id": "plunger", "pos": [493, 62], "mode": "manual", "speed": 3.3, "switch": "shooterLane" },
+    { "type": "drain", "id": "drain", "y": 48 },
+
+    { "type": "flipper", "id": "flipperL", "side": "left", "pos": [154, 194] },
+    { "type": "flipper", "id": "flipperR", "side": "right", "pos": [326, 194] },
+    { "type": "wall", "id": "guideL", "path": [[42, 330], [42, 267], [143, 209]] },
+    { "type": "wall", "id": "guideR", "path": [[438, 330], [438, 267], [337, 209]] },
+    { "type": "slingshot", "id": "slingL", "a": [80, 355], "b": [130, 264], "c": [80, 298], "switch": "slingL" },
+    { "type": "slingshot", "id": "slingR", "a": [350, 264], "b": [400, 355], "c": [400, 298], "switch": "slingR" },
+    { "type": "rollover", "id": "inL", "pos": [59, 310], "size": [12, 10], "switch": "inL" },
+    { "type": "rollover", "id": "inR", "pos": [421, 310], "size": [12, 10], "switch": "inR" },
+    { "type": "rollover", "id": "outL", "pos": [23, 300], "size": [12, 10], "switch": "outL" },
+    { "type": "rollover", "id": "outR", "pos": [457, 300], "size": [12, 10], "switch": "outR" },
+
+    { "type": "popBumper", "id": "bumper1", "pos": [185, 800], "switch": "bumper1" },
+    { "type": "popBumper", "id": "bumper2", "pos": [300, 800], "switch": "bumper2" },
+    { "type": "popBumper", "id": "bumper3", "pos": [243, 712], "switch": "bumper3" },
+
+    { "type": "targetBank", "id": "bank", "a": [30, 470], "b": [62, 570], "switches": ["bank1", "bank2", "bank3"], "color": "#ff5c5c" },
+    { "type": "wall", "path": [[6, 440], [26, 455]], "material": "rubber" },
+    { "type": "wall", "path": [[64, 582], [6, 690]], "material": "rubber" },
+    { "type": "target", "id": "tA", "a": [446, 480], "b": [434, 510], "switch": "tA", "color": "#7cd3ff" },
+    { "type": "target", "id": "tB", "a": [430, 522], "b": [418, 552], "switch": "tB", "color": "#7cd3ff" },
+    { "type": "wall", "path": [[474, 450], [452, 466]], "material": "rubber" },
+    { "type": "wall", "path": [[474, 775], [340, 728]], "material": "metal" },
+    { "type": "wall", "path": [[414, 566], [414, 690]], "material": "metal" },
+    { "type": "kicker", "id": "saucer", "pos": [130, 655], "switch": "saucer", "captureRadius": 14, "eject": { "velocity": [0.3, -0.9, 0] } },
+    { "type": "post", "pos": [104, 668] },
+    { "type": "post", "pos": [156, 668] },
+
+    { "type": "wall", "id": "spinnerPost", "path": [[60, 700], [60, 800]] },
+    { "type": "spinner", "id": "spinner", "a": [8, 750], "b": [58, 750], "switch": "spinner" },
+    { "type": "ramp", "id": "ramp", "width": 52, "wireFrom": 0.42, "color": "#ffb347", "path": [[352, 600, 0], [368, 690, 24], [378, 790, 55], [360, 880, 74], [250, 950, 78], [120, 900, 74], [50, 760, 66], [40, 600, 56], [53, 430, 45], [60, 368, 42]], "switches": [{ "at": 0.06, "switch": "rampEnter" }, { "at": 0.5, "switch": "rampMade" }] }
+  ],
+  "lamps": [
+    { "id": "bank1", "pos": [66, 478], "color": "#ff6b6b" },
+    { "id": "bank2", "pos": [77, 511], "color": "#ff6b6b" },
+    { "id": "bank3", "pos": [87, 544], "color": "#ff6b6b" },
+    { "id": "jackpot", "pos": [335, 560], "shape": "arrow", "size": 14, "angle": 8, "color": "#ffb347" },
+    { "id": "saucerLit", "pos": [140, 610], "shape": "arrow", "size": 12, "color": "#7cff9b" },
+    { "id": "x2", "pos": [205, 330], "color": "#9ad7ff", "label": "2X" },
+    { "id": "x3", "pos": [243, 345], "color": "#9ad7ff", "label": "3X" },
+    { "id": "x4", "pos": [281, 330], "color": "#9ad7ff", "label": "4X" },
+    { "id": "shootAgain", "pos": [240, 110], "size": 12, "color": "#ff8a3c" }
+  ],
+  "decals": [
+    { "kind": "circle", "pos": [240, 420], "radius": 78, "color": "#315761" },
+    { "kind": "circle", "pos": [240, 420], "radius": 78, "color": "#ffb347", "ring": 3 },
+    { "kind": "text", "pos": [240, 430], "text": "TEST", "size": 34, "color": "#ffe2b0" },
+    { "kind": "text", "pos": [240, 398], "text": "BENCH", "size": 26, "color": "#ffb347" }
+  ]
+}

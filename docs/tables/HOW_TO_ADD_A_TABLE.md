@@ -1,0 +1,24 @@
+# How to add a table
+
+1. Copy `tables/_template` to `tables/<id>` (lower-case letters, digits, hyphens). Use our own name, never a real machine's. Set `id` and `title` in `table.json`. It shows up in the menu at once.
+2. Write `docs/tables/<id>.md` in our own words: layout, what feeds what, scoring.
+3. Build the layout in `table.json`. Millimetres; x to the right, y towards the back, origin at the front left corner.
+4. Run `pnpm shots <id>`: can each shot be made from the right flipper?
+5. Write `rules.ts`: handlers for `switch:<id>`, `timer:<name>`, `input:left`, `input:right`, `input:launch`.
+6. Run `pnpm sim <id> 100`: is every switch hit, and is nothing stuck?
+7. Add `rules.test.ts` with a test per rule, and run `pnpm check`.
+
+## Parts
+
+| Type | For |
+|---|---|
+| `wall`, `arc`, `post` | Guides, rubbers, orbits |
+| `flipper`, `plunger`, `drain` | The basics. Exactly one plunger and one drain |
+| `popBumper`, `slingshot` | Kick by themselves |
+| `target`, `dropTarget`, `targetBank` | Standing, dropping, motorised row |
+| `rollover`, `spinner`, `gate` | Lanes, spinner, one-way gate |
+| `kicker` | Hole or scoop. Throws the ball out with a speed, out of another place (`from`), or onto a ramp |
+| `ramp` | Ramp and wire rail in one, with switches and an optional diverter to a kicker |
+| `decor` | Looks only: saucer, box, dome, figure |
+
+All fields and defaults are in `packages/format/src/schema.ts`. If a table needs something that isn't there, add a **general** part to `format`, `sim` and `render`; never a special case for one table.

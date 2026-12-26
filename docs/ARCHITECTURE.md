@@ -1,0 +1,39 @@
+# Architecture
+
+What is built. The reasons are in `PLAN.md`.
+
+```
+keys / touch ─► apps/web ─► Game.step()   once per millisecond
+                              ├─ World.advance()        physics → events
+                              ├─ RulesRuntime.handle()  events  → commands
+                              └─ World.apply()          commands → coils, balls
+Game.snapshot() ─► TableView (Three.js)     Game.view() ─► dot-matrix display
+events + commands ─► Sound, lamps
+```
+
+| Package | Main contents |
+|---|---|
+| `format` | `schema.ts` every part type and physics value; `validate.ts` readable errors; `contracts.ts` events, commands, snapshots |
+| `sim` | `world.ts` balls, walls, flippers, parts; `rampPath.ts`; `simMath.ts` sine, cosine, random numbers |
+| `rules` | `defineRules`, `RulesRuntime`: players, balls, ball save, bonus, tilt, timers, lamps |
+| `game` | `Game`, `defineTable`, `replay`, `AutoPlayer` |
+| `render` | `view.ts` builds any table from its data; `art.ts` draws the playfield |
+| `audio` | Generated sounds |
+| `apps/web` | Menu, input, display, tuning panel. Finds tables by itself (`tables.ts`) |
+
+## Good to know
+
+- **Units:** table files in mm and degrees; `World` in metres; snapshots in mm.
+- **Walls** have a height. A ball above it passes over. Default 38 mm, so ramps must be above about 40 mm where balls pass below.
+- **Ramps:** a ball that rolls into the entrance follows the centre line (`onRamp`) until it leaves at an end. The low part acts as a wall for other balls.
+- **Kickers** hold balls until the rules fire them. Always start a timer in the switch handler, or the ball stays there.
+- **Gates** let balls through one way. The coil `enable` opens them both ways.
+- **Stuck balls:** no switch for 12 s, or a ball within 6 cm of one spot for 15 s, starts a ball search. It fires all kickers, drops the banks for a moment and nudges the balls.
+- **Lamps** are never switched directly. `lamps()` works out all lit lamps from the state; the runtime sends the changes.
+- **Rules state** is plain JSON, one per player.
+- **After a stall** the game loses time instead of catching up.
+- **Colours and scores** of a table: its `theme` and `decals`; high scores and tuning live in the browser's local storage.
+
+## Tool versions
+
+TypeScript 7.1.2 · Vite 8.4.6 · Vitest 5.1.2 · Biome 2.6.11 · Three.js 0.188.0 · Zod 4.6.7 · tsx 4.23.16 · pnpm 10.28.0 · Node ≥ 22

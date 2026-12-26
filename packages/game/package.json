@@ -1,0 +1,14 @@
+{
+  "name": "@bumpers/game",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@bumpers/format": "workspace:*",
+    "@bumpers/sim": "workspace:*",
+    "@bumpers/rules": "workspace:*"
+  }
+}

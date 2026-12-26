@@ -1,0 +1,71 @@
+import type { InputEdge, PartOf } from "@bumpers/format";
+import { cos, Rng, rad, sin } from "@bumpers/sim";
+import type { Game } from "./index";
+
+/** Plays by itself: flips when a ball rolls over a random spot of a flipper. For testing. */
+export class AutoPlayer {
+  private readonly rng: Rng;
+  private readonly game: Game;
+  private readonly hands: {
+    part: PartOf<"flipper">;
+    spot: number;
+    upUntil: number;
+    ready: number;
+  }[];
+  private step = 0;
+  private launchAt = 0;
+  private pulling = false;
+
+  constructor(game: Game, seed: number) {
+    this.game = game;
+    this.rng = new Rng(seed);
+    this.hands = game.module.table.parts
+      .filter((p) => p.type === "flipper")
+      .map((part) => ({ part, spot: 40, upUntil: 0, ready: 0 }));
+  }
+
+  next(): InputEdge[] {
+    this.step++;
+    const out: InputEdge[] = [];
+    const { world, rules } = this.game;
+    if (rules.state.phase === "attract" && this.step % 500 === 1) {
+      out.push({ key: "start", down: true }, { key: "start", down: false });
+    }
+    if (this.pulling && this.step >= this.launchAt) {
+      out.push({ key: "launch", down: false });
+      this.pulling = false;
+      this.launchAt = this.step + 1500;
+    } else if (!this.pulling && world.waitingForLaunch && this.step >= this.launchAt + 500) {
+      out.push({ key: "launch", down: true });
+      this.pulling = true;
+      this.launchAt = this.step + 650 + Math.round(this.rng.next() * 350);
+    }
+    for (const hand of this.hands) {
+      const { part } = hand;
+      if (hand.upUntil > 0) {
+        if (this.step < hand.upUntil) continue;
+        out.push({ key: part.side, down: false });
+        hand.upUntil = 0;
+        hand.ready = this.step + 120;
+        hand.spot = 18 + this.rng.next() * 52;
+        continue;
+      }
+      if (this.step < hand.ready) continue;
+      const m = part.side === "left" ? 1 : -1;
+      const ux = cos(rad(part.restDeg)) * m;
+      const uy = sin(rad(part.restDeg));
+      const hit = world.balls.some((b) => {
+        if (b.z > 0.03 || b.onRamp || b.heldBy) return false;
+        const dx = b.x * 1000 - part.pos[0];
+        const dy = b.y * 1000 - part.pos[1];
+        const along = dx * ux + dy * uy;
+        const above = (-dx * uy + dy * ux) * m;
+        return along > hand.spot && along < part.length + 14 && above > 0 && above < 34;
+      });
+      if (!hit) continue;
+      out.push({ key: part.side, down: true });
+      hand.upUntil = this.step + 110 + Math.round(this.rng.next() * 80);
+    }
+    return out;
+  }
+}

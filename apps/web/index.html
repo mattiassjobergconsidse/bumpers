@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Bumpers</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+    <canvas id="display" width="768" height="192" role="img" aria-label="Score"></canvas>
+    <div id="corner" hidden>
+      <button type="button" id="camera"></button>
+      <button type="button" id="tune"></button>
+      <button type="button" id="pause"></button>
+    </div>
+    <button type="button" id="action" hidden></button>
+    <aside id="tuning" hidden></aside>
+    <main id="menu"></main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

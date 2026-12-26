@@ -1,0 +1,287 @@
+import * as z from "zod";
+
+/** Table files use millimetres and degrees. Origin: lower-left corner of the playfield. */
+const vec2 = z.tuple([z.number(), z.number()]);
+const vec3 = z.tuple([z.number(), z.number(), z.number()]);
+const id = z.string().min(1);
+
+export const materialSchema = z.enum(["metal", "rubber", "wood", "plastic"]);
+export type Material = z.infer<typeof materialSchema>;
+
+/** Physics values. Every one can be overridden per table and changed live in the tuning panel. */
+export const physicsSchema = z.object({
+  slopeDeg: z.number().default(6.5),
+  /** Loss from rolling, m/s². */
+  rollingDrag: z.number().default(0.06),
+  floorFriction: z.number().default(0.2),
+  /** Bounce of each material at low speed (0–1). */
+  bounceMetal: z.number().default(0.4),
+  bounceRubber: z.number().default(0.72),
+  bounceWood: z.number().default(0.35),
+  bouncePlastic: z.number().default(0.45),
+  /** How quickly bounce drops with impact speed: e = e0 / (1 + falloff · v). */
+  bounceFalloff: z.number().default(0.18),
+  wallFriction: z.number().default(0.15),
+  flipperBounce: z.number().default(0.62),
+  flipperBounceFalloff: z.number().default(0.35),
+  flipperFriction: z.number().default(0.5),
+  /** Time for a full flipper stroke, ms. Shorter = stronger. */
+  flipperStrokeMs: z.number().default(23),
+  flipperReturnMs: z.number().default(60),
+  /** Rotational inertia of flipper + plunger, kg·m². Lower = softer when a ball hits it. */
+  flipperInertia: z.number().default(0.0011),
+  rampDrag: z.number().default(0.12),
+  nudgeStrength: z.number().default(0.28),
+});
+export type Physics = z.infer<typeof physicsSchema>;
+
+const wall = z.object({
+  type: z.literal("wall"),
+  id: id.optional(),
+  /** Points of a polyline. */
+  path: z.array(vec2).min(2),
+  closed: z.boolean().default(false),
+  radius: z.number().default(2),
+  height: z.number().default(38),
+  material: materialSchema.default("metal"),
+  /** Hidden walls collide but are not drawn. */
+  hidden: z.boolean().default(false),
+});
+const arc = z.object({
+  type: z.literal("arc"),
+  id: id.optional(),
+  center: vec2,
+  arcRadius: z.number().positive(),
+  /** Degrees counter-clockwise from the +x axis. */
+  from: z.number(),
+  to: z.number(),
+  radius: z.number().default(2),
+  height: z.number().default(38),
+  material: materialSchema.default("metal"),
+});
+const post = z.object({
+  type: z.literal("post"),
+  id: id.optional(),
+  pos: vec2,
+  radius: z.number().default(5),
+  height: z.number().default(30),
+  material: materialSchema.default("rubber"),
+});
+const flipper = z.object({
+  type: z.literal("flipper"),
+  id,
+  side: z.enum(["left", "right"]),
+  pos: vec2,
+  /** Pivot centre to tip centre. */
+  length: z.number().default(64),
+  baseRadius: z.number().default(11),
+  tipRadius: z.number().default(6.5),
+  /** Angle at rest, degrees from horizontal (negative = tip hangs down). */
+  restDeg: z.number().default(-30),
+  strokeDeg: z.number().default(50),
+});
+const popBumper = z.object({
+  type: z.literal("popBumper"),
+  id,
+  pos: vec2,
+  radius: z.number().default(24),
+  /** Outgoing speed, m/s. */
+  strength: z.number().default(1.35),
+  switch: id,
+});
+const slingshot = z.object({
+  type: z.literal("slingshot"),
+  id,
+  /** Triangle: the kicking face runs from a to b, c is the outer corner. */
+  a: vec2,
+  b: vec2,
+  c: vec2,
+  strength: z.number().default(1.5),
+  switch: id,
+});
+const target = z.object({
+  type: z.literal("target"),
+  id,
+  a: vec2,
+  b: vec2,
+  switch: id,
+  color: z.string().optional(),
+});
+const dropTarget = z.object({
+  type: z.literal("dropTarget"),
+  id,
+  a: vec2,
+  b: vec2,
+  switch: id,
+  color: z.string().optional(),
+});
+/** A row of standing targets that a motor can lower below the playfield. */
+const targetBank = z.object({
+  type: z.literal("targetBank"),
+  id,
+  a: vec2,
+  b: vec2,
+  switches: z.array(id).min(1),
+  moveMs: z.number().default(700),
+  color: z.string().optional(),
+});
+const rollover = z.object({
+  type: z.literal("rollover"),
+  id,
+  pos: vec2,
+  /** Half size of the sensing area. */
+  size: vec2.default([14, 10]),
+  switch: id,
+  hidden: z.boolean().default(false),
+});
+/** One-way gate. The coil "enable" opens it in both directions. */
+const gate = z.object({
+  type: z.literal("gate"),
+  id,
+  a: vec2,
+  b: vec2,
+  /** Direction in which balls may pass. */
+  pass: vec2,
+});
+const spinner = z.object({
+  type: z.literal("spinner"),
+  id,
+  a: vec2,
+  b: vec2,
+  switch: id,
+});
+/** A hole or scoop that holds a ball until its coil fires. */
+const kicker = z.object({
+  type: z.literal("kicker"),
+  id,
+  pos: vec2,
+  captureRadius: z.number().default(15),
+  switch: id,
+  enabled: z.boolean().default(true),
+  /** False for a kicker that only gets balls from a ramp diverter. */
+  onPlayfield: z.boolean().default(true),
+  eject: z.union([
+    /** Metres per second. */
+    z.object({
+      velocity: vec3,
+      jitter: z.number().default(0.05),
+      /** Where the ball comes out, if not where it went in (a tunnel under the playfield). */
+      from: vec2.optional(),
+    }),
+    z.object({ ramp: id, at: z.number(), speed: z.number() }),
+  ]),
+});
+const ramp = z.object({
+  type: z.literal("ramp"),
+  id,
+  /** Centre line; a smooth curve is drawn through the points. First point = entrance. */
+  path: z.array(vec3).min(2),
+  width: z.number().default(48),
+  /** From this fraction of the length the ramp is drawn as a wire rail. */
+  wireFrom: z.number().default(1),
+  /** Switches along the ramp, at fractions of its length. */
+  switches: z.array(z.object({ at: z.number(), switch: id })).default([]),
+  /** When its coil is enabled, balls reaching `at` drop into a kicker. */
+  diverter: z.object({ id, at: z.number(), to: id }).optional(),
+  color: z.string().optional(),
+});
+const plunger = z.object({
+  type: z.literal("plunger"),
+  id,
+  pos: vec2,
+  mode: z.enum(["manual", "auto"]).default("manual"),
+  /** Full-strength launch speed, m/s. */
+  speed: z.number().default(3),
+  switch: id.optional(),
+});
+const drain = z.object({ type: z.literal("drain"), id, y: z.number() });
+/** Visual only. */
+const decor = z.object({
+  type: z.literal("decor"),
+  id: id.optional(),
+  shape: z.enum(["saucer", "box", "dome", "figure"]),
+  pos: vec3,
+  size: vec3,
+  color: z.string().default("#888888"),
+  /** Shakes while this lamp is on. */
+  shakeWith: id.optional(),
+});
+
+export const partSchema = z.discriminatedUnion("type", [
+  wall,
+  arc,
+  post,
+  flipper,
+  popBumper,
+  slingshot,
+  target,
+  dropTarget,
+  targetBank,
+  rollover,
+  gate,
+  spinner,
+  kicker,
+  ramp,
+  plunger,
+  drain,
+  decor,
+]);
+export type Part = z.infer<typeof partSchema>;
+export type PartOf<T extends Part["type"]> = Extract<Part, { type: T }>;
+
+export const lampSchema = z.object({
+  id,
+  pos: vec2,
+  shape: z.enum(["round", "arrow", "bar"]).default("round"),
+  size: z.number().default(9),
+  /** Rotation in degrees; 0 points up the table. */
+  angle: z.number().default(0),
+  color: z.string().default("#ffd76a"),
+  label: z.string().optional(),
+});
+export type Lamp = z.infer<typeof lampSchema>;
+
+const decal = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("poly"), points: z.array(vec2).min(3), color: z.string() }),
+  z.object({
+    kind: z.literal("circle"),
+    pos: vec2,
+    radius: z.number(),
+    color: z.string(),
+    ring: z.number().optional(),
+  }),
+  z.object({
+    kind: z.literal("text"),
+    pos: vec2,
+    text: z.string(),
+    size: z.number(),
+    color: z.string(),
+    angle: z.number().default(0),
+  }),
+]);
+
+export const tableSchema = z.object({
+  formatVersion: z.literal(1),
+  id: z.string().regex(/^[a-z0-9-]+$/, "use lower-case letters, digits and hyphens"),
+  title: z.string(),
+  description: z.string().default(""),
+  era: z.enum(["em", "solidState", "dmd", "video"]),
+  playfield: z.object({ width: z.number().positive(), length: z.number().positive() }),
+  ball: z.object({ diameter: z.number(), massG: z.number() }).default({ diameter: 27, massG: 80 }),
+  physics: physicsSchema.partial().default({}),
+  theme: z
+    .object({
+      playfield: z.string().default("#20303c"),
+      playfieldEdge: z.string().default("#101820"),
+      wall: z.string().default("#b9c4cc"),
+      accent: z.string().default("#ff8a3c"),
+      rubber: z.string().default("#e8e4d8"),
+      flipper: z.string().default("#f5f2e8"),
+      cabinet: z.string().default("#2f8f4e"),
+    })
+    .prefault({}),
+  parts: z.array(partSchema),
+  lamps: z.array(lampSchema).default([]),
+  decals: z.array(decal).default([]),
+});
+export type TableData = z.infer<typeof tableSchema>;

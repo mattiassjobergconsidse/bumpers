@@ -1,0 +1,59 @@
+# Progress log
+
+Append-only. Newest entry last. Each entry: date, phase, what was done, deviations from the plan, known issues, tips for the next agent.
+
+---
+
+## 2026-12-25 — Phase 0 (started)
+
+- **Done:** `PLAN.md` revision 1, folder structure, repo base files, first `AGENTS.md`.
+- **Not done:** no packages, dependencies or code. No git repo yet.
+- **Next:** the rest of Phase 0. Adapt the tooling configs from `C:\wamp64\www\brew`.
+- **Open:** the owner's list of real machines (D-2) is missing. It isn't needed until Phase 9.
+
+---
+
+## 2026-12-25 — Plan revision 2
+
+- **Owner decisions:** the game is private and runs locally (D-3); ten reference machines chosen (D-2).
+- **Plan changes:** GitHub Pages and deploy removed. Advanced components moved from Phase 11 to Phase 9, because every chosen machine needs them. The first real table is now Phases 10–11 and the rest are in the new Phase 16. The idea of starting with an electromechanical table is dropped.
+- **Proposed, not confirmed:** the order of the first two tables.
+- **Open:** reference material for the first table (D-4). `.npmrc` is now in place.
+
+---
+
+## 2026-12-26 — Prototype (parts of Phases 0–11)
+
+- **Owner:** chose the first reference machine; asked for an engine prototype that is easy to extend with tables; 15 reference photos in `docs/images/`.
+- **Done:** the engine packages, web app, test bench, a table template, the first full table (now Saucer Siege) with most rules, tuning panel, tests, `pnpm sim` and `pnpm shots`.
+- **Deviations:** our own physics solver instead of Rapier (ADR 0001). Plain TypeScript instead of React for the menus. Tables are plain folders, not packages.
+- **Checked:** 39 tests; 100 simulated games per table with no lost ball; desktop and an emulated phone in Chrome. **Not checked:** feel, sound by ear, real phones, frame rate on real graphics hardware, Firefox and Safari.
+- **Known issues:** a ball can end up behind the raised shield (about once in ten games); ball search frees it after 12–15 s. The layout is estimated from a photo at an angle.
+- **Next:** the owner runs `docs/testing/FEEL_TEST.md`. Then correct the layout, add the missing rules, and only then art.
+- **Tips:** the simulated player is weak, so low hit counts on ramps are normal. Trust `pnpm shots` for whether a shot can be made.
+
+---
+
+## 2026-12-26 — Fix: flipper stuck in the up position
+
+- **Cause:** Windows reports only one release when both Shift keys were down, so the game thought the other one was still held.
+- **Fix:** `apps/web/src/heldKeys.ts` tracks each key and finger, and lets both Shift keys go as soon as the browser says that none is down. Tests in `tests/heldKeys.test.ts`.
+- **New keys:** A and L also work the flippers. **Limit:** with both Shift keys down, letting go of just one can't be noticed until the other is let go. No web page can see it. Prefer A/L or the arrows.
+
+---
+
+## 2026-12-26 — First full table: layout measured from an overhead picture
+
+- **Owner:** confirmed that Shift caused the stuck flipper; added 8 pictures, one from straight above.
+- **Done:** the whole layout redone from measurements (`docs/tables/saucer-siege.md`). Biggest moves: lower left targets about 70 mm up, ramp entrances 80 mm up, centre targets 60 mm up, top lanes and jets to the right, squarer top corners. Lamps are where the picture has them.
+- **Checked:** every main shot can be made; 200 simulated games, no lost ball, 5 ball searches.
+- **Tips:** rail ends must come down close to the playfield, or the ball flies over the slingshot. Close every gap behind targets; balls find them.
+- **Next:** the owner's feel test is still the gate before art.
+
+---
+
+## 2026-12-26 — Going public
+
+- **Owner decisions:** the feel is "pretty good" (D-5); the game goes on GitHub Pages, so it is public (D-3).
+- **Done:** the first table is now **Saucer Siege**, with our own mode names, letters and colours. Everything that names a real machine moved to `docs/private/` (not in Git). `check:repo` looks for banned names. Added `ci.yml`, `deploy.yml` and `README.md`.
+- **Next:** first push by the owner, then the look of Saucer Siege (Phase 6 style board).

@@ -1,0 +1,13 @@
+{
+  "name": "@bumpers/render",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@bumpers/format": "workspace:*",
+    "three": "0.188.0"
+  }
+}

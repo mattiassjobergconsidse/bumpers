@@ -1,0 +1,41 @@
+{
+  "name": "bumpers",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite apps/web --open",
+    "dev:lan": "vite apps/web --host",
+    "build": "vite build apps/web",
+    "preview": "vite preview apps/web --host",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "typecheck": "tsc --noEmit",
+    "check:repo": "node scripts/check-repo.mjs",
+    "check": "pnpm run lint && pnpm run typecheck && pnpm run check:repo && pnpm run test",
+    "sim": "tsx scripts/sim.ts",
+    "shots": "tsx scripts/shots.ts"
+  },
+  "dependencies": {
+    "@bumpers/audio": "workspace:*",
+    "@bumpers/format": "workspace:*",
+    "@bumpers/game": "workspace:*",
+    "@bumpers/render": "workspace:*",
+    "@bumpers/rules": "workspace:*",
+    "@bumpers/sim": "workspace:*"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@types/node": "26.6.12",
+    "@types/three": "0.188.0",
+    "tsx": "4.23.16",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
+}

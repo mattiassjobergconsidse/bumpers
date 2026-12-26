@@ -1,0 +1,130 @@
+import {
+  type Command,
+  type DisplayView,
+  type InputEdge,
+  parseTable,
+  type SimEvent,
+  type SimSnapshot,
+  type TableData,
+} from "@bumpers/format";
+import { type AnyRules, RulesRuntime } from "@bumpers/rules";
+import { STEPS_PER_SECOND, seedFrom, World } from "@bumpers/sim";
+
+export { STEPS_PER_SECOND } from "@bumpers/sim";
+export { AutoPlayer } from "./autoplayer";
+
+/** A table folder's default export. */
+export interface TableModule {
+  table: TableData;
+  rules: AnyRules;
+}
+export const defineTable = (data: unknown, rules: AnyRules): TableModule => ({
+  table: parseTable(data),
+  rules,
+});
+
+export interface ReplayLog {
+  tableId: string;
+  seed: string;
+  /** [step, key, down] */
+  inputs: [number, InputEdge["key"], boolean][];
+  steps: number;
+}
+export interface StepResult {
+  events: SimEvent[];
+  commands: Command[];
+}
+
+/** No switch for this long means a ball is stuck. */
+const SEARCH_AFTER = 12 * STEPS_PER_SECOND;
+/** Nor may a ball stay this close (m) to one spot for this long, however many switches it hits. */
+const TRAPPED_AFTER = 15 * STEPS_PER_SECOND;
+const TRAPPED_WITHIN = 0.06;
+
+/** One running machine: physics and rules, stepped together. Knows nothing about any table. */
+export class Game {
+  readonly module: TableModule;
+  readonly world: World;
+  readonly rules: RulesRuntime;
+  readonly log: ReplayLog;
+  searches = 0;
+  private quiet = 0;
+  private readonly spots = new Map<number, { x: number; y: number; since: number }>();
+
+  constructor(module: TableModule, seed: string) {
+    this.module = module;
+    const n = seedFrom(seed);
+    this.world = new World(module.table, n);
+    this.rules = new RulesRuntime(module.rules, n ^ 0x5bd1e995);
+    this.log = { tableId: module.table.id, seed, inputs: [], steps: 0 };
+  }
+
+  /** Runs exactly one millisecond. */
+  step(inputs: readonly InputEdge[] = []): StepResult {
+    this.log.steps++;
+    for (const i of inputs) this.log.inputs.push([this.log.steps, i.key, i.down]);
+    const events = this.world.advance(inputs);
+    const commands = this.rules.handle(events, inputs);
+    const busy =
+      this.rules.state.phase !== "playing" ||
+      this.world.waitingForLaunch ||
+      this.world.flipperHeld ||
+      events.some((e) => e.t === "switch" || e.t === "drain");
+    this.quiet = busy ? 0 : this.quiet + 1;
+    if (this.quiet > SEARCH_AFTER) {
+      this.quiet = SEARCH_AFTER - 2 * STEPS_PER_SECOND;
+      this.searches++;
+      commands.push({ t: "ballSearch" });
+    }
+    if (this.log.steps % 250 === 0 && this.trapped()) {
+      this.searches++;
+      commands.push({ t: "ballSearch" });
+    }
+    for (const command of commands) this.world.apply(command);
+    return { events, commands };
+  }
+
+  private trapped(): boolean {
+    const { world, log } = this;
+    const alive = new Set(world.balls.map((b) => b.id));
+    for (const id of this.spots.keys()) if (!alive.has(id)) this.spots.delete(id);
+    if (world.flipperHeld || world.waitingForLaunch) {
+      this.spots.clear();
+      return false;
+    }
+    let found = false;
+    for (const b of world.balls) {
+      const spot = this.spots.get(b.id);
+      const near =
+        spot && Math.abs(b.x - spot.x) < TRAPPED_WITHIN && Math.abs(b.y - spot.y) < TRAPPED_WITHIN;
+      if (!near) this.spots.set(b.id, { x: b.x, y: b.y, since: log.steps });
+      else if (log.steps - spot.since > TRAPPED_AFTER) {
+        found = true;
+        spot.since = log.steps - TRAPPED_AFTER + 2 * STEPS_PER_SECOND;
+      }
+    }
+    return found;
+  }
+
+  snapshot(): SimSnapshot {
+    return this.world.snapshot();
+  }
+  view(): DisplayView {
+    return this.rules.view();
+  }
+}
+
+/** Plays a recorded game again. Same table, seed and inputs give the same result. */
+export function replay(module: TableModule, log: ReplayLog): Game {
+  const game = new Game(module, log.seed);
+  let next = 0;
+  for (let step = 1; step <= log.steps; step++) {
+    const inputs: InputEdge[] = [];
+    while (log.inputs[next]?.[0] === step) {
+      const [, key, down] = log.inputs[next++] as ReplayLog["inputs"][number];
+      inputs.push({ key, down });
+    }
+    game.step(inputs);
+  }
+  return game;
+}

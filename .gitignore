@@ -1,0 +1,25 @@
+# Owner reference photos and manuals of physical machines: never commit (copyright)
+docs/images/*
+!docs/images/README.md
+
+# Notes that name real machines: never commit
+docs/private/
+
+# Machine ROMs and other simulators' table files: never commit (copyright)
+roms/
+*.rom
+*.vpx
+*.vpt
+*.directb2s
+
+node_modules/
+dist/
+dist-types/
+coverage/
+playwright-report/
+test-results/
+.env*
+*.tsbuildinfo
+*.blend1
+.DS_Store
+Thumbs.db
