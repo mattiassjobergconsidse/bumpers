@@ -1,4 +1,4 @@
-import type { DisplayView } from "@bumpers/format";
+import type { DisplayView, DotDrawing } from "@bumpers/format";
 import { format } from "@bumpers/rules";
 
 /** 5 × 7 letters: five columns per character, lowest bit at the top. */
@@ -62,12 +62,13 @@ export class DotDisplay {
     this.g = canvas.getContext("2d") as CanvasRenderingContext2D;
   }
 
-  private text(text: string, y: number, tall: boolean, level = 255): void {
+  /** Centred, unless `left` says where to begin. */
+  private text(text: string, y: number, tall: boolean, level = 255, left?: number): void {
     const chars = [...text.toUpperCase()].slice(0, 21);
     const wide = tall && chars.length * 12 <= W;
     const sx = wide ? 2 : 1;
     const sy = tall ? 2 : 1;
-    let x = Math.round((W - chars.length * 6 * sx + sx) / 2);
+    let x = left ?? Math.round((W - chars.length * 6 * sx + sx) / 2);
     for (const c of chars) {
       const glyph = FONT[c];
       if (glyph) {
@@ -89,6 +90,25 @@ export class DotDisplay {
     }
   }
 
+  private picture(list: readonly DotDrawing[]): void {
+    const dot = (x: number, y: number, level: number) => {
+      const px = Math.round(x);
+      const py = Math.round(y);
+      if (px >= 0 && px < W && py >= 0 && py < H) this.dots[py * W + px] = level;
+    };
+    for (const d of list) {
+      const level = d.level ?? 255;
+      if (d.t === "text") this.text(d.text, d.y, d.big ?? false, level, d.x);
+      else if (d.t === "rect") {
+        for (let y = 0; y < d.h; y++) for (let x = 0; x < d.w; x++) dot(d.x + x, d.y + y, level);
+      } else {
+        d.rows.forEach((row, y) => {
+          for (let x = 0; x < row.length; x++) if (row[x] === "#") dot(d.x + x, d.y + y, level);
+        });
+      }
+    }
+  }
+
   draw(view: DisplayView, idle: [string, string], time: number): void {
     const flash = Math.floor(time * 2) % 2 === 0;
     const key = JSON.stringify([view, idle, flash]);
@@ -106,7 +126,8 @@ export class DotDisplay {
     } else if (view.title) {
       this.text(view.title, view.sub ? 3 : 9, true);
       this.text(view.sub, 21, false);
-    } else {
+    } else if (view.picture) this.picture(view.picture);
+    else {
       this.text(format(player.score), 1, true);
       this.text(view.sub, 17, false, flash ? 255 : 170);
       const who = view.players.length > 1 ? `PLAYER ${view.current + 1} · ` : "";

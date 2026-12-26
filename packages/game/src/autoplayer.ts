@@ -15,6 +15,8 @@ export class AutoPlayer {
   private step = 0;
   private launchAt = 0;
   private pulling = false;
+  /** Button kept down: for a harder launch, or to steer a game on the display. */
+  private steer: { key: "left" | "right"; until: number } | null = null;
 
   constructor(game: Game, seed: number) {
     this.game = game;
@@ -22,6 +24,11 @@ export class AutoPlayer {
     this.hands = game.module.table.parts
       .filter((p) => p.type === "flipper")
       .map((part) => ({ part, spot: 40, upUntil: 0, ready: 0 }));
+  }
+
+  private hold(out: InputEdge[], key: "left" | "right", ms: number): void {
+    out.push({ key, down: true });
+    this.steer = { key, until: this.step + Math.round(ms) };
   }
 
   next(): InputEdge[] {
@@ -38,7 +45,18 @@ export class AutoPlayer {
     } else if (!this.pulling && world.waitingForLaunch && this.step >= this.launchAt + 500) {
       out.push({ key: "launch", down: true });
       this.pulling = true;
+      if (this.rng.next() < 0.4) this.hold(out, "left", 1400);
       this.launchAt = this.step + 650 + Math.round(this.rng.next() * 350);
+    }
+    if (this.steer && this.step >= this.steer.until) {
+      out.push({ key: this.steer.key, down: false });
+      this.steer = null;
+    }
+    if (rules.holding && !this.steer) {
+      this.hold(out, this.rng.next() < 0.5 ? "left" : "right", 100 + this.rng.next() * 900);
+    }
+    if (this.step % 4000 === 0 && !world.waitingForLaunch && this.game.view().launchLabel) {
+      out.push({ key: "launch", down: true }, { key: "launch", down: false });
     }
     for (const hand of this.hands) {
       const { part } = hand;

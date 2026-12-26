@@ -150,6 +150,21 @@ export class Sound {
         this.burst(160, 900, 1.2, 0.5);
         this.tone(400, 35, 800, 0.2, "sawtooth");
         break;
+      case "blackout":
+        this.tone(420, 30, 1500, 0.2, "sawtooth");
+        this.burst(2400, 200, 0.4, 3);
+        break;
+      case "zap":
+        this.tone(1500, 500, 45, 0.025);
+        break;
+      case "pop":
+        this.burst(700, 130, 0.35, 0.8);
+        this.tone(700, 120, 130, 0.06, "sawtooth");
+        break;
+      case "bomb":
+        this.tone(1800, 300, 260, 0.06, "sine");
+        this.burst(220, 700, 1, 0.6);
+        break;
       case "jackpot":
         this.notes([72, 76, 79, 84, 79, 84], 65, 0.1);
         break;

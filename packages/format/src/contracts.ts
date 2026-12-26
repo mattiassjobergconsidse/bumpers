@@ -24,9 +24,14 @@ export type Command =
   | { t: "flippers"; on: boolean }
   | { t: "serveBall"; auto: boolean }
   | { t: "launch" }
-  | { t: "ballSearch" }
+  /** Pushes balls that may be stuck: all of them, or only this one. */
+  | { t: "ballSearch"; ball?: number }
+  /** Takes a ball that cannot get loose and launches it again. */
+  | { t: "rescue"; ball: number }
   | { t: "sound"; id: string }
-  | { t: "clearBalls" };
+  | { t: "clearBalls" }
+  /** General light over the table: 1 is normal, 0 is dark. Lamps are not affected. */
+  | { t: "lights"; level: number };
 
 export interface BallSnapshot {
   id: number;
@@ -96,6 +101,13 @@ export interface TableLook {
   ramps?: string[];
 }
 
+/** Pictures on the 128 × 32 dot display. Levels: up to 150 dim, up to 200 medium, above that bright. */
+export type DotDrawing =
+  /** One string per row; "#" is a lit dot. */
+  | { t: "sprite"; rows: readonly string[]; x: number; y: number; level?: number }
+  | { t: "rect"; x: number; y: number; w: number; h: number; level?: number }
+  | { t: "text"; text: string; x: number; y: number; big?: boolean; level?: number };
+
 export interface PlayerView {
   score: number;
   ball: number;
@@ -108,4 +120,8 @@ export interface DisplayView {
   sub: string;
   ballSave: boolean;
   tilted: boolean;
+  /** Fills the display instead of the score, while there is no message. */
+  picture: DotDrawing[] | null;
+  /** What the launch button does right now apart from launching, or "". */
+  launchLabel: string;
 }

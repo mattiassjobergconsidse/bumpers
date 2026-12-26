@@ -1,7 +1,9 @@
+import type { DotDrawing } from "@bumpers/format";
 import { type Ctx, defineRules, type Lamps, short } from "@bumpers/rules";
+import { drawGunner, type Gunner, gunnerBomb, newGunner, stepGunner, TICK_MS } from "./gunner";
 
 /**
- * First version of the rules, written from docs/tables/saucer-siege.md. Rule names in the
+ * The rules, written from docs/tables/saucer-siege.md. Rule names in the
  * comments (R-…) refer to that file.
  */
 const M = 1_000_000;
@@ -29,7 +31,9 @@ const GROUP: Record<Letter, string> = {
 const LANES = ["outL", "inL", "inR", "outR"] as const;
 const GOALS = ["Super", "Jets", "Invaders", "Assault", "Mothership", "Combo"] as const;
 type Goal = (typeof GOALS)[number];
-type Mode = "none" | "multiball" | "assault" | "invaders" | "final";
+type Mode = "none" | "multiball" | "assault" | "invaders" | "blackout" | "final";
+const FIGURES = ["figM", "figT", "figI", "figN"] as const;
+const STOW_MS = 15000;
 
 interface State {
   skill: 0 | 1 | -1;
@@ -65,7 +69,25 @@ interface State {
   invadersHit: number;
   shotsMade: number;
   luck: boolean;
-  extraLit: boolean;
+  /** Extra balls waiting in the scoop. */
+  extraLit: number;
+  waveExtraGiven: boolean;
+  laneSets: number;
+  /** The harder skill shot is running. */
+  superSkill: boolean;
+  /** Jackpots since the last big one in Full Assault. */
+  assaultCount: number;
+  /** The super jackpot stays a little longer when multiball ends. */
+  lastChance: boolean;
+  bombs: number;
+  /** Where the stowaway hides. */
+  stowaway: string | null;
+  blackoutHits: number;
+  gunner: Gunner | null;
+  holdBonus: boolean;
+  /** Lucky finds that come only once per game, and the last one given. */
+  luckyGiven: string[];
+  luckyLast: string;
   goals: Goal[];
   finalScore: number;
 }
@@ -73,6 +95,11 @@ type C = Ctx<State>;
 
 const goal = (c: C, g: Goal) => {
   if (!c.state.goals.includes(g)) c.state.goals.push(g);
+};
+const lightExtra = (c: C) => {
+  c.state.extraLit++;
+  c.say("EXTRA BALL", "IS LIT AT THE SCOOP", 2500);
+  c.sound("award");
 };
 const finalReady = (s: State) => s.goals.length === GOALS.length && s.mode === "none";
 
@@ -82,11 +109,44 @@ const finalReady = (s: State) => s.goals.length === GOALS.length && s.mode === "
 function settle(c: C): void {
   const s = c.state;
   const free = s.mode === "none" || s.mode === "invaders";
+  const round = s.mode !== "none" || s.superSkill;
   c.coil("lockDiverter", free && s.locksLit > 0 ? "enable" : "disable");
   // A finished loop runs all the way round; an unfinished one drops into the jets.
-  c.coil("rightGate", s.shots.leftLoop >= 3 || s.mode !== "none" ? "enable" : "disable");
-  c.coil("leftGate", s.shots.rightLoop >= 3 || s.mode !== "none" ? "enable" : "disable");
-  c.coil("shield", s.shieldDown ? "lower" : "raise");
+  c.coil("rightGate", s.shots.leftLoop >= 3 || round ? "enable" : "disable");
+  c.coil("leftGate", s.shots.rightLoop >= 3 || round ? "enable" : "disable");
+  c.coil("shield", s.shieldDown && s.mode !== "blackout" ? "lower" : "raise");
+}
+
+// ------------------------------------------------------------------ super skill shot
+
+/** R-SKILL-2: hold the left flipper at launch, and the ball runs all the way round. */
+function launched(c: C): void {
+  const s = c.state;
+  if (s.skill < 0 || c.ballsInPlay !== 1 || !c.held("left")) return;
+  s.superSkill = true;
+  c.after("superSkill", 14000);
+  c.say("SUPER SKILL SHOT", "SHOOT FLASHING ARROWS", 3000);
+  c.sound("wave");
+  settle(c);
+}
+function endSuperSkill(c: C): void {
+  if (!c.state.superSkill) return;
+  c.state.superSkill = false;
+  c.cancel("superSkill");
+  settle(c);
+}
+/** 50M, and all three steps of the shot at once. */
+function superSkillShot(c: C, shot: Shot): void {
+  const s = c.state;
+  endSuperSkill(c);
+  const value = c.score(50 * M);
+  s.shots[shot] = 3;
+  s.combo = 1;
+  c.after("combo", 5000);
+  c.say("SUPER SKILL SHOT", `${NAMES[shot]} ${short(value)}`, 3000);
+  c.sound("super");
+  if (SHOTS.every((x) => s.shots[x] >= 3)) startAssault(c);
+  else settle(c);
 }
 
 // ------------------------------------------------------------------ ramps and loops
@@ -95,6 +155,13 @@ function settle(c: C): void {
 function shotMade(c: C, shot: AnyShot): void {
   const s = c.state;
   s.shotsMade++;
+  if (s.superSkill) {
+    if (shot !== "lockRamp") {
+      superSkillShot(c, shot);
+      return;
+    }
+    endSuperSkill(c);
+  }
   const comboRunning = c.timeLeft("combo") > 0;
   if (jackpot(c, shot)) return;
   if (s.mode !== "multiball" && s.mode !== "assault") {
@@ -153,7 +220,12 @@ function collectHurry(c: C): void {
 /** Multiball scoring. True when the shot was used up as a jackpot. */
 function jackpot(c: C, shot: AnyShot): boolean {
   const s = c.state;
-  if (s.mode === "none") return false;
+  if (s.mode === "none" && !s.lastChance) return false;
+  if (s.mode === "blackout") {
+    c.score(5 * M);
+    c.sound("shot");
+    return true;
+  }
   if (s.mode === "final") {
     s.finalScore += c.score(100 * M);
     c.say("DIRECT HIT", short(s.finalScore));
@@ -174,14 +246,23 @@ function jackpot(c: C, shot: AnyShot): boolean {
     goal(c, "Super");
     s.superValue = Math.min(1000 * M, s.superValue + 250 * M);
     s.superOn = -1;
-    s.jackpots = [...ALL];
+    if (s.lastChance) endLastChance(c);
+    else s.jackpots = [...ALL];
     return true;
   }
   if (!s.jackpots.includes(shot)) return false;
+  if (s.mode === "assault" && shot === "lockRamp") {
+    const big = c.score((100 + 15 * s.assaultCount) * M);
+    s.assaultCount = 0;
+    c.say("BIG JACKPOT", short(big), 2500);
+    c.sound("super");
+    return true;
+  }
   const value = c.score(s.jackpotValue);
   c.say("JACKPOT", short(value));
   c.sound("jackpot");
   if (s.mode === "assault") {
+    s.assaultCount++;
     s.jackpotValue = Math.min(200 * M, s.jackpotValue + 5 * M);
     return true;
   }
@@ -204,6 +285,10 @@ function lock(c: C): void {
   c.after("lockOut", 700);
   if (s.locksLit <= 0) return;
   s.locksLit--;
+  addLock(c);
+}
+function addLock(c: C): void {
+  const s = c.state;
   s.locks++;
   if (s.locks < 3) {
     c.say(`BALL ${s.locks} LOCKED`);
@@ -211,6 +296,11 @@ function lock(c: C): void {
     settle(c);
     return;
   }
+  startMultiball(c);
+}
+function startMultiball(c: C): void {
+  const s = c.state;
+  endLastChance(c);
   s.locks = 0;
   s.locksLit = 0;
   s.multiballs++;
@@ -227,6 +317,8 @@ function lock(c: C): void {
 function startAssault(c: C): void {
   const s = c.state;
   goal(c, "Assault");
+  endLastChance(c);
+  s.assaultCount = 0;
   const add = Math.max(0, 4 - c.ballsInPlay);
   s.mode = "assault";
   s.hurry = 0;
@@ -243,11 +335,150 @@ function startAssault(c: C): void {
 }
 function endMode(c: C): void {
   const s = c.state;
+  s.lastChance = s.mode === "multiball" && s.superOn >= 0;
+  if (s.mode === "blackout") {
+    c.ballSave(4000);
+    c.say("LIGHTS ARE BACK", `${s.blackoutHits} SHIELD HITS`, 2500);
+  }
   s.mode = "none";
   s.jackpots = [];
-  s.superOn = -1;
-  c.cancel("superMoves");
+  if (s.lastChance) {
+    c.after("lastChance", 10000);
+    c.say("LAST CHANCE", "SHOOT SUPER JACKPOT", 2500);
+    c.sound("alarm");
+  } else {
+    s.superOn = -1;
+    c.cancel("superMoves");
+  }
   settle(c);
+}
+function endLastChance(c: C): void {
+  const s = c.state;
+  if (!s.lastChance) return;
+  s.lastChance = false;
+  s.superOn = -1;
+  c.cancel("lastChance");
+  c.cancel("superMoves");
+}
+
+// ------------------------------------------------------------------ Blackout (R-BLACKOUT)
+
+/** The power is out. Three balls, and only the shield counts. */
+function startBlackout(c: C): void {
+  const s = c.state;
+  endLastChance(c);
+  s.mode = "blackout";
+  s.blackoutHits = 0;
+  c.addBalls(2);
+  c.ballSave(20000);
+  c.say("BLACKOUT", "SHOOT THE SHIELD", 3500);
+  c.sound("blackout");
+  settle(c);
+}
+function blackoutHit(c: C): void {
+  const s = c.state;
+  s.blackoutHits++;
+  const big = s.blackoutHits >= 20 && s.blackoutHits % 10 === 0;
+  const value = c.score((big ? 250 : 50) * M);
+  c.sound(big ? "super" : "saucerHit");
+  c.say(big ? "POWER SURGE" : `HIT ${s.blackoutHits}`, short(value));
+  // Light up the table for a moment, but never often enough to flicker.
+  if (c.timeLeft("flashWait") <= 0) {
+    c.after("flash", 160);
+    c.after("flashWait", 900);
+  }
+  if (s.blackoutHits === 10) lightExtra(c);
+}
+
+// ------------------------------------------------------------------ Rooftop Gunner (R-GUNNER)
+
+function startGunner(c: C): void {
+  c.state.gunner = newGunner();
+  c.cancel("scoopOut");
+  c.flippers(false);
+  c.after("gunner", 3200);
+  c.say("ROOFTOP GUNNER", "FLIPPERS MOVE THE GUN", 3200);
+  c.sound("wave");
+}
+function playGunner(c: C): void {
+  const g = c.state.gunner;
+  if (!g) return;
+  for (const e of stepGunner(g, c.held("left"), c.held("right"), () => c.random())) {
+    if (e === "zap") c.sound("zap");
+    else if (e === "hit") {
+      c.score(5 * M);
+      c.sound("pop");
+    } else if (e === "bossHit") {
+      c.score(2 * M);
+      c.sound("target");
+    } else if (e === "boss") c.sound("alarm");
+    else if (e === "van") {
+      c.state.extraLit++;
+      c.sound("award");
+    } else {
+      endGunner(c, e === "won");
+      return;
+    }
+  }
+  c.after("gunner", TICK_MS);
+}
+function endGunner(c: C, won: boolean): void {
+  const s = c.state;
+  const hits = s.gunner?.hits ?? 0;
+  s.gunner = null;
+  if (won) {
+    c.score(500 * M);
+    c.say("SKY IS CLEAR", "500M", 3500);
+    c.sound("super");
+  } else {
+    c.say("THEY HAVE LANDED", `${hits} SHOT DOWN`, 3000);
+    c.sound("explosion");
+  }
+  c.flippers(true);
+  c.after("scoopOut", 1800);
+}
+
+// ------------------------------------------------------------------ Stowaway and bombs
+
+const stowawayValue = (c: C) =>
+  Math.max(25, Math.round((150 * c.timeLeft("stowaway")) / STOW_MS)) * M;
+/** R-STOWAWAY: one invader hides behind its targets. */
+function startStowaway(c: C): void {
+  c.state.stowaway = FIGURES[Math.floor(c.random() * FIGURES.length)] ?? "figM";
+  c.after("stowaway", STOW_MS);
+  c.say("STOWAWAY", "HIT FLASHING TARGETS", 2500);
+  c.sound("alarm");
+}
+function catchStowaway(c: C): void {
+  const s = c.state;
+  const value = c.score(stowawayValue(c));
+  s.stowaway = null;
+  s.invadersHit++;
+  c.cancel("stowaway");
+  if (s.attack.length === 0) s.alertReady = true;
+  c.say("STOWAWAY CAUGHT", `${short(value)} + 2 BOMBS`, 3000);
+  c.sound("explosion");
+  addBombs(c, 2);
+}
+const addBombs = (c: C, n: number) => {
+  c.state.bombs = Math.min(9, c.state.bombs + n);
+};
+/** R-BOMB: the launch button drops an ice cream bomb on one invader. */
+function launchButton(c: C): void {
+  const s = c.state;
+  if (s.gunner) {
+    // Not before the game has begun.
+    if (s.gunner.tick === 0) return;
+    const had = s.gunner.bomb;
+    c.score(gunnerBomb(s.gunner) * 5 * M);
+    if (had) c.sound("bomb");
+    return;
+  }
+  const target = s.attack[0];
+  if (!target || s.bombs <= 0) return;
+  s.bombs--;
+  c.sound("bomb");
+  invaderHit(c, target);
 }
 
 // ------------------------------------------------------------------ saucer
@@ -259,6 +490,21 @@ const waveNeeds = (s: State) => waveNumber(s) * 3;
 function shieldHit(c: C, i: 0 | 1 | 2): void {
   const s = c.state;
   collectHurry(c);
+  if (s.mode === "blackout") {
+    blackoutHit(c);
+    return;
+  }
+  if (s.superSkill) {
+    endSuperSkill(c);
+    if (!s.shieldDown) {
+      c.score(50 * M);
+      s.shield = [true, true, true];
+      startWave(c);
+      c.say("SUPER SKILL SHOT", "SHIELD IS DOWN 50M", 3000);
+      c.sound("super");
+      return;
+    }
+  }
   c.score(2 * M);
   c.sound("target");
   if (s.shieldDown || s.mode === "assault") return;
@@ -279,6 +525,7 @@ function startWave(c: C): void {
 }
 function saucerHit(c: C): void {
   const s = c.state;
+  endSuperSkill(c);
   collectHurry(c);
   if (!s.waveOn || s.wavesWon >= 5) {
     c.score(5 * M);
@@ -320,9 +567,12 @@ function saucerHole(c: C): void {
   } else if (s.waveHits >= waveNeeds(s)) {
     const value = c.score((100 + 100 * waveNumber(s)) * M);
     s.wavesWon++;
-    if (s.wavesWon === 2) s.extraLit = true;
     c.say("SAUCER DESTROYED", short(value), 3000);
     c.sound("explosion");
+    if (s.wavesWon === 2 && !s.waveExtraGiven) {
+      s.waveExtraGiven = true;
+      lightExtra(c);
+    }
   } else return;
   s.waveOn = false;
   s.shield = [false, false, false];
@@ -334,48 +584,68 @@ function saucerHole(c: C): void {
 function letter(c: C, id: Letter): void {
   const s = c.state;
   c.sound("target");
+  endSuperSkill(c);
   const figure = GROUP[id];
   if (s.mode === "final") s.finalScore += c.score(50 * M);
   if (s.mode === "invaders") c.score(20 * M);
   else c.score(M);
-  if (s.attack.includes(figure)) {
-    s.attack = s.attack.filter((x) => x !== figure);
-    s.invadersHit++;
-    c.score(20 * M);
-    c.sound("explosion");
-    if (s.attack.length > 0) c.say(`INVADERS LEFT: ${s.attack.length}`);
-    else {
-      c.cancel("alertTime");
-      goal(c, "Invaders");
-      if (s.mode === "none") {
-        s.mode = "invaders";
-        s.jackpots = [...SHOTS];
-        s.jackpotValue = 50 * M;
-      }
-      c.addBalls(1);
-      c.ballSave(8000);
-      c.say("INVADER MULTIBALL", "", 3000);
-      c.sound("multiball");
-      settle(c);
-    }
+  if (s.stowaway === figure) {
+    catchStowaway(c);
     return;
   }
-  if (s.attack.length > 0 || s.alertReady || s.letters.includes(id)) return;
+  if (s.attack.includes(figure)) {
+    invaderHit(c, figure);
+    return;
+  }
+  if (s.attack.length > 0 || s.letters.includes(id)) return;
   s.letters.push(id);
   if (s.letters.length < LETTERS.length) return;
   s.letters = [];
+  if (s.alertReady) {
+    addBombs(c, 1);
+    c.say("ICE CREAM BOMB", "SAVE IT FOR THE ALERT", 2500);
+    c.sound("award");
+    return;
+  }
   s.alertReady = true;
   c.say("INVADER ALERT", "IS LIT AT THE SCOOP", 2500);
   c.sound("award");
+}
+/** One of the four in an Invader Alert is gone, by ball or by bomb. */
+function invaderHit(c: C, figure: string): void {
+  const s = c.state;
+  s.attack = s.attack.filter((x) => x !== figure);
+  s.invadersHit++;
+  c.score(20 * M);
+  c.sound("explosion");
+  if (s.attack.length > 0) {
+    c.say(`INVADERS LEFT: ${s.attack.length}`);
+    return;
+  }
+  c.cancel("alertTime");
+  goal(c, "Invaders");
+  if (s.mode === "none") {
+    endLastChance(c);
+    s.mode = "invaders";
+    s.jackpots = [...SHOTS];
+    s.jackpotValue = 50 * M;
+  }
+  c.addBalls(1);
+  c.ballSave(8000);
+  c.say("INVADER MULTIBALL", "", 3000);
+  c.sound("multiball");
+  settle(c);
 }
 
 // ------------------------------------------------------------------ scoop
 
 function scoop(c: C): void {
   const s = c.state;
+  endSuperSkill(c);
   c.after("scoopOut", 1100);
   c.score(5 * M);
   if (finalReady(s)) {
+    endLastChance(c);
     s.mode = "final";
     s.finalScore = 0;
     c.addBalls(3);
@@ -383,52 +653,93 @@ function scoop(c: C): void {
     c.say("LAST STAND", "SCORE 5 BILLION", 4000);
     c.sound("multiball");
     settle(c);
-  } else if (s.extraLit) {
-    s.extraLit = false;
+  } else if (s.extraLit > 0) {
+    s.extraLit--;
     c.extraBall();
     c.say("EXTRA BALL", "", 2500);
     c.sound("award");
-  } else if (s.alertReady && (s.mode === "none" || s.mode === "multiball")) {
+  } else if (s.alertReady && s.mode === "none" && !s.stowaway) {
     s.alertReady = false;
-    s.attack = ["figM", "figT", "figI", "figN"];
+    s.attack = [...FIGURES];
     c.after("alertTime", 30000);
-    c.say("INVADER ALERT", "HIT ALL FOUR IN 30 SECONDS", 3000);
+    c.say("INVADER ALERT", "HIT FOUR IN 30 S", 3000);
     c.sound("alarm");
-  } else if (s.luck) {
+  } else if (s.luck && s.mode === "none" && !s.stowaway) {
     s.luck = false;
     luckyFind(c);
   } else c.sound("shot");
 }
-/** R-LUCK, a first selection of awards. */
+interface Award {
+  name: string;
+  weight: number;
+  give: () => void;
+  /** Once per game. */
+  once?: boolean;
+}
+/** R-LUCK. Only awards that make sense right now are in the draw. */
 function luckyFind(c: C): void {
   const s = c.state;
-  const awards: [string, () => void][] = [
-    ["25M", () => c.score(25 * M)],
-    ["50M", () => c.score(50 * M)],
-    ["BONUS +5X", () => addBonusX(c, 5)],
+  const awards: Award[] = [
+    { name: "25M", weight: 2, give: () => c.score(25 * M) },
+    { name: "50M", weight: 3, give: () => c.score(50 * M) },
+    { name: "BONUS +5X", weight: 3, give: () => addBonusX(c, 5) },
+    { name: "BLACKOUT", weight: 4, once: true, give: () => startBlackout(c) },
+    { name: "ROOFTOP GUNNER", weight: 4, once: true, give: () => startGunner(c) },
+    { name: "EXTRA BALL IS LIT", weight: 1, once: true, give: () => lightExtra(c) },
+    { name: "MULTIBALL", weight: 1, give: () => startMultiball(c) },
+    { name: "LOCK A BALL", weight: 2, give: () => awardLock(c) },
   ];
-  if (s.mode === "none" && s.locksLit === 0) {
-    awards.push([
-      "LOCK IS LIT",
-      () => {
-        s.locksLit = s.multiballs === 0 ? 3 : 1;
-      },
-    ]);
+  if (!s.holdBonus) awards.push({ name: "BONUS X IS KEPT", weight: 2, give: () => keepBonus(c) });
+  if (s.locksLit === 0) awards.push({ name: "LOCK IS LIT", weight: 3, give: () => lightLocks(c) });
+  if (!s.waveOn) {
+    awards.push({ name: "SAUCER RAID", weight: 3, give: () => startWave(c) });
   }
-  if (!s.alertReady && s.attack.length === 0) {
-    awards.push([
-      "INVADER ALERT IS LIT",
-      () => {
-        s.alertReady = true;
-      },
-    ]);
+  if (s.attack.length > 0) awards.push({ name: "BOMB", weight: 30, give: () => giveBomb(c) });
+  else {
+    awards.push({ name: "BOMB", weight: 1, give: () => giveBomb(c) });
+    awards.push({ name: "STOWAWAY", weight: 4, give: () => startStowaway(c) });
+    if (!s.alertReady) {
+      awards.push({
+        name: "ALERT IS LIT",
+        weight: 3,
+        give: () => {
+          s.alertReady = true;
+        },
+      });
+    }
   }
-  const pick = awards[Math.floor(c.random() * awards.length)];
+  const open = awards.filter(
+    (a) => a.name !== s.luckyLast && !(a.once && s.luckyGiven.includes(a.name)),
+  );
+  let at = c.random() * open.reduce((n, a) => n + a.weight, 0);
+  const pick = open.find((a) => {
+    at -= a.weight;
+    return at < 0;
+  });
   if (!pick) return;
-  pick[1]();
-  c.say("LUCKY FIND", pick[0], 2500);
+  s.luckyLast = pick.name;
+  if (pick.once) s.luckyGiven.push(pick.name);
+  c.say("LUCKY FIND", pick.name, 2500);
   c.sound("award");
+  // Awards that start something show their own message instead.
+  pick.give();
   settle(c);
+}
+const giveBomb = (c: C) => {
+  addBombs(c, 1);
+  c.say("ICE CREAM BOMB", "DROP IT WITH LAUNCH", 2500);
+};
+const keepBonus = (c: C) => {
+  c.state.holdBonus = true;
+};
+const lightLocks = (c: C) => {
+  c.state.locksLit = c.state.multiballs === 0 ? 3 : 1;
+};
+/** A lit lock is used up first. */
+function awardLock(c: C): void {
+  const s = c.state;
+  if (s.locksLit > 0) s.locksLit--;
+  addLock(c);
 }
 const addBonusX = (c: C, n: number) => {
   c.state.bonusX = Math.min(250, c.state.bonusX + n);
@@ -447,6 +758,7 @@ function topLane(c: C, i: 0 | 1): void {
     c.sound("award");
   }
   s.skill = -1;
+  endSuperSkill(c);
   s.topLanes[i] = true;
   if (s.topLanes.every(Boolean)) {
     s.topLanes = [false, false];
@@ -473,7 +785,12 @@ function bottomLane(c: C, i: number): void {
   s.lanes[i] = true;
   if (!s.lanes.every(Boolean)) return;
   s.lanes = [false, false, false, false];
+  s.laneSets++;
   s.luck = true;
+  if (s.laneSets === 10) {
+    lightExtra(c);
+    return;
+  }
   c.say("LUCKY FIND", "IS LIT AT THE SCOOP");
 }
 function rotate(c: C, by: 1 | -1): void {
@@ -491,6 +808,38 @@ const loop = (shot: Shot) => (c: C) => {
   c.cancel(`arm-${shot}`);
   shotMade(c, shot);
 };
+
+const PEEK = [
+  "..##.....##..",
+  ".#..#...#..#.",
+  ".#.##...##.#.",
+  "..##.....##..",
+  "...#.....#...",
+  "..#########..",
+  ".###########.",
+  "####.....####",
+  "#############",
+];
+/** The invader sneaks along the bottom while its value falls. */
+function drawStowaway(c: C): DotDrawing[] {
+  const walk = Math.floor(c.time / 60) % 260;
+  const x = walk < 130 ? walk - 8 : 260 - walk - 8;
+  const value = short(stowawayValue(c));
+  return [
+    { t: "text", text: value, x: 64 - value.length * 6, y: 1, big: true },
+    { t: "sprite", rows: PEEK, x, y: 17 + (Math.floor(c.time / 240) % 2), level: 190 },
+    { t: "rect", x: 0, y: 27, w: 128, h: 5, level: 0 },
+    { t: "rect", x: 0, y: 27, w: 128, h: 1, level: 120 },
+    {
+      t: "rect",
+      x: 0,
+      y: 29,
+      w: Math.ceil((128 * c.timeLeft("stowaway")) / STOW_MS),
+      h: 2,
+      level: 255,
+    },
+  ];
+}
 
 export default defineRules<State>({
   ballsPerGame: 3,
@@ -527,7 +876,19 @@ export default defineRules<State>({
     invadersHit: 0,
     shotsMade: 0,
     luck: true,
-    extraLit: false,
+    extraLit: 0,
+    waveExtraGiven: false,
+    laneSets: 0,
+    superSkill: false,
+    assaultCount: 0,
+    lastChance: false,
+    bombs: 0,
+    stowaway: null,
+    blackoutHits: 0,
+    gunner: null,
+    holdBonus: false,
+    luckyGiven: [],
+    luckyLast: "",
     goals: [],
     finalScore: 0,
   }),
@@ -541,7 +902,12 @@ export default defineRules<State>({
     s.hurry = 0;
     s.combo = 0;
     s.jetFrenzy = false;
-    s.bonusX = 1;
+    if (!s.holdBonus) s.bonusX = 1;
+    s.holdBonus = false;
+    s.superSkill = false;
+    s.lastChance = false;
+    s.stowaway = null;
+    s.gunner = null;
     s.invadersHit = 0;
     s.shotsMade = 0;
     // A won wave whose shield had not come up again yet.
@@ -558,6 +924,8 @@ export default defineRules<State>({
     return (5 * M + s.invadersHit * 250_000 + s.shotsMade * 100_000) * s.bonusX;
   },
   on: {
+    launched,
+    "input:launch": launchButton,
     "input:left": (c) => rotate(c, -1),
     "input:right": (c) => rotate(c, 1),
     "switch:slingL": sling,
@@ -569,7 +937,14 @@ export default defineRules<State>({
     "switch:inL": (c) => bottomLane(c, 1),
     "switch:inR": (c) => bottomLane(c, 2),
     "switch:outR": (c) => bottomLane(c, 3),
-    "switch:leftLoopLow": arm("leftLoop"),
+    "switch:leftLoopLow": (c) => {
+      const s = c.state;
+      arm("leftLoop")(c);
+      if (!s.superSkill || s.skill < 0) return;
+      // The launched ball has come round. Now there is a short time to shoot.
+      s.skill = -1;
+      c.after("superSkill", 5000);
+    },
     "switch:rightLoopLow": arm("rightLoop"),
     "switch:leftLoopTop": loop("leftLoop"),
     "switch:rightLoopTop": loop("rightLoop"),
@@ -619,6 +994,14 @@ export default defineRules<State>({
       c.sound("lane");
     },
     "timer:scoopBackOut": (c) => c.coil("scoopBack", "fire"),
+    "timer:superSkill": endSuperSkill,
+    "timer:lastChance": endLastChance,
+    "timer:gunner": playGunner,
+    "timer:flash": () => {},
+    "timer:stowaway": (c) => {
+      c.state.stowaway = null;
+      c.say("STOWAWAY GOT AWAY");
+    },
     "timer:hurry": (c) => {
       c.state.hurry = 0;
     },
@@ -634,20 +1017,52 @@ export default defineRules<State>({
     },
     ...Object.fromEntries(LETTERS.map((id) => [`switch:${id}`, (c: C) => letter(c, id)])),
   },
+  lights: (c) => {
+    if (c.state.gunner) return 0.45;
+    if (c.state.mode !== "blackout") return 1;
+    return c.timeLeft("flash") > 0 ? 0.7 : 0.13;
+  },
+  holding: (c) => c.state.gunner !== null,
+  launchLabel: (c) => {
+    const s = c.state;
+    if (s.gunner) return s.gunner.bomb ? "BOMB" : "";
+    return s.attack.length > 0 && s.bombs > 0 ? `BOMB × ${s.bombs}` : "";
+  },
+  picture: (c) => {
+    const s = c.state;
+    if (s.gunner) return drawGunner(s.gunner);
+    return s.stowaway ? drawStowaway(c) : null;
+  },
   status: (c) => {
     const s = c.state;
-    if (s.attack.length > 0) return `INVADERS ${Math.ceil(c.timeLeft("alertTime") / 1000)}`;
+    if (s.superSkill) return "SUPER SKILL SHOT";
+    if (s.lastChance) return `LAST CHANCE ${Math.ceil(c.timeLeft("lastChance") / 1000)}`;
+    if (s.attack.length > 0) {
+      const bombs = s.bombs > 0 ? ` · BOMBS ${s.bombs}` : "";
+      return `INVADERS ${Math.ceil(c.timeLeft("alertTime") / 1000)}${bombs}`;
+    }
     if (s.hurry > 0) return `HURRY-UP ${short(hurryValue(c))}`;
     if (s.mode === "multiball") return s.superOn >= 0 ? "SUPER JACKPOT LIT" : "MULTIBALL";
     if (s.mode === "assault") return "FULL ASSAULT";
     if (s.mode === "invaders") return "INVADER MULTIBALL";
+    if (s.mode === "blackout") return `SHIELD HITS ${s.blackoutHits}`;
     if (s.mode === "final") return `${short(s.finalScore)} OF 5B`;
-    if (s.waveOn) return s.wavesWon >= 5 ? "MOTHERSHIP" : `SAUCER RAID ${waveNumber(s)}`;
-    return s.skill >= 0 ? "SHOOT THE LIT LANE" : "";
+    if (s.waveOn && s.skill < 0)
+      return s.wavesWon >= 5 ? "MOTHERSHIP" : `SAUCER RAID ${waveNumber(s)}`;
+    if (s.skill < 0) return "";
+    if (c.held("left")) return "SUPER SKILL SHOT";
+    const hint = Math.floor(c.time / 2500) % 2 === 1;
+    return hint ? "OR HOLD LEFT FLIPPER" : "SHOOT THE LIT LANE";
   },
   lamps: (c) => {
     const s = c.state;
     const l: Lamps = {};
+    if (c.ballSaved) l["shootAgain"] = "blink";
+    else if (c.extraBalls > 0) l["shootAgain"] = "on";
+    if (s.mode === "blackout") {
+      for (const id of ["shield1", "shield2", "shield3"]) l[id] = "blink";
+      return l;
+    }
     const goals = [
       "goalSuper",
       "goalJets",
@@ -684,19 +1099,29 @@ export default defineRules<State>({
     });
     LETTERS.forEach((id) => {
       if (s.attack.length > 0) l[id] = s.attack.includes(GROUP[id]) ? "fast" : "off";
-      else if (s.letters.includes(id) || s.alertReady) l[id] = "on";
+      else if (s.letters.includes(id)) l[id] = "on";
       else l[id] = "blink";
     });
     for (const figure of s.attack) l[figure] = "on";
+    if (s.stowaway) {
+      for (const id of LETTERS) l[id] = GROUP[id] === s.stowaway ? "fast" : "off";
+      l[s.stowaway] = "on";
+    }
     if (s.waveOn) l["wave"] = "on";
     LANES.forEach((id, i) => {
       if (s.lanes[i]) l[id] = "on";
     });
     if (s.skill === 0 || s.topLanes[0]) l["laneA"] = s.skill === 0 ? "fast" : "on";
     if (s.skill === 1 || s.topLanes[1]) l["laneB"] = s.skill === 1 ? "fast" : "on";
-    if (s.luck) l["scoopLucky"] = "blink";
-    if (s.extraLit) l["scoopExtra"] = "blink";
+    if (s.luck && s.mode === "none") l["scoopLucky"] = "blink";
+    if (s.extraLit > 0) l["scoopExtra"] = "blink";
     if (s.alertReady) l["scoopInvaders"] = "blink";
+    if (s.superSkill || (s.skill >= 0 && c.held("left"))) {
+      for (const shot of SHOTS) l[`${shot}Arrow`] = "fast";
+      if (!s.shieldDown) for (const k of [1, 2, 3]) l[`shield${k}`] = "fast";
+      l["laneA"] = "off";
+      l["laneB"] = "off";
+    }
     if (finalReady(s)) {
       l["scoopFinal"] = "fast";
       l["battle"] = "fast";

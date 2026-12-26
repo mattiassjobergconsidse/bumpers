@@ -1,3 +1,4 @@
+import { Game } from "@bumpers/game";
 import { World } from "@bumpers/sim";
 import { describe, expect, it } from "vitest";
 import { loadTable } from "../scripts/tables";
@@ -80,4 +81,41 @@ it("balls never overlap for long", () => {
   Object.assign(b, { x: 0.243, y: 0.7, vx: 0, vy: -1.5 });
   wait(w, 400);
   expect(Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z)).toBeGreaterThan(0.0265);
+});
+
+it("a ball knocked into the air stays inside the cabinet and under the glass", () => {
+  for (const [vx, vy, vz] of [
+    [-3, 0.3, 1],
+    [3, 0.3, 1],
+    [0.2, 5, 1.2],
+    [0, 0, 5],
+  ] as const) {
+    const { w, ball } = place(257, 600, vx, vy);
+    Object.assign(ball, { z: 0.09, vz });
+    for (let i = 0; i < 600 && w.balls.length > 0; i++) {
+      w.advance([]);
+      expect(ball.x).toBeGreaterThan(0.01);
+      expect(ball.x * 1000).toBeLessThan(table.playfield.width - 10);
+      expect(ball.y * 1000).toBeLessThan(table.playfield.length - 10);
+      expect(ball.z).toBeLessThan(0.131);
+    }
+  }
+});
+
+it.each([
+  // Only a flying ball can end up in these places.
+  ["inside the right slingshot", 0.3707, 0.3193],
+  ["behind the left targets", 0.0215, 0.4708],
+])("a ball stuck %s is launched again", async (_, x, y) => {
+  const module = await loadTable("saucer-siege");
+  const game = new Game(module, "stuck");
+  game.step([{ key: "start", down: true }]);
+  for (let i = 0; i < 500; i++) game.step();
+  const ball = game.world.balls[0];
+  if (!ball) throw new Error("no ball was served");
+  Object.assign(ball, { x, y, vx: 0, vy: 0 });
+  for (let i = 0; i < 30_000 && game.rescues === 0; i++) game.step();
+  expect(game.rescues).toBe(1);
+  expect(game.world.ballCount).toBe(1);
+  expect(game.rules.state.ballsInPlay).toBe(1);
 });

@@ -48,6 +48,8 @@ const SEARCH_AFTER = 12 * STEPS_PER_SECOND;
 /** Nor may a ball stay this close (m) to one spot for this long, however many switches it hits. */
 const TRAPPED_AFTER = 15 * STEPS_PER_SECOND;
 const TRAPPED_WITHIN = 0.06;
+/** Pushes before a stuck ball is launched again. */
+const TRIES = 3;
 
 /** One running machine: physics and rules, stepped together. Knows nothing about any table. */
 export class Game {
@@ -56,8 +58,13 @@ export class Game {
   readonly rules: RulesRuntime;
   readonly log: ReplayLog;
   searches = 0;
+  rescues = 0;
   private quiet = 0;
-  private readonly spots = new Map<number, { x: number; y: number; since: number }>();
+  private quietSearches = 0;
+  private readonly spots = new Map<
+    number,
+    { x: number; y: number; since: number; tries: number }
+  >();
 
   constructor(module: TableModule, seed: string) {
     this.module = module;
@@ -77,41 +84,55 @@ export class Game {
       this.rules.state.phase !== "playing" ||
       this.world.waitingForLaunch ||
       this.world.flipperHeld ||
+      this.rules.holding ||
       events.some((e) => e.t === "switch" || e.t === "drain");
     this.quiet = busy ? 0 : this.quiet + 1;
+    if (busy) this.quietSearches = 0;
     if (this.quiet > SEARCH_AFTER) {
       this.quiet = SEARCH_AFTER - 2 * STEPS_PER_SECOND;
       this.searches++;
-      commands.push({ t: "ballSearch" });
+      this.quietSearches++;
+      if (this.quietSearches <= TRIES + 1) commands.push({ t: "ballSearch" });
+      else {
+        for (const b of this.world.balls) commands.push({ t: "rescue", ball: b.id });
+        this.rescues += this.world.balls.length;
+        this.quietSearches = 0;
+        this.quiet = 0;
+      }
     }
-    if (this.log.steps % 250 === 0 && this.trapped()) {
-      this.searches++;
-      commands.push({ t: "ballSearch" });
-    }
+    if (this.log.steps % 250 === 0) commands.push(...this.freeTrapped());
     for (const command of commands) this.world.apply(command);
     return { events, commands };
   }
 
-  private trapped(): boolean {
+  /** Pushes balls that stay in one spot. After a few tries they are launched again. */
+  private freeTrapped(): Command[] {
     const { world, log } = this;
     const alive = new Set(world.balls.map((b) => b.id));
     for (const id of this.spots.keys()) if (!alive.has(id)) this.spots.delete(id);
-    if (world.flipperHeld || world.waitingForLaunch) {
+    if (world.waitingForLaunch || this.rules.holding) {
       this.spots.clear();
-      return false;
+      return [];
     }
-    let found = false;
+    const out: Command[] = [];
     for (const b of world.balls) {
       const spot = this.spots.get(b.id);
       const near =
         spot && Math.abs(b.x - spot.x) < TRAPPED_WITHIN && Math.abs(b.y - spot.y) < TRAPPED_WITHIN;
-      if (!near) this.spots.set(b.id, { x: b.x, y: b.y, since: log.steps });
-      else if (log.steps - spot.since > TRAPPED_AFTER) {
-        found = true;
+      if (!near || world.cradled(b)) {
+        this.spots.set(b.id, { x: b.x, y: b.y, since: log.steps, tries: 0 });
+      } else if (log.steps - spot.since > TRAPPED_AFTER) {
+        this.searches++;
+        spot.tries++;
         spot.since = log.steps - TRAPPED_AFTER + 2 * STEPS_PER_SECOND;
+        if (spot.tries <= TRIES) out.push({ t: "ballSearch", ball: b.id });
+        else {
+          this.rescues++;
+          out.push({ t: "rescue", ball: b.id });
+        }
       }
     }
-    return found;
+    return out;
   }
 
   snapshot(): SimSnapshot {

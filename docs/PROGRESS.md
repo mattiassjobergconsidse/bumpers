@@ -67,3 +67,15 @@ Append-only. Newest entry last. Each entry: date, phase, what was done, deviatio
 - **Speed:** still parts are merged: from about 1,300 to 330 draw calls. Each look downloads 1.0–1.7 MB.
 - **Checked:** switching in the middle of a game keeps score and ball; the choice is remembered; desktop and emulated phone. **Not checked:** speed on a real phone.
 - **Next:** the owner tries it on a phone, then the missing rules.
+
+---
+
+## 2026-12-26 — The missing rules of Saucer Siege
+
+- **Done:** super skill shot, Blackout, Rooftop Gunner, Stowaway, ice cream bombs, last chance for the super jackpot, big jackpot in Full Assault, the full lucky find list and all ways to an extra ball. The *Shoot again* lamp works.
+- **Engine:** pictures on the display, dimmed light, held buttons, launch button during play.
+- **Fixed:** two balls could collide on a wire rail so that one flew out of the table. Every table now has cabinet sides and glass.
+- **Fixed:** three places where a ball could stay stuck for ever: the flat part of the lock ramp's wire rail, inside the right slingshot and behind the left targets. A ball that several pushes cannot free is now launched again, on every table. The search only pushes the ball that is stuck.
+- **Our own choices:** odds of the lucky finds, difficulty and points of Rooftop Gunner.
+- **Plan:** the owner asked for better sound effects and music: Phase 17.
+- **Next:** the owner plays the new rules; then Phase 17.

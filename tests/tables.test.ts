@@ -1,4 +1,5 @@
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { switchesOf } from "@bumpers/format";
 import { AutoPlayer, Game, replay } from "@bumpers/game";
 import { describe, expect, it } from "vitest";
@@ -47,4 +48,11 @@ describe.each([...tableIds(), "_template"])("table %s", (id) => {
       expect(again.snapshot()).toEqual(game.snapshot());
     }
   });
+});
+it("no display text in a table's rules is longer than the display", () => {
+  for (const file of readdirSync("tables", { recursive: true, encoding: "utf8" })) {
+    if (!/(^|[\\/])rules\.ts$/.test(file)) continue;
+    const texts = readFileSync(join("tables", file), "utf8").matchAll(/"([A-Z0-9 ,.:+!·-]+)"/g);
+    for (const [, text = ""] of texts) expect(text.length, `${file}: ${text}`).toBeLessThan(22);
+  }
 });

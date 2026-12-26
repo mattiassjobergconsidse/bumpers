@@ -15,6 +15,7 @@ const said = new Map<string, number>();
 const stuck = new Map<string, number>();
 let steps = 0;
 let searches = 0;
+let rescues = 0;
 let problems = 0;
 const began = performance.now();
 for (let n = 0; n < games; n++) {
@@ -61,6 +62,7 @@ for (let n = 0; n < games; n++) {
     console.log(`game ${n}: not finished after 40 minutes`);
     problems++;
   }
+  rescues += game.rescues;
   scores.push(game.rules.state.players[0]?.score ?? 0);
 }
 const ms = performance.now() - began;
@@ -70,7 +72,7 @@ console.log(
   `score: median ${scores[games >> 1]?.toLocaleString("en")}, best ${scores.at(-1)?.toLocaleString("en")}`,
 );
 console.log(
-  `ball searches: ${searches}   problems: ${problems}   ${((ms / steps) * 1000).toFixed(1)} µs per step`,
+  `ball searches: ${searches}   launched again: ${rescues}   problems: ${problems}   ${((ms / steps) * 1000).toFixed(1)} µs per step`,
 );
 console.log("\nswitch hits per game");
 for (const [id, n] of hits)

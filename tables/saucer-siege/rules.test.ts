@@ -124,3 +124,204 @@ it("R-FINAL: the six goals and the scoop start the final mode", () => {
   expect(g.state().mode).toBe("final");
   expect(g.r.state.ballsInPlay).toBe(4);
 });
+
+const press = (g: ReturnType<typeof game>, key: InputEdge["key"], down = true) =>
+  g.out.push(...g.r.handle([], [{ key, down }]));
+/** Starts a ball with the left flipper held, and lets it come round to the flippers. */
+function superSkill() {
+  const g = game();
+  press(g, "left");
+  g.r.handle([{ t: "fire", part: "plunger", kind: "plunger" }], []);
+  press(g, "left", false);
+  g.hit("rightLoopTop", "leftLoopTop", "leftLoopLow");
+  return g;
+}
+/** Makes the scoop give exactly this lucky find. */
+function lucky(g: ReturnType<typeof game>, name: string) {
+  for (let i = 0; i < 400; i++) {
+    const copy = structuredClone(g.r.state);
+    g.state().luck = true;
+    g.hit("scoop");
+    if (g.state().luckyLast === name) return;
+    g.r.state = copy;
+    g.r.state.random = (i * 7919 + 11) >>> 0;
+  }
+  throw new Error(`${name} never came up`);
+}
+
+it("R-SKILL-2: a loop or ramp gives 50M and finishes that shot", () => {
+  const g = superSkill();
+  expect(g.state().superSkill).toBe(true);
+  g.hit("rightRampMade");
+  expect(g.score()).toBe(50 * M);
+  expect(g.state().shots.rightRamp).toBe(3);
+  expect(g.state().superSkill).toBe(false);
+});
+it("R-SKILL-2: the shield comes down at once", () => {
+  const g = superSkill();
+  g.hit("shield2");
+  expect(g.score()).toBe(50 * M);
+  expect(g.state().waveOn).toBe(true);
+});
+it("R-SKILL-2: another shot or five seconds ends it", () => {
+  const late = superSkill();
+  late.wait(5100);
+  late.hit("rightRampMade");
+  expect(late.score()).toBe(20 * M);
+  const missed = superSkill();
+  missed.hit("inv1", "rightRampMade");
+  expect(missed.state().shots.rightRamp).toBe(1);
+});
+it("R-SKILL-2: without the flipper held it is a normal launch", () => {
+  const g = game();
+  g.r.handle([{ t: "fire", part: "plunger", kind: "plunger" }], []);
+  expect(g.state().superSkill).toBe(false);
+});
+it("R-JACKPOT: a lit super jackpot stays ten seconds after multiball", () => {
+  const lit = () => {
+    const g = game();
+    g.hit("lockRampMade", "lockHole", "lockHole", "lockHole");
+    g.state().superOn = 1;
+    g.wait(12_100);
+    g.r.handle([{ t: "drain" }], []);
+    g.r.handle([{ t: "drain" }], []);
+    expect(g.state().lastChance).toBe(true);
+    return g;
+  };
+  const won = lit();
+  won.hit("leftRampMade");
+  expect(won.state().goals).toContain("Super");
+  expect(won.state().lastChance).toBe(false);
+  const lost = lit();
+  lost.wait(10_100);
+  lost.hit("leftRampMade");
+  expect(lost.state().goals).not.toContain("Super");
+  expect(lost.state().shots.leftRamp).toBe(1);
+});
+it("R-ASSAULT: the lock ramp gives a jackpot that grows with the others", () => {
+  const g = game();
+  Object.assign(g.state().shots, { leftLoop: 3, leftRamp: 3, rightRamp: 2, rightLoop: 3 });
+  g.hit("rightRampMade");
+  expect(g.state().mode).toBe("assault");
+  const before = g.score();
+  g.hit("leftRampMade", "rightRampMade", "lockRampMade", "lockRampMade");
+  expect(g.score() - before).toBe((50 + 55 + 130 + 100) * M);
+});
+it("R-BLACKOUT: three balls in the dark; only the shield counts", () => {
+  const g = game();
+  lucky(g, "BLACKOUT");
+  expect(g.r.state.ballsInPlay).toBe(3);
+  expect(g.r.state.lights).toBeLessThan(0.3);
+  const before = g.score();
+  for (let i = 0; i < 20; i++) g.hit("shield1");
+  expect(g.score() - before).toBe((19 * 50 + 250) * M);
+  expect(g.state().extraLit).toBe(1);
+  expect(g.state().waveOn).toBe(false);
+  g.wait(20_100);
+  g.r.handle([{ t: "drain" }], []);
+  g.r.handle([{ t: "drain" }], []);
+  expect(g.state().mode).toBe("none");
+  g.wait(200);
+  expect(g.r.state.lights).toBe(1);
+});
+it("R-BLACKOUT: the light never flashes more than about once a second", () => {
+  const g = game();
+  lucky(g, "BLACKOUT");
+  g.wait(100);
+  g.out.length = 0;
+  for (let i = 0; i < 100; i++) {
+    g.hit("shield1");
+    g.wait(100);
+  }
+  const flashes = g.out.filter((c) => c.t === "lights" && c.level > 0.5).length;
+  expect(flashes).toBeGreaterThan(3);
+  expect(flashes).toBeLessThanOrEqual(12);
+});
+it("R-BLACKOUT: a running saucer raid waits and comes back", () => {
+  const g = game();
+  g.hit("shield1", "shield2", "shield3", "saucerL");
+  lucky(g, "BLACKOUT");
+  expect(g.out.filter((c) => c.t === "coil" && c.id === "shield").at(-1)).toMatchObject({
+    action: "raise",
+  });
+  g.wait(20_100);
+  g.r.handle([{ t: "drain" }], []);
+  g.r.handle([{ t: "drain" }], []);
+  expect(g.out.filter((c) => c.t === "coil" && c.id === "shield").length).toBeGreaterThan(1);
+  expect(g.state()).toMatchObject({ waveOn: true, waveHits: 1, shieldDown: true });
+});
+it("R-GUNNER: the ball waits in the scoop until a saucer lands", () => {
+  const g = game();
+  lucky(g, "ROOFTOP GUNNER");
+  expect(g.r.holding).toBe(true);
+  expect(g.out).toContainEqual({ t: "flippers", on: false });
+  g.out.length = 0;
+  g.wait(3500);
+  expect(g.r.view().picture).not.toBeNull();
+  expect(g.r.view().launchLabel).toBe("BOMB");
+  g.wait(40_000);
+  expect(g.r.holding).toBe(false);
+  expect(g.out).toContainEqual({ t: "flippers", on: true });
+  expect(g.out).toContainEqual({ t: "coil", id: "scoop", action: "fire" });
+});
+it("R-STOWAWAY: a falling value, two bombs and a lit alert", () => {
+  const g = game();
+  lucky(g, "STOWAWAY");
+  const target = { figM: "inv1", figT: "inv4", figI: "inv5", figN: "inv7" }[
+    g.state().stowaway as "figM"
+  ];
+  g.wait(7500);
+  const before = g.score();
+  g.hit(target);
+  expect(g.score() - before).toBe(76 * M);
+  expect(g.state()).toMatchObject({ bombs: 2, alertReady: true, stowaway: null });
+});
+it("R-BOMB: the launch button removes invaders during the alert only", () => {
+  const g = game();
+  g.state().bombs = 4;
+  press(g, "launch");
+  expect(g.state().bombs).toBe(4);
+  g.state().alertReady = true;
+  g.hit("scoop");
+  for (let i = 0; i < 4; i++) press(g, "launch");
+  expect(g.state()).toMatchObject({ bombs: 0, mode: "invaders" });
+  expect(g.r.state.ballsInPlay).toBe(2);
+});
+it("R-BOMB: seven letters while the alert waits give a bomb", () => {
+  const g = game();
+  g.state().alertReady = true;
+  g.hit("inv1", "inv2", "inv3", "inv4", "inv5", "inv6", "inv7");
+  expect(g.state().bombs).toBe(1);
+});
+it("R-LUCK: waits while a multiball runs, and one-time awards do not repeat", () => {
+  const g = game();
+  g.state().mode = "multiball";
+  g.hit("scoop");
+  expect(g.state().luckyLast).toBe("");
+  g.state().mode = "none";
+  g.state().luckyGiven = ["BLACKOUT", "ROOFTOP GUNNER", "EXTRA BALL IS LIT"];
+  expect(() => lucky(g, "BLACKOUT")).toThrow();
+});
+it("R-LUCK: bonus X can be kept for the next ball, once", () => {
+  const g = game();
+  g.state().bonusX = 7;
+  g.state().holdBonus = true;
+  const next = () => {
+    g.wait(11_000);
+    g.r.handle([{ t: "drain" }], []);
+    g.wait(2500);
+    g.r.handle([{ t: "fire", part: "plunger", kind: "plunger" }], []);
+  };
+  next();
+  expect(g.state().bonusX).toBe(7);
+  next();
+  expect(g.state().bonusX).toBe(1);
+});
+it("R-EXTRA: ten sets of bottom lanes light an extra ball", () => {
+  const g = game();
+  for (let i = 0; i < 10; i++) g.hit("outL", "inL", "inR", "outR");
+  expect(g.state().extraLit).toBe(1);
+  g.hit("scoop");
+  expect(g.r.state.players[0]?.extraBalls).toBe(1);
+  expect(g.r.state.lamps["shootAgain"]).toBeDefined();
+});

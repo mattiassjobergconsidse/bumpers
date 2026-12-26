@@ -64,6 +64,7 @@ function changeLook(id: string): void {
   save(`look.${entry.id}`, id);
   const view = makeView(game, look);
   for (const [lamp, mode] of Object.entries(game.rules.state.lamps)) view.setLamp(lamp, mode);
+  view.setLights(game.rules.state.lights);
   session = { entry, game, view, look };
 }
 
@@ -365,6 +366,7 @@ function frame(now: number): void {
       }
       for (const c of commands) {
         if (c.t === "lamp") view.setLamp(c.id, c.mode);
+        else if (c.t === "lights") view.setLights(c.level);
         else if (c.t === "sound") {
           sound.play(c.id);
           if (c.id === "explosion" || c.id === "multiball") view.bump(1);
@@ -387,8 +389,9 @@ function frame(now: number): void {
   const idle = screen.phase === "attract" || over;
   const waiting = game.world.waitingForLaunch && screen.phase === "playing";
   actionKey = idle ? "start" : "launch";
-  action.hidden = paused || !(idle || waiting);
-  const label = t(idle ? "start" : "launch");
+  const extra = waiting ? "" : screen.launchLabel;
+  action.hidden = paused || !(idle || waiting || extra);
+  const label = extra || t(idle ? "start" : "launch");
   if (action.textContent !== label) action.textContent = label;
 }
 

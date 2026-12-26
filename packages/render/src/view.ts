@@ -38,6 +38,11 @@ export class TableView {
   private mode: CameraMode = "player";
   private shake = 0;
   reducedMotion = false;
+  /** The picture behind the table; it has to be dimmed by hand. */
+  private backdrop: THREE.MeshBasicMaterial | null = null;
+  private lights = 1;
+  private brightness = 1;
+  private lastTime = 0;
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -248,6 +253,7 @@ export class TableView {
         new THREE.PlaneGeometry(width + 32, h),
         new THREE.MeshBasicMaterial({ map: back, toneMapped: false }),
       );
+      this.backdrop = panel.material;
       panel.rotation.x = Math.PI / 2;
       panel.position.set(width / 2, length + 16, 30 + h / 2);
       this.root.add(panel);
@@ -901,6 +907,21 @@ export class TableView {
   setLamp(id: string, mode: LampMode): void {
     this.modes.set(id, mode);
   }
+  /** General light over the table: 1 normal, 0 dark. Lamps keep shining. */
+  setLights(level: number): void {
+    this.lights = level;
+  }
+  private dim(time: number): void {
+    const passed = Math.min(0.1, Math.max(0, time - this.lastTime));
+    this.lastTime = time;
+    // Slower with reduced motion, so short flashes never show.
+    const speed = this.reducedMotion ? 1.5 : 14;
+    this.brightness += (this.lights - this.brightness) * Math.min(1, passed * speed);
+    this.renderer.toneMappingExposure = (this.look?.light.exposure ?? 1.05) * this.brightness;
+    this.backdrop?.color.setScalar(this.brightness ** 1.4);
+    // The ball must be easy to follow in the dark.
+    this.ballMaterial.envMapIntensity = 2.6 / Math.max(0.2, this.brightness) ** 0.9;
+  }
   bump(amount: number): void {
     if (!this.reducedMotion) this.shake = Math.min(1, this.shake + amount);
   }
@@ -935,6 +956,7 @@ export class TableView {
   }
 
   render({ parts, balls }: SimSnapshot, time: number): void {
+    this.dim(time);
     for (const update of this.updaters) update(parts, time);
     const seen = new Set<number>();
     for (const ball of balls) {
@@ -959,7 +981,12 @@ export class TableView {
       const period = this.reducedMotion ? 1.4 : mode === "fast" ? 0.18 : 0.6;
       const goal = mode === "off" ? 0 : mode === "on" ? 1 : time % period < period / 2 ? 1 : 0;
       lamp.level += (goal - lamp.level) * 0.4;
-      lamp.mesh.material.color.copy(lamp.off).lerp(lamp.on, lamp.level);
+      lamp.mesh.material.color
+        .copy(lamp.off)
+        .multiplyScalar(this.brightness)
+        .lerp(lamp.on, lamp.level);
+      // Lit lamps keep their glow when the table goes dark.
+      lamp.glow.material.color.copy(lamp.on).multiplyScalar(1 / Math.max(0.1, this.brightness));
       lamp.glow.material.opacity = lamp.level * (this.look?.light.lamps ?? 0.6);
       lamp.glow.visible = lamp.level > 0.02;
     }

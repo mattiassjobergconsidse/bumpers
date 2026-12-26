@@ -32,6 +32,10 @@ events + commands ─► Sound, lamps
 - **Lamps** are never switched directly. `lamps()` works out all lit lamps from the state; the runtime sends the changes.
 - **Rules state** is plain JSON, one per player.
 - **After a stall** the game loses time instead of catching up.
+- **Pictures on the display:** a table's rules can return `picture()`, a list of small drawings. Rooftop Gunner in `saucer-siege/gunner.ts` is the example. Return true from `holding()` while a ball waits in a hole, or the ball search will kick it out.
+- **Light:** `lights()` dims the whole table, 0–1. Lit lamps keep shining.
+- **Launch button:** `launchLabel()` shows it during play with that name.
+- **Cabinet and glass:** the physics keeps every ball inside the table and below 13 cm, also in the air.
 - **Looks:** a table can have several (`looks.ts`): pictures, colours, light and extra plastics. The first is the default. Changing look rebuilds only the view; the game goes on.
 - **Drawing cost:** mark everything that moves or changes colour with `moving()`. The rest is merged. Saucer Siege: about 330 draw calls with shadows.
 - **Colours and scores** of a table: its `theme` and `decals`; high scores and tuning live in the browser's local storage.

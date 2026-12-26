@@ -18,6 +18,8 @@ export const steps = (ms: number): number => Math.round((ms * STEPS_PER_SECOND) 
 const DT = 1 / STEPS_PER_SECOND;
 const G = 9.81;
 /** Below the ball radius per step, so a ball can never jump through a wall. */
+/** Height of the glass, in metres. */
+const GLASS = 0.13;
 const MAX_SPEED = 9;
 
 export interface Ball {
@@ -507,7 +509,27 @@ export class World {
       for (const c of this.colliders) if (c.enabled) this.collide(ball, c, pass);
       for (const f of this.flippers) this.collideFlipper(ball, f);
     }
+    this.cabinet(ball);
     this.enterRamp(ball);
+  }
+
+  /** The cabinet's sides and the glass stop a ball that was knocked up into the air. */
+  private cabinet(ball: Ball): void {
+    const { width, length } = this.table.playfield;
+    const right = mm(width) - this.R;
+    const back = mm(length) - this.R;
+    if (ball.x < this.R || ball.x > right) {
+      ball.vx = (ball.x < this.R ? 1 : -1) * Math.abs(ball.vx) * 0.4;
+      ball.x = Math.min(right, Math.max(this.R, ball.x));
+    }
+    if (ball.y > back) {
+      ball.y = back;
+      ball.vy = -Math.abs(ball.vy) * 0.4;
+    }
+    if (ball.z > GLASS) {
+      ball.z = GLASS;
+      ball.vz = -Math.abs(ball.vz) * 0.4;
+    }
   }
 
   private bounce(material: Material, speed: number): number {
@@ -939,14 +961,25 @@ export class World {
         this.autoLaunchAt = -1;
         break;
       case "ballSearch":
-        for (const k of this.kickers) this.eject(k.part);
+        for (const k of this.kickers) {
+          const held = this.balls.find((b) => b.heldBy === k.part.id);
+          if (command.ball === undefined || held?.id === command.ball) this.eject(k.part);
+        }
         this.searchUntil = this.step + steps(1800);
         for (const ball of this.balls) {
+          if (command.ball !== undefined && ball.id !== command.ball) continue;
+          if (ball.onRamp) ball.onRamp.vs += 0.6;
           if (ball.onRamp || ball.heldBy || this.inLane(ball)) continue;
           ball.vx += 0.7 * this.rng.spread();
           ball.vy += 0.5 + 0.4 * this.rng.next();
         }
         break;
+      case "rescue": {
+        const found = this.balls.some((b) => b.id === command.ball);
+        this.balls = this.balls.filter((b) => b.id !== command.ball);
+        if (found) this.serveQueue.push(true);
+        break;
+      }
       case "coil":
         this.coil(command.id, command.action);
         break;
@@ -1018,6 +1051,17 @@ export class World {
   /** True while a ball waits for the player to launch it. */
   get waitingForLaunch(): boolean {
     return this.balls.some((b) => this.inLane(b));
+  }
+  /** True while a raised flipper may be holding this ball. */
+  cradled(ball: Ball): boolean {
+    return (
+      this.flippersOn &&
+      this.flippers.some((f) => {
+        const dx = ball.x - mm(f.part.pos[0]);
+        const dy = ball.y - mm(f.part.pos[1]);
+        return f.pressed && Math.sqrt(dx * dx + dy * dy) < mm(f.part.length) + 0.03;
+      })
+    );
   }
   get flipperHeld(): boolean {
     return this.flippersOn && this.flippers.some((f) => f.pressed);

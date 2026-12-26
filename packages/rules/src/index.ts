@@ -1,4 +1,11 @@
-import type { Command, DisplayView, InputEdge, LampMode, SimEvent } from "@bumpers/format";
+import type {
+  Command,
+  DisplayView,
+  DotDrawing,
+  InputEdge,
+  LampMode,
+  SimEvent,
+} from "@bumpers/format";
 
 /** Steps are milliseconds; see STEPS_PER_SECOND in the simulation. */
 export type Lamps = Record<string, LampMode>;
@@ -10,6 +17,15 @@ export interface Ctx<S> {
   readonly player: number;
   readonly ballNumber: number;
   readonly ballsInPlay: number;
+  /** Milliseconds since the machine was switched on. */
+  readonly time: number;
+  readonly extraBalls: number;
+  /** True while a lost ball would come back. */
+  readonly ballSaved: boolean;
+  /** True while the player keeps a button pressed. */
+  held(key: InputEdge["key"]): boolean;
+  /** Switches the flippers off and on, for games on the display. */
+  flippers(on: boolean): void;
   /** Adds points and returns them. */
   score(points: number): number;
   coil(id: string, action: Extract<Command, { t: "coil" }>["action"]): void;
@@ -43,12 +59,21 @@ export interface Rules<S> {
   /** Points added when the ball is over. */
   bonus?(ctx: Ctx<S>): number;
   onBallEnd?: Handler<S>;
-  /** Keys: "switch:<id>", "timer:<name>", "input:left", "input:right", "input:launch". */
+  /** Keys: "switch:<id>", "timer:<name>", "input:left", "input:right", "input:launch",
+   * "launched" (the plunger sent a ball away). */
   on: Record<string, Handler<S>>;
   /** Every lamp that is not off, worked out from the state. */
   lamps?(ctx: Ctx<S>): Lamps;
   /** Line shown under the score when there is no message. */
   status?(ctx: Ctx<S>): string;
+  /** Moving picture instead of the score. */
+  picture?(ctx: Ctx<S>): DotDrawing[] | null;
+  /** General light over the table, 0–1. */
+  lights?(ctx: Ctx<S>): number;
+  /** Name of what the launch button does now, or "". Shown on the button. */
+  launchLabel?(ctx: Ctx<S>): string;
+  /** True while the rules keep a ball in a hole on purpose, so nobody searches for it. */
+  holding?(ctx: Ctx<S>): boolean;
 }
 // biome-ignore lint/suspicious/noExplicitAny: a table's state type is private to that table
 export type AnyRules = Rules<any>;
@@ -73,6 +98,8 @@ export interface RulesState {
   timers: { name: string; at: number }[];
   message: { title: string; sub: string; until: number } | null;
   lamps: Lamps;
+  lights: number;
+  held: InputEdge["key"][];
   random: number;
 }
 
@@ -99,6 +126,8 @@ export class RulesRuntime {
       timers: [],
       message: null,
       lamps: {},
+      lights: 1,
+      held: [],
       random: seed >>> 0,
     };
   }
@@ -107,13 +136,27 @@ export class RulesRuntime {
     return this.state.phase === "playing";
   }
 
+  /** True when the table's own rules are running. */
+  private get active(): boolean {
+    return this.playing && !this.state.tilted && this.state.players.length > 0;
+  }
+  /** True while a ball is kept in a hole on purpose. */
+  get holding(): boolean {
+    return this.active && (this.rules.holding?.(this.ctx()) ?? false);
+  }
+
   handle(events: readonly SimEvent[], inputs: readonly InputEdge[]): Command[] {
     this.out = [];
     const s = this.state;
     s.time++;
     let changed = false;
     for (const input of inputs) {
-      if (!input.down) continue;
+      s.held = s.held.filter((k) => k !== input.key);
+      if (!input.down) {
+        changed = true;
+        continue;
+      }
+      s.held.push(input.key);
       changed = true;
       if (input.key === "start") this.start();
       else if (this.playing && !s.tilted) this.run(`input:${input.key}`);
@@ -131,9 +174,11 @@ export class RulesRuntime {
       } else if (event.t === "tiltWarning" && this.playing) {
         this.out.push({ t: "sound", id: "warning" });
         s.message = { title: "CAREFUL", sub: "", until: s.time + 1000 };
-      } else if (event.t === "fire" && event.kind === "plunger" && s.savePending > 0) {
-        s.saveUntil = s.time + s.savePending;
+      } else if (event.t === "fire" && event.kind === "plunger") {
+        if (s.savePending > 0) s.saveUntil = s.time + s.savePending;
         s.savePending = 0;
+        changed = true;
+        if (this.playing && !s.tilted) this.run("launched");
       } else if (event.t === "switch" && event.closed && this.playing && !s.tilted) {
         changed = true;
         this.run(`switch:${event.id}`);
@@ -256,6 +301,11 @@ export class RulesRuntime {
       player: s.current,
       ballNumber: player.ball,
       ballsInPlay: s.ballsInPlay,
+      time: s.time,
+      extraBalls: player.extraBalls,
+      ballSaved: s.savePending > 0 || s.time < s.saveUntil,
+      held: (key) => s.held.includes(key),
+      flippers: (on) => out.push({ t: "flippers", on }),
       score: (points) => {
         player.score += points;
         return points;
@@ -292,10 +342,10 @@ export class RulesRuntime {
 
   private updateLamps(): void {
     const s = this.state;
-    const lamps =
-      this.playing && !s.tilted && s.players.length > 0
-        ? (this.rules.lamps?.(this.ctx()) ?? {})
-        : {};
+    const lamps = this.active ? (this.rules.lamps?.(this.ctx()) ?? {}) : {};
+    const lights = this.active ? (this.rules.lights?.(this.ctx()) ?? 1) : 1;
+    if (lights !== s.lights) this.out.push({ t: "lights", level: lights });
+    s.lights = lights;
     for (const id of new Set([...Object.keys(s.lamps), ...Object.keys(lamps)])) {
       const mode = lamps[id] ?? "off";
       if ((s.lamps[id] ?? "off") !== mode) this.out.push({ t: "lamp", id, mode });
@@ -316,6 +366,8 @@ export class RulesRuntime {
       sub: message ? message.sub : status,
       ballSave: s.savePending > 0 || s.time < s.saveUntil,
       tilted: s.tilted,
+      picture: this.active && !message ? (this.rules.picture?.(this.ctx()) ?? null) : null,
+      launchLabel: this.active ? (this.rules.launchLabel?.(this.ctx()) ?? "") : "",
     };
   }
 }

@@ -448,7 +448,7 @@ Status legend: ⬜ Not started · 🟡 In progress · ✅ Done · 🧑 Needs hum
 ### Phase 7 — Sound and displays
 **Status:** 🟡 Generated sounds 2026-12-26; not judged by ear yet · **Depends on:** 4, 6
 
-- [ ] Low-latency playback, stereo position, volume from impact speed, rolling-ball sound
+- [ ] Low-latency playback, stereo position, volume from impact speed, rolling-ball sound *(position and rolling ball: see Phase 17)*
 - [ ] Default mechanical sounds, recorded or licensed for reuse, listed in CREDITS
 - [ ] Simple score display for the test bench (the dot-matrix display comes in Phase 9)
 - [ ] Vibration on phones where supported; mute and volume settings
@@ -478,7 +478,7 @@ Status legend: ⬜ Not started · 🟡 In progress · ✅ Done · 🧑 Needs hum
 - [ ] Motorised target bank that rises and lowers; shaking toy
 - [ ] Multiball (up to 4 balls) in simulation, rules, camera and ball search
 - [ ] Mode system: timed modes, stacking, priorities, progress towards a final mode
-- [ ] Dot-matrix display (128 × 32) with our own animations, and a simple video mode
+- [x] Dot-matrix display (128 × 32) with our own animations, and a simple video mode
 - [ ] A second grey-box test table that uses all of them
 
 **Acceptance:** 1,000 simulated games on the new test table without a stuck or lost ball; the first test bench's golden replays are unchanged.
@@ -498,17 +498,43 @@ Status legend: ⬜ Not started · 🟡 In progress · ✅ Done · 🧑 Needs hum
 ---
 
 ### Phase 11 — First full table (Saucer Siege): build
-**Status:** 🟡 Playable grey-box with most rules 2026-12-26 · **Depends on:** 9, 10
+**Status:** 🟡 Layout, art and all planned rules built 2026-12-26; the owner has not played the new rules yet · **Depends on:** 9, 10
 
 - [ ] Grey-box layout, checked by overlaying it on the reference photo locally
 - [ ] Physics values tuned to the machine: slope, flipper strength, rubber bounce
-- [ ] Rules in steps: basic scoring, then modes and multiballs, then the final mode. A test for every rule in the spec
+- [x] Rules in steps: basic scoring, then modes and multiballs, then the final mode. A test for every rule in the spec
 - [ ] Shot tests for both ramps, both orbits and the centre shot
 - [ ] Simulation run: every switch is reachable
 - [ ] Model, playfield art, backglass, animations and sounds (§8)
 - [ ] CREDITS complete
 
 **Acceptance:** the owner plays a full game and signs off on layout, rules and feel. Engine packages contain no code that names the table.
+
+---
+
+### Phase 17 — Sound effects and music
+**Status:** ⬜ Requested by the owner 2026-12-26 · **Depends on:** 7, 11 · **🧑 Needs:** choice of music style (D-9), and listening · *Comes after Phase 11 and before the second table. It has the next free number, so that references to other phases stay right.*
+
+**Sound effects**
+- [ ] Mechanical sounds that seem real: flippers, bumpers, slingshots, targets, plunger, kickers, drain. Several variants of each, so they never sound like a machine gun
+- [ ] A rolling ball that follows speed and surface: playfield, plastic ramp, wire rail
+- [ ] Position: left and right follow the ball; loudness follows the force of the hit
+- [ ] An own sound for every event in the rules, richer the bigger it is: shot, combo, jackpot, super jackpot
+- [ ] Balance: important sounds push the others down for a moment
+
+**Music**
+- [ ] A music player in `packages/audio`, controlled by the rules: `music(id)` chooses the tune, changes come on the beat
+- [ ] Tunes for Saucer Siege: waiting for launch, main play, saucer raid, hurry-up, multiball, Blackout, Rooftop Gunner, Last Stand, bonus, game over
+- [ ] The music builds up in layers as the game gets more intense
+- [ ] Own compositions, or music licensed for reuse and listed in CREDITS. Never the music of a real machine (§8)
+
+**Settings and size**
+- [ ] Separate volumes for effects and music, and mute. Remembered on the device
+- [ ] Music stops when the game is paused or the tab is hidden
+- [ ] At most 2 MB per table, loaded after the table so the start is not delayed
+- [ ] Still smooth on a phone (§5.6)
+
+**Acceptance:** the owner plays three full games with sound on, approves the effects and the music, and is not tired of either. No clicks, gaps or delays on a desktop or a phone.
 
 ---
 
@@ -582,6 +608,7 @@ Status legend: ⬜ Not started · 🟡 In progress · ✅ Done · 🧑 Needs hum
 | D-6 | Phase 6 | Approve the look | — | ✅ all three looks, *Bioaffisch* as default, 2026-12-26 |
 | D-7 | Phase 8 | Run DEVICE_TEST on real phones | — | ⬜ |
 | D-8 | Any time | Final name of the game | `Bumpers` | ⬜ |
+| D-9 | Phase 17 | Music style for Saucer Siege | Surf rock with a theremin, like a 1950s space film | ⬜ |
 
 *Agents: when blocked, add a dated line here describing exactly what you need.*
 
