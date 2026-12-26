@@ -17,7 +17,7 @@ events + commands ─► Sound, lamps
 | `sim` | `world.ts` balls, walls, flippers, parts; `rampPath.ts`; `simMath.ts` sine, cosine, random numbers |
 | `rules` | `defineRules`, `RulesRuntime`: players, balls, ball save, bonus, tilt, timers, lamps |
 | `game` | `Game`, `defineTable`, `replay`, `AutoPlayer` |
-| `render` | `view.ts` builds any table from its data; `art.ts` draws the playfield |
+| `render` | `view.ts` builds any table from its data and a look; `merge.ts` joins what never moves; `art.ts` draws a plain playfield for tables without a look |
 | `audio` | Generated sounds |
 | `apps/web` | Menu, input, display, tuning panel. Finds tables by itself (`tables.ts`) |
 
@@ -32,6 +32,8 @@ events + commands ─► Sound, lamps
 - **Lamps** are never switched directly. `lamps()` works out all lit lamps from the state; the runtime sends the changes.
 - **Rules state** is plain JSON, one per player.
 - **After a stall** the game loses time instead of catching up.
+- **Looks:** a table can have several (`looks.ts`): pictures, colours, light and extra plastics. The first is the default. Changing look rebuilds only the view; the game goes on.
+- **Drawing cost:** mark everything that moves or changes colour with `moving()`. The rest is merged. Saucer Siege: about 330 draw calls with shadows.
 - **Colours and scores** of a table: its `theme` and `decals`; high scores and tuning live in the browser's local storage.
 
 ## Tool versions

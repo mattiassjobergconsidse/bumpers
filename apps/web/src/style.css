@@ -147,6 +147,26 @@ button:hover {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+.looks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+.looks button {
+  display: grid;
+  gap: 8px;
+  padding: 8px;
+  text-align: left;
+}
+.looks button[aria-checked="true"] {
+  border-color: var(--amber);
+  box-shadow: 0 0 0 1px var(--amber);
+}
+.looks img {
+  width: 100%;
+  aspect-ratio: 25 / 14;
+  border-radius: 5px;
+}
 .row {
   display: flex;
   flex-wrap: wrap;

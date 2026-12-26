@@ -57,3 +57,13 @@ Append-only. Newest entry last. Each entry: date, phase, what was done, deviatio
 - **Owner decisions:** the feel is "pretty good" (D-5); the game goes on GitHub Pages, so it is public (D-3).
 - **Done:** the first table is now **Saucer Siege**, with our own mode names, letters and colours. Everything that names a real machine moved to `docs/private/` (not in Git). `check:repo` looks for banned names. Added `ci.yml`, `deploy.yml` and `README.md`.
 - **Next:** first push by the owner, then the look of Saucer Siege (Phase 6 style board).
+
+---
+
+## 2026-12-26 — Three looks for Saucer Siege
+
+- **Owner:** all three proposals should be selectable, with A as default, and polished in detail.
+- **Done:** looks in the engine (`TableLook`), picker in the pause menu, art for playfield, plastics, ramps, bumper caps, instruction cards, inner walls and the picture behind the table. New saucers, creatures, target rings, screws and bulbs. Lamp colours per look.
+- **Speed:** still parts are merged: from about 1,300 to 330 draw calls. Each look downloads 1.0–1.7 MB.
+- **Checked:** switching in the middle of a game keeps score and ball; the choice is remembered; desktop and emulated phone. **Not checked:** speed on a real phone.
+- **Next:** the owner tries it on a phone, then the missing rules.

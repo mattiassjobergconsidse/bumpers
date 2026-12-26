@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { switchesOf } from "@bumpers/format";
 import { AutoPlayer, Game, replay } from "@bumpers/game";
 import { describe, expect, it } from "vitest";
@@ -14,6 +15,18 @@ describe.each([...tableIds(), "_template"])("table %s", (id) => {
       .filter((k) => k.startsWith("switch:"))
       .map((k) => k.slice(7));
     expect(used.filter((s) => !known.has(s))).toEqual([]);
+  });
+  it("has looks with pictures that exist and ids that are on the table", async () => {
+    const { table, looks } = await loadTable(id);
+    const parts = new Set(table.parts.map((p) => p.id));
+    const lamps = new Set(table.lamps.map((l) => l.id));
+    expect(new Set(looks.map((l) => l.id)).size).toBe(looks.length);
+    for (const look of looks) {
+      for (const url of Object.values(look.art)) expect(existsSync(new URL(url)), url).toBe(true);
+      expect(Object.keys(look.parts ?? {}).filter((p) => !parts.has(p))).toEqual([]);
+      expect(Object.keys(look.lamps ?? {}).filter((l) => !lamps.has(l))).toEqual([]);
+      expect((look.ramps ?? []).filter((r) => !parts.has(r))).toEqual([]);
+    }
   });
   it("plays whole games without losing a ball, and replays them exactly", async () => {
     const module = await loadTable(id);

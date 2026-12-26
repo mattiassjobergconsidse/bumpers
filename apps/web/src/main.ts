@@ -1,5 +1,5 @@
 import { Sound } from "@bumpers/audio";
-import type { InputEdge, InputKey, Physics } from "@bumpers/format";
+import type { InputEdge, InputKey, Physics, TableLook } from "@bumpers/format";
 import { Game, STEPS_PER_SECOND } from "@bumpers/game";
 import { type CameraMode, TableView } from "@bumpers/render";
 import { format } from "@bumpers/rules";
@@ -33,6 +33,7 @@ interface Session {
   entry: TableEntry;
   game: Game;
   view: TableView;
+  look: TableLook | undefined;
 }
 let session: Session | null = null;
 let paused = true;
@@ -42,32 +43,49 @@ const held = new HeldKeys((edge) => queue.push(edge));
 
 // ------------------------------------------------------------------ tables
 
+/** A disposed WebGL canvas can't be reused, so each view gets a new one. */
+function makeView(game: Game, look: TableLook | undefined): TableView {
+  session?.view.dispose();
+  const canvas = document.createElement("canvas");
+  $("view").replaceWith(canvas);
+  canvas.id = "view";
+  canvas.tabIndex = -1;
+  const view = new TableView(canvas, game.module.table, { highQuality: settings.quality, look });
+  view.reducedMotion = settings.calm;
+  view.setCamera(settings.camera);
+  bindTouch(canvas);
+  return view;
+}
+/** Repaints the table in the middle of a game. The game itself is not touched. */
+function changeLook(id: string): void {
+  if (!session) return;
+  const { entry, game } = session;
+  const look = game.module.looks.find((l) => l.id === id);
+  save(`look.${entry.id}`, id);
+  const view = makeView(game, look);
+  for (const [lamp, mode] of Object.entries(game.rules.state.lamps)) view.setLamp(lamp, mode);
+  session = { entry, game, view, look };
+}
+
 async function open(entry: TableEntry): Promise<void> {
   try {
     const module = await entry.load();
-    session?.view.dispose();
-    // A disposed WebGL canvas can't be reused, so each table gets a new one.
-    const canvas = document.createElement("canvas");
-    $("view").replaceWith(canvas);
-    canvas.id = "view";
     const game = new Game(module, `${Date.now()}`);
-    const view = new TableView(canvas, module.table, settings.quality);
-    view.reducedMotion = settings.calm;
-    view.setCamera(settings.camera);
+    const wanted = load(`look.${entry.id}`, "");
+    const look = module.looks.find((l) => l.id === wanted) ?? module.looks[0];
+    const view = makeView(game, look);
     const standard: Physics = { ...game.world.physics };
     Object.assign(game.world.physics, load<Partial<Physics>>(`physics.${entry.id}`, {}));
     speed = 1;
     buildTuning(tuning, entry.id, game.world.physics, standard, settings.language, (s) => {
       speed = s;
     });
-    session = { entry, game, view };
-    bindTouch(canvas);
+    session = { entry, game, view, look };
     held.releaseAll();
     queue = [];
     location.hash = `/table/${entry.id}`;
     resume();
-    canvas.tabIndex = -1;
-    canvas.focus();
+    $("view").focus();
   } catch (error) {
     console.error(error);
     showMenu(`${t("failed")}: ${error instanceof Error ? error.message : String(error)}`);
@@ -119,7 +137,33 @@ function showMenu(error = ""): void {
   if (session) {
     const row = element("div", "", "row");
     row.append(button(t("resume"), resume, "primary"));
-    panel.append(row, element("h2", t("menu")));
+    panel.append(row);
+    const { looks } = session.game.module;
+    if (looks.length > 1) {
+      const group = element("div", "", "looks");
+      group.setAttribute("role", "radiogroup");
+      group.setAttribute("aria-label", t("look"));
+      for (const look of looks) {
+        const chosen = look.id === session.look?.id;
+        const b = button("", () => {
+          changeLook(look.id);
+          showMenu();
+          document.querySelector<HTMLElement>('.looks [aria-checked="true"]')?.focus();
+        });
+        b.setAttribute("role", "radio");
+        b.setAttribute("aria-checked", String(chosen));
+        if (look.art.back) {
+          const image = element("img");
+          image.src = look.art.back;
+          image.alt = "";
+          b.append(image);
+        }
+        b.append(element("span", look.name[settings.language]));
+        group.append(b);
+      }
+      panel.append(element("h2", t("look")), group);
+    }
+    panel.append(element("h2", t("menu")));
   } else panel.append(element("p", t("intro")));
   if (error) {
     const p = element("p", error);

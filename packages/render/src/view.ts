@@ -1,7 +1,8 @@
-import type { LampMode, Part, PartOf, SimSnapshot, TableData } from "@bumpers/format";
+import type { LampMode, Part, PartOf, SimSnapshot, TableData, TableLook } from "@bumpers/format";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { glowTexture, labelTexture, lampOutline, playfieldTexture } from "./art";
+import { bullseyeTexture, glowTexture, labelTexture, lampOutline, playfieldTexture } from "./art";
+import { mergeStatic, moving } from "./merge";
 
 export type CameraMode = "player" | "top" | "low";
 
@@ -23,6 +24,8 @@ export class TableView {
   private readonly scene = new THREE.Scene();
   private readonly root = new THREE.Group();
   private readonly table: TableData;
+  private readonly look: TableLook | undefined;
+  private readonly pictures = new Map<string, THREE.Texture>();
   private readonly balls = new Map<number, THREE.Mesh>();
   private readonly ballGeometry: THREE.SphereGeometry;
   private readonly ballMaterial: THREE.MeshStandardMaterial;
@@ -30,17 +33,23 @@ export class TableView {
   private readonly modes = new Map<string, LampMode>();
   private readonly updaters: ((parts: Record<string, number>, time: number) => void)[] = [];
   private readonly glow = glowTexture();
+  private readonly rings = new Map<string, THREE.Texture>();
   private readonly environment: THREE.Texture;
   private mode: CameraMode = "player";
   private shake = 0;
   reducedMotion = false;
 
-  constructor(canvas: HTMLCanvasElement, table: TableData, highQuality = true) {
-    this.table = table;
+  constructor(
+    canvas: HTMLCanvasElement,
+    table: TableData,
+    { highQuality = true, look }: { highQuality?: boolean; look?: TableLook | undefined } = {},
+  ) {
+    this.look = look;
+    this.table = look ? painted(table, look) : table;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     this.renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio, highQuality ? 2 : 1.25));
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.05;
+    this.renderer.toneMappingExposure = look?.light.exposure ?? 1.05;
     this.renderer.shadowMap.enabled = highQuality;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.scene.background = new THREE.Color("#07090c");
@@ -48,7 +57,7 @@ export class TableView {
     this.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     pmrem.dispose();
     this.scene.environment = this.environment;
-    this.scene.environmentIntensity = 0.34;
+    this.scene.environmentIntensity = look?.light.ambient ?? 0.34;
 
     const { width, length } = table.playfield;
     this.root.rotation.x = -Math.PI / 2;
@@ -56,7 +65,10 @@ export class TableView {
     this.root.position.set(-width / 200, 0, length / 200);
     this.scene.add(this.root);
 
-    const key = new THREE.DirectionalLight("#fff2dd", 1.55);
+    const key = new THREE.DirectionalLight(
+      look?.light.key ?? "#fff2dd",
+      look?.light.keyStrength ?? 1.55,
+    );
     key.position.set(-3, 9, 3.5);
     key.castShadow = true;
     key.shadow.mapSize.set(2048, 2048);
@@ -77,8 +89,10 @@ export class TableView {
       envMapIntensity: 2.6,
     });
     this.buildCabinet();
-    for (const part of table.parts) this.build(part);
-    for (const lamp of table.lamps) this.buildLamp(lamp);
+    for (const part of this.table.parts) this.build(part);
+    for (const plate of look?.plates ?? []) this.plastic(plate.points, plate.z);
+    for (const lamp of this.table.lamps) this.buildLamp(lamp);
+    mergeStatic(this.root);
     this.resize();
   }
 
@@ -86,6 +100,78 @@ export class TableView {
 
   private material(color: string, metalness = 0, roughness = 0.55): THREE.MeshStandardMaterial {
     return new THREE.MeshStandardMaterial({ color, metalness, roughness });
+  }
+  /** A picture of the chosen look. Loaded once; it appears when it has arrived. */
+  private picture(name: keyof TableLook["art"]): THREE.Texture | undefined {
+    const url = this.look?.art[name];
+    if (!url) return undefined;
+    let texture = this.pictures.get(name);
+    if (!texture) {
+      texture = new THREE.TextureLoader().load(url);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
+      this.pictures.set(name, texture);
+    }
+    return texture;
+  }
+  /** Printed surface, partly lit from behind so the art stays bright. */
+  private print(map: THREE.Texture, roughness: number, lit = 1): THREE.MeshStandardMaterial {
+    return new THREE.MeshStandardMaterial({
+      map,
+      roughness,
+      emissive: "#ffffff",
+      emissiveMap: map,
+      emissiveIntensity: (this.look?.light.art ?? 0) * lit,
+    });
+  }
+  /** Flat plastic above the playfield, with a coloured edge and screws in its corners. */
+  private plastic(points: readonly (readonly [number, number])[], z: number): void {
+    const shape = new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(x, y)));
+    const body = this.material(this.look?.colors.edge ?? this.table.theme.accent, 0, 0.3);
+    const plate = new THREE.Mesh(
+      new THREE.ExtrudeGeometry(shape, { depth: 2.4, bevelEnabled: false }),
+      body,
+    );
+    plate.position.z = z;
+    this.add(plate);
+    const art = this.picture("plastics");
+    if (art) {
+      const g = new THREE.ShapeGeometry(shape);
+      const pos = g.getAttribute("position");
+      const uv = g.getAttribute("uv") as THREE.BufferAttribute;
+      const { width, length } = this.table.playfield;
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, pos.getX(i) / width, pos.getY(i) / length);
+      const top = new THREE.Mesh(g, this.print(art, 0.16, 1.5));
+      top.position.z = z + 2.6;
+      this.add(top);
+    }
+    const cx = points.reduce((n, p) => n + p[0], 0) / points.length;
+    const cy = points.reduce((n, p) => n + p[1], 0) / points.length;
+    const steel = this.material("#e8edf2", 1, 0.25);
+    for (const [x, y] of points) {
+      const l = Math.hypot(cx - x, cy - y);
+      if (l < 22) continue;
+      const screw = this.cylinder(2.6, 2.2, steel, 2);
+      screw.position.set(x + ((cx - x) / l) * 9, y + ((cy - y) / l) * 9, z + 2.6);
+      this.add(screw);
+    }
+  }
+  /** Soft light from a small bulb. */
+  private bulb(x: number, y: number, z: number, size: number): void {
+    if (!this.look) return;
+    const glow = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: this.glow,
+        color: this.look.colors.bulbs,
+        blending: THREE.AdditiveBlending,
+        transparent: true,
+        opacity: 0.32,
+        depthWrite: false,
+      }),
+    );
+    glow.position.set(x, y, z);
+    glow.scale.setScalar(size);
+    this.root.add(glow);
   }
   private add<T extends THREE.Object3D>(object: T, shadow = true): T {
     if (shadow) {
@@ -122,21 +208,24 @@ export class TableView {
   private wallMaterial(material: string): THREE.MeshStandardMaterial {
     const t = this.table.theme;
     if (material === "rubber") return this.material(t.rubber, 0, 0.8);
-    if (material === "wood") return this.material("#6b4a30", 0, 0.6);
+    if (material === "wood") return this.material(this.look?.colors.wood ?? "#6b4a30", 0, 0.6);
     if (material === "plastic") return this.material(t.accent, 0, 0.35);
     return this.material(t.wall, 0.85, 0.3);
   }
 
   private buildCabinet(): void {
     const { width, length } = this.table.playfield;
+    const art = this.picture("playfield");
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(width, length),
-      new THREE.MeshStandardMaterial({
-        map: playfieldTexture(this.table),
-        roughness: 0.32,
-        metalness: 0,
-        envMapIntensity: 0.7,
-      }),
+      art
+        ? this.print(art, 0.24)
+        : new THREE.MeshStandardMaterial({
+            map: playfieldTexture(this.table),
+            roughness: 0.32,
+            metalness: 0,
+            envMapIntensity: 0.7,
+          }),
     );
     floor.position.set(width / 2, length / 2, 0);
     floor.receiveShadow = true;
@@ -150,17 +239,60 @@ export class TableView {
     };
     box(-8, length / 2, 16, length + 32, 80);
     box(width + 8, length / 2, 16, length + 32, 80);
-    box(width / 2, length + 8, width, 16, 130);
+    const back = this.picture("back");
+    box(width / 2, length + 8, width, 16, back ? 30 : 130);
     box(width / 2, -8, width, 16, 36);
-    const apron = new THREE.Shape();
-    const cut = this.table.parts.find((p) => p.type === "drain");
-    const top = cut?.type === "drain" ? cut.y - 6 : 40;
-    apron.moveTo(0, 0);
-    apron.lineTo(474, 0);
-    apron.lineTo(474, top);
-    apron.lineTo(0, top);
-    const g = new THREE.ExtrudeGeometry(apron, { depth: 34, bevelEnabled: false });
-    this.add(new THREE.Mesh(g, this.material("#14171b", 0.2, 0.5)));
+    if (back) {
+      const h = (width + 32) * 0.56;
+      const panel = new THREE.Mesh(
+        new THREE.PlaneGeometry(width + 32, h),
+        new THREE.MeshBasicMaterial({ map: back, toneMapped: false }),
+      );
+      panel.rotation.x = Math.PI / 2;
+      panel.position.set(width / 2, length + 16, 30 + h / 2);
+      this.root.add(panel);
+      const frame = this.material(this.table.theme.cabinet, 0.35, 0.4);
+      for (const [x, z, w, tall] of [
+        [width / 2, 30 + h + 5, width + 52, 10],
+        [-21, 30 + h / 2, 10, h],
+        [width + 21, 30 + h / 2, 10, h],
+      ] as const) {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w, 14, tall), frame);
+        m.position.set(x, length + 14, z);
+        this.root.add(m);
+      }
+    }
+    const inside = this.picture("side");
+    if (inside) {
+      for (const right of [false, true]) {
+        const g = new THREE.PlaneGeometry(length, 78);
+        const m = new THREE.Mesh(g, this.print(inside, 0.2, 1.2));
+        m.quaternion.setFromRotationMatrix(
+          new THREE.Matrix4().makeBasis(
+            new THREE.Vector3(0, right ? -1 : 1, 0),
+            new THREE.Vector3(0, 0, 1),
+            new THREE.Vector3(right ? -1 : 1, 0, 0),
+          ),
+        );
+        m.position.set(right ? width - 0.6 : 0.6, length / 2, 41);
+        this.root.add(m);
+      }
+    }
+    const drain = this.table.parts.find((p) => p.type === "drain");
+    const top = drain?.type === "drain" ? drain.y - 6 : 40;
+    const apronArt = this.picture("apron");
+    const g = new THREE.BoxGeometry(474, top, 34);
+    const plain = this.material(apronArt ? this.table.theme.cabinet : "#14171b", 0.2, 0.5);
+    const apron = new THREE.Mesh(g, [
+      plain,
+      plain,
+      plain,
+      plain,
+      apronArt ? this.print(apronArt, 0.3, 1.2) : plain,
+      plain,
+    ]);
+    apron.position.set(237, top / 2, 17);
+    this.add(apron);
   }
 
   private build(part: Part): void {
@@ -206,14 +338,8 @@ export class TableView {
         this.buildBumper(part);
         return;
       case "slingshot": {
-        const shape = new THREE.Shape();
-        shape.moveTo(...part.a);
-        shape.lineTo(...part.b);
-        shape.lineTo(...part.c);
-        const g = new THREE.ExtrudeGeometry(shape, { depth: 5, bevelEnabled: false });
-        const plate = new THREE.Mesh(g, this.material(theme.accent, 0, 0.35));
-        plate.position.z = 30;
-        this.add(plate);
+        this.plastic([part.a, part.b, part.c], 34);
+        for (const p of [part.a, part.b, part.c]) this.bulb(p[0], p[1], 20, 74);
         const rubber = this.wallMaterial("rubber");
         for (const p of [part.a, part.b, part.c]) {
           const post = this.cylinder(5, 34, rubber);
@@ -230,7 +356,7 @@ export class TableView {
         }
         const face = this.bar(part.a, part.b, 3.5, 8, rubber);
         face.position.z = 12;
-        this.add(face);
+        this.add(moving(face));
         const angle = face.rotation.z + Math.PI / 2;
         const inside = Math.sign(
           Math.cos(angle) * (part.c[0] - part.a[0]) + Math.sin(angle) * (part.c[1] - part.a[1]),
@@ -245,7 +371,8 @@ export class TableView {
       case "target":
       case "dropTarget": {
         const m = this.bar(part.a, part.b, 3, 30, this.material(part.color ?? "#ffffff", 0, 0.3));
-        this.add(m);
+        this.bullseye(m, part.a, part.b, part.color);
+        this.add(moving(m));
         this.updaters.push((s) => {
           const v = s[part.id] ?? 0;
           m.position.z = part.type === "dropTarget" ? -32 * v : 0;
@@ -262,9 +389,13 @@ export class TableView {
         ];
         for (let i = 0; i < n; i++) {
           const m = this.material(part.color ?? "#ffffff", 0, 0.3);
-          group.add(this.bar(at((i + 0.06) / n), at((i + 0.88) / n), 3, 31, m));
+          const a = at((i + 0.06) / n);
+          const b = at((i + 0.88) / n);
+          const face = this.bar(a, b, 3, 31, m);
+          this.bullseye(face, a, b, part.color);
+          group.add(face);
         }
-        this.add(group);
+        this.add(moving(group));
         this.updaters.push((s) => {
           group.position.z = -34 * (s[part.id] ?? 0);
         });
@@ -291,7 +422,7 @@ export class TableView {
           transparent: true,
           opacity: 0.45,
         });
-        this.add(m, false);
+        this.add(moving(m), false);
         this.updaters.push((s) => {
           m.position.z = 30 * (s[part.id] ?? 0);
         });
@@ -307,7 +438,7 @@ export class TableView {
         holder.position.set((part.a[0] + part.b[0]) / 2, (part.a[1] + part.b[1]) / 2, 32);
         holder.rotation.z = Math.atan2(part.b[1] - part.a[1], part.b[0] - part.a[0]);
         holder.add(m);
-        this.add(holder);
+        this.add(moving(holder));
         this.updaters.push((s) => {
           m.rotation.x = (s[part.id] ?? 0) * Math.PI;
         });
@@ -320,7 +451,7 @@ export class TableView {
         const rod = this.cylinder(7, 26, this.material("#d9dee3", 1, 0.2));
         rod.rotation.x = -Math.PI / 2;
         rod.position.set(part.pos[0], part.pos[1] - 42, 14);
-        this.add(rod);
+        this.add(moving(rod));
         this.updaters.push((s) => {
           rod.position.y = part.pos[1] - 42 - 22 * (s[part.id] ?? 0);
         });
@@ -331,6 +462,32 @@ export class TableView {
         return;
       default:
         return;
+    }
+  }
+
+  /** Printed rings on the face of a target. */
+  private bullseye(
+    target: THREE.Mesh,
+    a: readonly [number, number],
+    b: readonly [number, number],
+    color = "#ffffff",
+  ): void {
+    if (!this.look) return;
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const size = Math.min(24, l - 2);
+    const rings = this.rings.get(color) ?? bullseyeTexture(color);
+    this.rings.set(color, rings);
+    const face = new THREE.Mesh(
+      new THREE.PlaneGeometry(size, size),
+      new THREE.MeshStandardMaterial({ map: rings, transparent: true }),
+    );
+    // Both sides, since a target can face either way.
+    for (const side of [-1, 1]) {
+      const f = face.clone();
+      f.rotation.x = Math.PI / 2;
+      if (side > 0) f.rotation.y = Math.PI;
+      f.position.set(l / 2, side * 3.2, 16);
+      target.add(f);
     }
   }
 
@@ -359,12 +516,12 @@ export class TableView {
     bat.position.z = 4;
     const rubber = new THREE.Mesh(
       new THREE.ExtrudeGeometry(outline(0), { depth: 11, bevelEnabled: false, curveSegments: 20 }),
-      this.material("#d8372c", 0, 0.75),
+      this.material(this.look?.colors.flipperBand ?? "#d8372c", 0, 0.75),
     );
     rubber.position.z = 9;
     group.add(bat, rubber);
     group.position.set(part.pos[0], part.pos[1], 0);
-    this.add(group);
+    this.add(moving(group));
     const rest = (part.restDeg * Math.PI) / 180;
     const stroke = (part.strokeDeg * Math.PI) / 180;
     this.updaters.push((s) => {
@@ -381,11 +538,23 @@ export class TableView {
       new THREE.TorusGeometry(part.radius * 0.95, 2.4, 10, 32),
       this.material("#e3e8ec", 1, 0.2),
     );
-    const capMaterial = this.material("#d92f2f", 0, 0.3);
-    capMaterial.emissive = new THREE.Color("#ff3b2e");
+    const colors = this.look?.colors;
+    const capMaterial = this.material(colors?.bumper ?? "#d92f2f", 0, 0.3);
+    capMaterial.emissive = new THREE.Color(colors?.bumperGlow ?? "#ff3b2e");
     const cap = this.cylinder(part.radius * 1.15, 9, capMaterial, part.radius * 0.8);
     cap.position.z = 40;
-    group.add(body, ring, cap);
+    group.add(body, moving(ring), moving(cap));
+    const art = this.picture("bumperCap");
+    if (art) {
+      const lid = new THREE.Mesh(
+        new THREE.CircleGeometry(part.radius * 1.02, 32),
+        this.print(art, 0.25, 2),
+      );
+      lid.position.z = 49.3;
+      cap.scale.set(1.12, 1.12, 1);
+      group.add(lid);
+      this.bulb(part.pos[0], part.pos[1], 30, 120);
+    }
     group.position.set(part.pos[0], part.pos[1], 0);
     this.add(group);
     this.updaters.push((s) => {
@@ -413,14 +582,26 @@ export class TableView {
     };
     const split = Math.round(n * Math.min(1, part.wireFrom));
     const color = part.color ?? "#ffffff";
-    const strip = (offsetA: number, zA: number, offsetB: number, zB: number, opacity: number) => {
+    const columns = this.look?.ramps?.length ?? 1;
+    const column = (this.look?.ramps?.indexOf(part.id) ?? 0) / columns;
+    const art = column >= 0 ? this.picture("ramps") : undefined;
+    const strip = (
+      offsetA: number,
+      zA: number,
+      offsetB: number,
+      zB: number,
+      opacity: number,
+      map?: THREE.Texture,
+    ) => {
       const pos: number[] = [];
+      const uv: number[] = [];
       const index: number[] = [];
       for (let i = 0; i <= split; i++) {
         const p = points[i] as THREE.Vector3;
         const s = sideOf(i);
         pos.push(p.x + s.x * offsetA, p.y + s.y * offsetA, p.z + zA);
         pos.push(p.x + s.x * offsetB, p.y + s.y * offsetB, p.z + zB);
+        uv.push(column + 1 / columns, i / split, column, i / split);
         if (i < split) {
           const k = i * 2;
           index.push(k, k + 1, k + 2, k + 1, k + 3, k + 2);
@@ -428,10 +609,12 @@ export class TableView {
       }
       const g = new THREE.BufferGeometry();
       g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+      g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
       g.setIndex(index);
       g.computeVertexNormals();
       const m = new THREE.MeshStandardMaterial({
-        color,
+        color: map ? "#ffffff" : color,
+        map: map ?? null,
         transparent: true,
         opacity,
         side: THREE.DoubleSide,
@@ -442,7 +625,7 @@ export class TableView {
       mesh.renderOrder = 2;
       this.add(mesh, false);
     };
-    strip(-w, 0.8, w, 0.8, 0.42);
+    strip(-w, 0.8, w, 0.8, art ? 0.8 : 0.42, art);
     strip(-w, 0, -w, 22, 0.3);
     strip(w, 0, w, 22, 0.3);
     if (split >= n - 1) return;
@@ -487,7 +670,11 @@ export class TableView {
   private buildDecor(part: PartOf<"decor">): void {
     const [w, l, h] = part.size;
     const group = new THREE.Group();
-    const main = this.material(part.color, part.shape === "saucer" ? 0.7 : 0.05, 0.35);
+    const main = this.material(
+      part.color,
+      part.shape === "saucer" ? (this.look ? 0.25 : 0.7) : 0.05,
+      0.35,
+    );
     if (part.shape === "box") {
       group.add(new THREE.Mesh(new THREE.BoxGeometry(w, l, h), main));
     } else if (part.shape === "dome") {
@@ -495,42 +682,170 @@ export class TableView {
       g.rotateX(Math.PI / 2);
       group.add(new THREE.Mesh(g, main));
     } else if (part.shape === "saucer") {
-      const rim = this.cylinder(w * 0.32, h * 0.35, main, w / 2);
-      const top = this.cylinder(w / 2, h * 0.4, main, w * 0.2);
-      top.position.z = h * 0.35;
+      const colors = this.look?.colors;
+      const under = colors ? this.material(colors.saucerRim, 0.2, 0.35) : main;
+      // Turned like a plate: [radius, height], from the middle of the underside to the dome.
+      const turn = (profile: [number, number][], material: THREE.Material) => {
+        const g = new THREE.LatheGeometry(
+          profile.map(([r, z]) => new THREE.Vector2(r * w, z * h)),
+          48,
+        );
+        g.rotateX(Math.PI / 2);
+        return new THREE.Mesh(g, material);
+      };
+      const rim = turn(
+        [
+          [0.001, 0],
+          [0.17, 0.02],
+          [0.32, 0.14],
+          [0.45, 0.3],
+          [0.5, 0.42],
+        ],
+        under,
+      );
+      const top = turn(
+        [
+          [0.5, 0.42],
+          [0.47, 0.56],
+          [0.4, 0.72],
+          [0.31, 0.86],
+          [0.23, 0.95],
+          [0.18, 1],
+        ],
+        main,
+      );
+      main.side = THREE.DoubleSide;
+      under.side = THREE.DoubleSide;
       const g = new THREE.SphereGeometry(w * 0.19, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2);
       g.rotateX(Math.PI / 2);
-      const glass = this.material("#58e08d", 0, 0.15);
-      glass.emissive = new THREE.Color("#2fae62");
+      const glass = this.material(colors?.saucerDome ?? "#58e08d", 0, 0.12);
+      glass.emissive = new THREE.Color(colors?.saucerDome ?? "#58e08d").multiplyScalar(0.45);
       const dome = new THREE.Mesh(g, glass);
-      dome.position.z = h * 0.7;
+      dome.position.z = h * 0.96;
       group.add(rim, top, dome);
-    } else {
-      // A plain little creature: egg-shaped body, two eyes on stalks.
-      const body = new THREE.Mesh(new THREE.SphereGeometry(w * 0.42, 18, 14), main);
-      body.scale.z = h / w / 1.2;
-      body.position.z = h * 0.4;
-      group.add(body);
-      for (const side of [-1, 1]) {
-        const stalk = this.cylinder(1.4, h * 0.35, main);
-        stalk.position.set(side * w * 0.2, 0, h * 0.72);
-        const eye = new THREE.Mesh(
-          new THREE.SphereGeometry(w * 0.15, 12, 10),
-          this.material("#fff7c9", 0, 0.2),
-        );
-        eye.position.set(side * w * 0.2, 0, h * 1.08);
-        group.add(stalk, eye);
-      }
-    }
+      if (colors) this.saucerDetails(group, w, h, part.id ?? `${part.pos}`);
+    } else this.figure(group, main, w, h);
     group.position.set(...part.pos);
+    mergeStatic(group);
     this.add(group);
     const lamp = part.shakeWith;
     if (!lamp) return;
+    moving(group);
     this.updaters.push((_, time) => {
       const active = (this.modes.get(lamp) ?? "off") !== "off" && !this.reducedMotion;
       group.position.z = part.pos[2] + (active ? Math.abs(Math.sin(time * 14)) * 7 : 0);
       group.rotation.y = active ? Math.sin(time * 17) * 0.09 : 0;
     });
+  }
+
+  /** Portholes, an antenna and running lights round the edge. */
+  private saucerDetails(group: THREE.Group, w: number, h: number, id: string): void {
+    const colors = this.look?.colors;
+    if (!colors) return;
+    const line = this.material(colors.saucerRim, 0.2, 0.4);
+    const hoop = (r: number, z: number, thick: number) => {
+      const m = new THREE.Mesh(new THREE.TorusGeometry(w * r, w * thick, 8, 40), line);
+      m.position.z = h * z;
+      group.add(m);
+    };
+    hoop(0.198, 0.985, 0.017);
+    hoop(0.5, 0.42, 0.014);
+    // Portholes, lit from inside.
+    const pane = new THREE.MeshBasicMaterial({ color: colors.bulbs });
+    for (let i = 0; i < 10; i++) {
+      const a = ((i + 0.5) / 10) * Math.PI * 2;
+      const hole = new THREE.Group();
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(w * 0.034, w * 0.009, 6, 16), line);
+      hole.add(ring, new THREE.Mesh(new THREE.CircleGeometry(w * 0.032, 14), pane));
+      hole.position.set(Math.cos(a) * w * 0.355, Math.sin(a) * w * 0.355, h * 0.83);
+      // Lie flat on the sloping hull.
+      hole.quaternion.setFromUnitVectors(
+        new THREE.Vector3(0, 0, 1),
+        new THREE.Vector3(Math.cos(a) * 0.38, Math.sin(a) * 0.38, 1).normalize(),
+      );
+      group.add(hole);
+    }
+    const mast = this.cylinder(w * 0.008, h * 0.35, this.material("#eef2f5", 1, 0.2));
+    mast.position.z = h * 0.96 + w * 0.18;
+    const tip = new THREE.Mesh(
+      new THREE.SphereGeometry(w * 0.024, 10, 8),
+      new THREE.MeshBasicMaterial({ color: colors.bumperGlow }),
+    );
+    tip.position.z = h * 1.31 + w * 0.18;
+    group.add(mast, tip);
+    const count = 16;
+    const lights = moving(
+      new THREE.InstancedMesh(
+        new THREE.SphereGeometry(w * 0.021, 8, 6),
+        new THREE.MeshBasicMaterial(),
+        count,
+      ),
+    );
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * Math.PI * 2;
+      const place = new THREE.Matrix4();
+      place.makeTranslation(Math.cos(a) * w * 0.485, Math.sin(a) * w * 0.485, h * 0.5);
+      lights.setMatrixAt(i, place);
+    }
+    group.add(lights);
+    const on = new THREE.Color(colors.bulbs);
+    const off = on.clone().multiplyScalar(0.3);
+    const start = id.length * 1.7;
+    let shown = -1;
+    this.updaters.push((_, time) => {
+      const step = this.reducedMotion ? 0 : Math.floor(time * 6 + start);
+      if (step === shown) return;
+      shown = step;
+      for (let i = 0; i < count; i++) lights.setColorAt(i, (i + step) % 4 === 0 ? on : off);
+      if (lights.instanceColor) lights.instanceColor.needsUpdate = true;
+    });
+  }
+
+  /** A little creature: round body, arms in the air, wide grin, eyes on stalks. */
+  private figure(group: THREE.Group, skin: THREE.MeshStandardMaterial, w: number, h: number): void {
+    const ball = (r: number, material: THREE.Material, x: number, y: number, z: number) => {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14), material);
+      m.position.set(x, y, z);
+      group.add(m);
+      return m;
+    };
+    const body = ball(w * 0.42, skin, 0, 0, h * 0.4);
+    body.scale.z = h / w / 1.35;
+    const limb = (from: THREE.Vector3, to: THREE.Vector3, r: number) => {
+      const g = new THREE.TubeGeometry(new THREE.LineCurve3(from, to), 1, r, 8);
+      group.add(new THREE.Mesh(g, skin));
+    };
+    const white = this.material("#fff6d8", 0, 0.25);
+    const dark = this.material("#2a0d16", 0, 0.5);
+    const iris = this.material(this.look?.colors.saucerRim ?? "#c0392b", 0, 0.3);
+    const mouth = ball(w * 0.26, dark, 0, -w * 0.24, h * 0.44);
+    mouth.scale.set(1, 0.7, 0.5);
+    for (const x of [-0.15, -0.05, 0.05, 0.15]) {
+      const tooth = new THREE.Mesh(new THREE.ConeGeometry(w * 0.045, w * 0.11, 6), white);
+      tooth.rotation.x = -Math.PI / 2;
+      tooth.position.set(x * w, -w * 0.4, h * 0.47);
+      group.add(tooth);
+    }
+    for (const side of [-1, 1]) {
+      limb(
+        new THREE.Vector3(side * w * 0.3, 0, h * 0.4),
+        new THREE.Vector3(side * w * 0.58, -w * 0.05, h * 0.72),
+        w * 0.075,
+      );
+      for (const f of [-1, 0, 1]) {
+        ball(w * 0.07, skin, side * w * 0.6 + f * w * 0.075, -w * 0.05, h * (f === 0 ? 0.8 : 0.77));
+      }
+      const top = h * (side < 0 ? 1.02 : 1.1);
+      limb(
+        new THREE.Vector3(side * w * 0.12, 0, h * 0.68),
+        new THREE.Vector3(side * w * 0.21, 0, top),
+        w * 0.055,
+      );
+      ball(w * 0.17, white, side * w * 0.21, 0, top);
+      // They look up at the player.
+      ball(w * 0.095, iris, side * w * 0.21, -w * 0.08, top + w * 0.062);
+      ball(w * 0.05, dark, side * w * 0.21, -w * 0.13, top + w * 0.095);
+    }
   }
 
   private buildLamp(lamp: TableData["lamps"][number]): void {
@@ -554,7 +869,7 @@ export class TableView {
     );
     mesh.position.set(lamp.pos[0], lamp.pos[1], 0.5);
     mesh.rotation.z = (-lamp.angle * Math.PI) / 180;
-    this.root.add(mesh);
+    this.root.add(moving(mesh));
     if (lamp.label) {
       const size = lamp.size * 2.5;
       const label = new THREE.Mesh(
@@ -562,6 +877,7 @@ export class TableView {
         new THREE.MeshBasicMaterial({ map: labelTexture(lamp.label), transparent: true }),
       );
       label.position.set(lamp.pos[0], lamp.pos[1], 0.8);
+      label.rotation.z = (-lamp.angle * Math.PI) / 180;
       this.root.add(label);
     }
     const glow = new THREE.Sprite(
@@ -600,7 +916,7 @@ export class TableView {
     this.camera.aspect = w / h;
     const L = this.table.playfield.length / 100;
     // Move back until the whole width fits, also on a narrow phone.
-    const fit = Math.max(1, 0.62 / this.camera.aspect);
+    const fit = Math.max(this.look?.art.back ? 1.09 : 1, 0.66 / this.camera.aspect);
     if (this.mode === "top") {
       this.camera.position.set(0, L * 1.62 * fit, 0.01);
       this.camera.lookAt(0, 0, 0);
@@ -612,7 +928,9 @@ export class TableView {
       this.camera.lookAt(0, 0, L * 0.02);
     }
     // Slide the picture down so the score display does not cover the table.
-    this.camera.setViewOffset(w, h, 0, -Math.min(h * 0.075, 90), w, h);
+    // A picture behind the table needs more room.
+    const room = this.look?.art.back ? 0.125 : 0.075;
+    this.camera.setViewOffset(w, h, 0, -Math.min(h * room, w * 0.3), w, h);
     this.camera.updateProjectionMatrix();
   }
 
@@ -642,7 +960,7 @@ export class TableView {
       const goal = mode === "off" ? 0 : mode === "on" ? 1 : time % period < period / 2 ? 1 : 0;
       lamp.level += (goal - lamp.level) * 0.4;
       lamp.mesh.material.color.copy(lamp.off).lerp(lamp.on, lamp.level);
-      lamp.glow.material.opacity = lamp.level * 0.6;
+      lamp.glow.material.opacity = lamp.level * (this.look?.light.lamps ?? 0.6);
       lamp.glow.visible = lamp.level > 0.02;
     }
     this.shake *= 0.86;
@@ -667,6 +985,29 @@ export class TableView {
     this.ballGeometry.dispose();
     this.ballMaterial.dispose();
     this.environment.dispose();
+    for (const picture of this.pictures.values()) picture.dispose();
+    for (const rings of this.rings.values()) rings.dispose();
     this.renderer.dispose();
   }
+}
+
+/** The table with a look's colours filled in. The original is left alone. */
+function painted(table: TableData, look: TableLook): TableData {
+  const c = look.colors;
+  return {
+    ...table,
+    theme: {
+      ...table.theme,
+      cabinet: c.cabinet,
+      wall: c.metal,
+      accent: c.accent,
+      rubber: c.rubber,
+      flipper: c.flipper,
+    },
+    parts: table.parts.map((part) => {
+      const color = part.id ? look.parts?.[part.id] : undefined;
+      return color && "color" in part ? { ...part, color } : part;
+    }),
+    lamps: table.lamps.map((lamp) => ({ ...lamp, color: look.lamps?.[lamp.id] ?? lamp.color })),
+  };
 }

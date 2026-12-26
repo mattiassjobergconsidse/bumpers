@@ -6,7 +6,8 @@
 4. Run `pnpm shots <id>`: can each shot be made from the right flipper?
 5. Write `rules.ts`: handlers for `switch:<id>`, `timer:<name>`, `input:left`, `input:right`, `input:launch`.
 6. Run `pnpm sim <id> 100`: is every switch hit, and is nothing stuck?
-7. Add `rules.test.ts` with a test per rule, and run `pnpm check`.
+7. Optional: art. Add `looks.ts` and an `art/` folder, as in `saucer-siege`. Without it the table is drawn in plain colours.
+8. Add `rules.test.ts` with a test per rule, and run `pnpm check`.
 
 ## Parts
 

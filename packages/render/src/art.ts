@@ -127,3 +127,26 @@ export function glowTexture(): THREE.CanvasTexture {
   g.fillRect(0, 0, 64, 64);
   return new THREE.CanvasTexture(canvas);
 }
+
+/** Rings for the face of a target. */
+export function bullseyeTexture(color: string): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 96;
+  const g = canvas.getContext("2d") as CanvasRenderingContext2D;
+  for (const [r, c] of [
+    [46, "#15100f"],
+    [42, "#fff6dc"],
+    [29, color],
+    [15, "#fff6dc"],
+    [7, "#15100f"],
+  ] as const) {
+    g.beginPath();
+    g.arc(48, 48, r, 0, Math.PI * 2);
+    g.fillStyle = c;
+    g.fill();
+  }
+  const t = new THREE.CanvasTexture(canvas);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}

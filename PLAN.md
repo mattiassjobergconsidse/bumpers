@@ -430,13 +430,13 @@ Status legend: ⬜ Not started · 🟡 In progress · ✅ Done · 🧑 Needs hum
 ---
 
 ### Phase 6 — Rendering and art pipeline
-**Status:** 🟡 Grey-box view with lamps, shadows and simple decorations 2026-12-26; no `.glb` models or style board yet · **Depends on:** 3 · **🧑 Needs:** style board approval
+**Status:** 🟡 Three looks for Saucer Siege 2026-12-26; phone speed not measured · **Depends on:** 3 · **🧑 Needs:** style board approval
 
-- [ ] `docs/design/STYLE_GUIDE.md` and a style board
-- [ ] Scene: cabinet, glass, playfield, backbox; ball reflections; shadows
-- [ ] Shared part models: flipper, bumper, post, targets, lamps
+- [x] `docs/design/STYLE_GUIDE.md` and a style board
+- [x] Scene: cabinet, glass, playfield, backbox; ball reflections; shadows
+- [x] Shared part models: flipper, bumper, post, targets, lamps
 - [ ] `.glb` loading, with moving parts matched to part IDs by node name; missing nodes fall back to grey-box
-- [ ] Lamps that glow and light the playfield cheaply
+- [x] Lamps that glow and light the playfield cheaply
 - [ ] Blender template and export guide in `docs/design/BLENDER.md`
 - [ ] Quality levels with automatic selection
 - [ ] `#/gallery` showing every component and lamp state
@@ -579,7 +579,7 @@ Status legend: ⬜ Not started · 🟡 In progress · ✅ Done · 🧑 Needs hum
 | D-3 | — | Public or private? | — | ✅ public with our own names and art, 2026-12-26 |
 | D-4 | Phase 10 | Reference material for the first table | — | ✅ 2026-12-26 |
 | D-5 | Phase 2 | Play and judge the feel | — | ✅ "pretty good", 2026-12-26 |
-| D-6 | Phase 6 | Approve the style board | — | ⬜ |
+| D-6 | Phase 6 | Approve the look | — | ✅ all three looks, *Bioaffisch* as default, 2026-12-26 |
 | D-7 | Phase 8 | Run DEVICE_TEST on real phones | — | ⬜ |
 | D-8 | Any time | Final name of the game | `Bumpers` | ⬜ |
 

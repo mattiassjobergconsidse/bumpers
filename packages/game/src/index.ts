@@ -6,6 +6,7 @@ import {
   type SimEvent,
   type SimSnapshot,
   type TableData,
+  type TableLook,
 } from "@bumpers/format";
 import { type AnyRules, RulesRuntime } from "@bumpers/rules";
 import { STEPS_PER_SECOND, seedFrom, World } from "@bumpers/sim";
@@ -17,10 +18,17 @@ export { AutoPlayer } from "./autoplayer";
 export interface TableModule {
   table: TableData;
   rules: AnyRules;
+  /** First one is the default. */
+  looks: TableLook[];
 }
-export const defineTable = (data: unknown, rules: AnyRules): TableModule => ({
+export const defineTable = (
+  data: unknown,
+  rules: AnyRules,
+  looks: TableLook[] = [],
+): TableModule => ({
   table: parseTable(data),
   rules,
+  looks,
 });
 
 export interface ReplayLog {

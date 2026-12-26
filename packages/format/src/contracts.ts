@@ -43,6 +43,59 @@ export interface SimSnapshot {
   parts: Record<string, number>;
 }
 
+/** How a table is painted and lit. A table can offer several; the player picks one. */
+export interface TableLook {
+  id: string;
+  name: { sv: string; en: string };
+  /** Addresses of the pictures. Missing ones are left out or drawn in plain colours. */
+  art: {
+    /** The playfield, and the plastics above it. Both cover the whole playfield. */
+    playfield?: string;
+    plastics?: string;
+    /** Picture standing behind the table. */
+    back?: string;
+    /** One strip per ramp in `ramps`, side by side, entrance at the bottom. */
+    ramps?: string;
+    bumperCap?: string;
+    apron?: string;
+    /** Inside of the cabinet walls. */
+    side?: string;
+  };
+  colors: {
+    cabinet: string;
+    wood: string;
+    metal: string;
+    accent: string;
+    rubber: string;
+    flipper: string;
+    flipperBand: string;
+    /** Edge of the plastics. */
+    edge: string;
+    bumper: string;
+    bumperGlow: string;
+    saucerRim: string;
+    saucerDome: string;
+    /** Warm or cold light from the small bulbs under the plastics. */
+    bulbs: string;
+  };
+  light: {
+    key: string;
+    keyStrength: number;
+    ambient: number;
+    exposure: number;
+    /** How strongly lamps glow, and how much the artwork is lit from behind. */
+    lamps: number;
+    art: number;
+  };
+  /** Colours of single parts and lamps, by id. */
+  parts?: Record<string, string>;
+  lamps?: Record<string, string>;
+  /** Extra plastics: outlines in millimetres, and height above the playfield. */
+  plates?: { points: [number, number][]; z: number }[];
+  /** Order of the ramps in the ramp picture. */
+  ramps?: string[];
+}
+
 export interface PlayerView {
   score: number;
   ball: number;
