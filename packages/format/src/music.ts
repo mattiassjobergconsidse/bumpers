@@ -12,9 +12,23 @@ export type Instrument =
   | "bell"
   | "lute"
   | "flute"
-  | "hurdy";
+  | "hurdy"
+  | "clarinet"
+  | "piano"
+  | "upright";
 export type DrumVoice =
-  "kick" | "snare" | "hat" | "open" | "tom" | "low" | "crash" | "clave" | "tabor" | "jingle";
+  | "kick"
+  | "snare"
+  | "hat"
+  | "open"
+  | "tom"
+  | "low"
+  | "crash"
+  | "clave"
+  | "tabor"
+  | "jingle"
+  | "ride"
+  | "brush";
 
 export interface Track {
   instrument: Instrument;
@@ -43,6 +57,8 @@ export interface Song {
   drums?: Drums[];
   /** 16 characters per voice: "x" hit, "o" soft hit, "." nothing. */
   patterns?: Record<string, Partial<Record<DrumVoice, string>>>;
+  /** Where the second eighth falls in the beat: 0.5 is straight, 0.64 swings. */
+  swing?: number;
   /** Amount of spring reverb, 0–1. */
   reverb?: number;
   gain?: number;

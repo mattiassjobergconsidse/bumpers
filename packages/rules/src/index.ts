@@ -41,6 +41,12 @@ export interface Ctx<S> {
   timeLeft(name: string): number;
   /** Puts more balls in play. */
   addBalls(count: number): void;
+  /** Keeps the ball that lies in this hole, and puts a new one in play instead. */
+  lockBall(id: string): void;
+  /** Lets locked balls out of the hole, in addition to those in play. */
+  releaseBalls(id: string, count: number): void;
+  /** Tells how many locked balls this player has. Use it when a ball starts. */
+  showLocked(id: string, count: number): void;
   /** Balls lost during this time come back. */
   ballSave(ms: number): void;
   extraBall(): void;
@@ -336,6 +342,14 @@ export class RulesRuntime {
         s.ballsInPlay += count;
         for (let i = 0; i < count; i++) out.push({ t: "serveBall", auto: true });
       },
+      lockBall: (id) => {
+        out.push({ t: "lock", id }, { t: "serveBall", auto: true });
+      },
+      releaseBalls: (id, count) => {
+        s.ballsInPlay += count;
+        out.push({ t: "release", id, count });
+      },
+      showLocked: (id, count) => out.push({ t: "stored", id, count }),
       ballSave: (ms) => {
         s.saveUntil = Math.max(s.saveUntil, s.time + ms);
       },

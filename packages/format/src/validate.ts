@@ -45,6 +45,8 @@ function pointsOf(part: Part): readonly (readonly number[])[] {
     case "gate":
     case "spinner":
       return [part.a, part.b];
+    case "deck":
+      return part.outline;
     case "arc":
     case "drain":
       return [];
@@ -93,6 +95,14 @@ export function parseTable(raw: unknown): TableData {
     if (part.type === "kicker" && "ramp" in part.eject) {
       if (byId.get(part.eject.ramp)?.type !== "ramp") {
         problems.push(`part "${part.id}" (kicker): unknown ramp "${part.eject.ramp}"`);
+      }
+    }
+    if ("deck" in part && part.deck && byId.get(part.deck)?.type !== "deck") {
+      problems.push(`part "${part.id}" (${part.type}): unknown deck "${part.deck}"`);
+    }
+    for (const exit of part.type === "ramp" ? (part.exits?.to ?? []) : []) {
+      if (!["ramp", "kicker"].includes(byId.get(exit.part)?.type ?? "")) {
+        problems.push(`part "${part.id}" (ramp): unknown exit "${exit.part}"`);
       }
     }
     if (part.type === "ramp" && part.diverter) {

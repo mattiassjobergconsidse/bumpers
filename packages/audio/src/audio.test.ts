@@ -29,6 +29,8 @@ it.each([
   "lute",
   "flute",
   "hurdy",
+  "clarinet",
+  "piano",
 ] as Instrument[])("%s is in tune", (instrument) => {
   for (const note of ["e2", "b3", "a4", "b5"]) {
     const f = frequency(note);
@@ -92,4 +94,21 @@ it("the worker reports a mistake in a tune instead of stopping", () => {
     tracks: [{ instrument: "bass" as const, bars: ["h9:16"] }],
   };
   expect(work({ kind: "song", key: "x", song, sampleRate: SR }).kind).toBe("error");
+});
+
+it("swing moves the second eighth, not the beat", () => {
+  const start = (swing: number, bar: string) => {
+    const song = {
+      bpm: 120,
+      loop: false,
+      reverb: 0,
+      swing,
+      tracks: [{ instrument: "bell" as const, bars: [bar] }],
+    };
+    const samples = render(song, 24000).layers[0]?.[0] as Float32Array;
+    return samples.findIndex((v) => Math.abs(v) > 0.01) / 24000;
+  };
+  expect(start(0.64, "-:4 a5:12")).toBeCloseTo(0.5, 1);
+  expect(start(0.5, "-:2 a5:14")).toBeCloseTo(0.25, 1);
+  expect(start(0.64, "-:2 a5:14") - start(0.5, "-:2 a5:14")).toBeCloseTo(0.07, 2);
 });

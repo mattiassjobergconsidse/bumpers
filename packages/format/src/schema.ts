@@ -35,8 +35,12 @@ export const physicsSchema = z.object({
 });
 export type Physics = z.infer<typeof physicsSchema>;
 
+/** Parts stand on the playfield, or on the deck with this id. */
+const onDeck = { deck: id.optional() };
+
 const wall = z.object({
   type: z.literal("wall"),
+  ...onDeck,
   id: id.optional(),
   /** Points of a polyline. */
   path: z.array(vec2).min(2),
@@ -49,6 +53,7 @@ const wall = z.object({
 });
 const arc = z.object({
   type: z.literal("arc"),
+  ...onDeck,
   id: id.optional(),
   center: vec2,
   arcRadius: z.number().positive(),
@@ -61,6 +66,7 @@ const arc = z.object({
 });
 const post = z.object({
   type: z.literal("post"),
+  ...onDeck,
   id: id.optional(),
   pos: vec2,
   radius: z.number().default(5),
@@ -69,6 +75,7 @@ const post = z.object({
 });
 const flipper = z.object({
   type: z.literal("flipper"),
+  ...onDeck,
   id,
   side: z.enum(["left", "right"]),
   pos: vec2,
@@ -82,6 +89,7 @@ const flipper = z.object({
 });
 const popBumper = z.object({
   type: z.literal("popBumper"),
+  ...onDeck,
   id,
   pos: vec2,
   radius: z.number().default(24),
@@ -101,6 +109,7 @@ const slingshot = z.object({
 });
 const target = z.object({
   type: z.literal("target"),
+  ...onDeck,
   id,
   a: vec2,
   b: vec2,
@@ -109,6 +118,7 @@ const target = z.object({
 });
 const dropTarget = z.object({
   type: z.literal("dropTarget"),
+  ...onDeck,
   id,
   a: vec2,
   b: vec2,
@@ -121,6 +131,7 @@ const dropTarget = z.object({
  */
 const targetBank = z.object({
   type: z.literal("targetBank"),
+  ...onDeck,
   id,
   a: vec2,
   b: vec2,
@@ -133,6 +144,7 @@ const targetBank = z.object({
 });
 const rollover = z.object({
   type: z.literal("rollover"),
+  ...onDeck,
   id,
   pos: vec2,
   /** Half size of the sensing area. */
@@ -143,6 +155,7 @@ const rollover = z.object({
 /** One-way gate. The coil "enable" opens it in both directions. */
 const gate = z.object({
   type: z.literal("gate"),
+  ...onDeck,
   id,
   a: vec2,
   b: vec2,
@@ -151,6 +164,7 @@ const gate = z.object({
 });
 const spinner = z.object({
   type: z.literal("spinner"),
+  ...onDeck,
   id,
   a: vec2,
   b: vec2,
@@ -169,6 +183,7 @@ const captiveBall = z.object({
 /** A hole or scoop that holds a ball until its coil fires. */
 const kicker = z.object({
   type: z.literal("kicker"),
+  ...onDeck,
   id,
   pos: vec2,
   captureRadius: z.number().default(15),
@@ -176,8 +191,10 @@ const kicker = z.object({
   enabled: z.boolean().default(true),
   /** False for a kicker that only gets balls from a ramp diverter. */
   onPlayfield: z.boolean().default(true),
-  /** A magnet holds the ball in sight; a hole hides it. */
-  look: z.enum(["hole", "magnet"]).default("hole"),
+  /** A magnet holds the ball in sight; a hole hides it. A shield is a sign that swings out over a lane
+   * while the kicker is enabled, and throws the ball back. */
+  look: z.enum(["hole", "magnet", "shield"]).default("hole"),
+  color: z.string().optional(),
   eject: z.union([
     /** Metres per second. */
     z.object({
@@ -185,6 +202,8 @@ const kicker = z.object({
       jitter: z.number().default(0.05),
       /** Where the ball comes out, if not where it went in (a tunnel under the playfield). */
       from: vec2.optional(),
+      /** Lifted this high first, to clear a rail beside the hole. */
+      lift: z.number().default(0),
     }),
     z.object({ ramp: id, at: z.number(), speed: z.number() }),
   ]),
@@ -201,6 +220,13 @@ const ramp = z.object({
   switches: z.array(z.object({ at: z.number(), switch: id })).default([]),
   /** When its coil is enabled, balls reaching `at` drop into a kicker. */
   diverter: z.object({ id, at: z.number(), to: id }).optional(),
+  /**
+   * What the end of the ramp leads to, instead of the playfield: another ramp or a kicker. The coil
+   * "<id>.0" turns it to the first, "<id>.1" to the second and so on.
+   */
+  exits: z
+    .object({ id, to: z.array(z.object({ part: id, at: z.number().default(0) })).min(1) })
+    .optional(),
   color: z.string().optional(),
   /** Drawn as a suspension bridge between these fractions of the length. */
   bridge: z.tuple([z.number(), z.number()]).optional(),
@@ -215,6 +241,15 @@ const plunger = z.object({
   switch: id.optional(),
 });
 const drain = z.object({ type: z.literal("drain"), id, y: z.number() });
+/** A small playfield above the big one. A ball that rolls over its edge falls down. */
+const deck = z.object({
+  type: z.literal("deck"),
+  id,
+  outline: z.array(vec2).min(3),
+  /** Height of its surface. */
+  z: z.number(),
+  color: z.string().optional(),
+});
 /** Visual only. */
 const decor = z.object({
   type: z.literal("decor"),
@@ -231,6 +266,9 @@ const decor = z.object({
     "castle",
     "catapult",
     "dragon",
+    "stairs",
+    "kettle",
+    "butler",
   ]),
   pos: vec3,
   size: vec3,
@@ -243,6 +281,8 @@ const decor = z.object({
   floors: z.array(id).default([]),
   /** Degrees; 0 looks at the player. */
   turn: z.number().default(0),
+  /** Turns with these exits of a ramp: one angle for each. */
+  follows: z.object({ id, angles: z.array(z.number()).min(1) }).optional(),
 });
 
 export const partSchema = z.discriminatedUnion("type", [
@@ -263,6 +303,7 @@ export const partSchema = z.discriminatedUnion("type", [
   ramp,
   plunger,
   drain,
+  deck,
   decor,
 ]);
 export type Part = z.infer<typeof partSchema>;
@@ -276,6 +317,7 @@ export const lampSchema = z.object({
   /** Rotation in degrees; 0 points up the table. */
   angle: z.number().default(0),
   color: z.string().default("#ffd76a"),
+  ...onDeck,
   label: z.string().optional(),
 });
 export type Lamp = z.infer<typeof lampSchema>;

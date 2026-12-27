@@ -180,3 +180,36 @@ Append-only. Newest entry last. Each entry: date, phase, what was done, deviatio
 - **Checked:** tuning of the new instruments, loudness next to the other tables, and clashing notes on the beat. **Not checked:** nobody has listened yet.
 - **Also:** `check-repo.mjs` ignores short names that turn up by chance in the data of a picture.
 - **Next:** the owner listens.
+
+---
+
+## 2026-12-27 — Fourth table: Hotel Hullabaloo (working title)
+
+- **Owner:** chose the machine and supplied photos.
+- **Done:** layout measured from a nearly perspective-free picture, eleven shots, four flippers, rules with four multiballs and a final, moving pictures on the display. Own name and theme.
+- **Engine:** raised decks that hold any part, and ramps whose end can be turned to other ramps or a kicker. Figures for staircase, kettle and head waiter.
+- **Found while testing:** the bumper under the clock lane could keep a ball going for ever; it was moved and made weaker.
+- **Checked:** every shot can be made, on the roof too. **Not checked:** nobody has played it by hand.
+- **Left out for now:** artwork, music.
+- **Next:** the owner plays it and settles the name and the theme. Then art and music.
+
+---
+
+## 2026-12-27 — Art and music for Hotel Hullabaloo
+
+- **Owner:** approved the name, art deco and a small swing band.
+- **Done:** three looks (art deco, pastel paper, pen and ink), eleven tunes in up to three layers, and own sounds.
+- **Engine:** clarinet, piano, double bass, ride cymbal and brushes, and songs that swing. Any table can use them.
+- **Checked:** tuning, loudness next to Moat Mayhem, clashing notes on the beat, and which tunes 60 simulated games reach. The simulated player rarely starts a multiball, so those tunes are covered by a test instead.
+- **Not checked:** nobody has listened or played it by hand; no real phone.
+- **Next:** the owner plays and listens.
+
+---
+
+## 2026-12-27 — Hotel Hullabaloo: deeper rules
+
+- **Owner:** asked whether the table was polished and followed its reference; approved a list of seven improvements.
+- **Done:** six nights with a task each, two more ways for the stairs and surprises on them, a match against the ghosts on the roof, a small final (room 13) with its own tune, and new pictures on the display.
+- **Engine:** balls can be locked in a hole for real and let out again (`lockBall`, `releaseBalls`), and a shield can lift a ball out of a side lane. Any table can use both.
+- **Checked:** every new rule has a test; balance measured with players who aim. **Not checked:** played by hand.
+- **Next:** the owner plays it.

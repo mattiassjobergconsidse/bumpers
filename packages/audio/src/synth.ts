@@ -237,6 +237,83 @@ function hurdy(out: Out, at: number, f: number, seconds: number, sr: number, gai
   }
 }
 
+/** A clarinet: a closed pipe, so mostly odd overtones, with a soft start and a slow shake. */
+function clarinet(
+  out: Out,
+  at: number,
+  f: number,
+  seconds: number,
+  sr: number,
+  gain: number,
+  random: () => number,
+): void {
+  const n = Math.round((seconds * 0.96 + 0.03) * sr);
+  let phase = 0;
+  let air = 0;
+  // High notes are purer than low ones.
+  const dark = Math.min(1, 320 / f);
+  const tones = [
+    [1, 1],
+    [2, 0.05],
+    [3, 0.52 * dark],
+    [4, 0.05 * dark],
+    [5, 0.3 * dark],
+    [7, 0.16 * dark],
+    [9, 0.08 * dark],
+  ] as const;
+  for (let i = 0; i < n; i++) {
+    const t = i / sr;
+    const deep = Math.max(0, Math.min(1, (t - 0.18) / 0.35));
+    const shake = Math.sin(TAU * 5.3 * t) * deep;
+    // Slides up into the note, as in a dance band.
+    phase = (phase + (f * (1 + 0.005 * shake - 0.024 * Math.exp(-t / 0.022))) / sr) % 1;
+    const w = TAU * phase;
+    let v = 0;
+    const open = 0.55 + 0.45 * Math.min(1, t / 0.09);
+    for (const [m, g] of tones)
+      if (f * m < sr * 0.45) v += g * (m > 1 ? open : 1) * Math.sin(w * m);
+    air += (random() - air) * 0.4;
+    const env = Math.min(1, t / 0.028) * Math.min(1, (n - i) / (0.04 * sr));
+    out(at + i, (v * (1 + 0.06 * shake) + air * 0.03) * gain * env);
+  }
+}
+
+/** A piano: hammered strings, each overtone a little sharp and dying at its own pace. */
+function piano(
+  out: Out,
+  at: number,
+  f: number,
+  seconds: number,
+  sr: number,
+  gain: number,
+  random: () => number,
+): void {
+  const release = 0.12;
+  const n = Math.round((seconds + release) * sr);
+  const life = 2.4 * Math.min(1.6, (220 / f) ** 0.55);
+  const stiff = 0.00022;
+  for (let k = 1; k <= 9; k++) {
+    const fk = f * k * Math.sqrt(1 + stiff * k * k);
+    if (fk > sr * 0.44) break;
+    // The hammer hits at an eighth of the string.
+    const g = (Math.abs(Math.sin((Math.PI * k) / 8)) + 0.08) / k ** 1.15;
+    const d = life / (0.6 + 0.4 * k);
+    const start = random() * 0.4;
+    for (let i = 0; i < n; i++) {
+      const t = i / sr;
+      const fade = t > seconds ? Math.max(0, 1 - (t - seconds) / release) ** 2 : 1;
+      const v = Math.sin(TAU * fk * t + start) + 0.5 * Math.sin(TAU * fk * 1.0007 * t);
+      out(at + i, v * g * gain * Math.exp(-t / d) * Math.min(1, t / 0.0025) * fade);
+    }
+  }
+  let low = 0;
+  const knock = Math.round(0.02 * sr);
+  for (let i = 0; i < knock; i++) {
+    low += (random() - low) * 0.25;
+    out(at + i, low * gain * 0.5 * (1 - i / knock));
+  }
+}
+
 function chip(
   out: Out,
   at: number,
@@ -313,6 +390,14 @@ function drum(out: Out, voice: DrumVoice, at: number, sr: number, hit: number, r
       const skin = Math.sin(TAU * w) + 0.35 * Math.sin(TAU * w * 1.59);
       return skin * 0.55 * Math.exp(-t / 0.085) + high() * 0.1 * Math.exp(-t / 0.05);
     });
+  } else if (voice === "ride") {
+    put(0.7, (t) => {
+      const ring = Math.sin(TAU * 3890 * t) * Math.sin(TAU * 5270 * t) + Math.sin(TAU * 6130 * t);
+      return (ring * 0.035 + high() * 0.07) * (Math.exp(-t / 0.16) + 0.8 * Math.exp(-t / 0.012));
+    });
+  } else if (voice === "brush") {
+    // A soft sweep across the skin.
+    put(0.24, (t) => high() * 0.2 * Math.min(1, t / 0.025) * Math.exp(-t / 0.075));
   } else if (voice === "jingle") {
     put(0.26, (t) => {
       const ring = Math.sin(TAU * 5210 * t) + Math.sin(TAU * 6870 * t) + Math.sin(TAU * 8130 * t);
@@ -385,6 +470,9 @@ const LEVEL: Record<Instrument, number> = {
   lute: 0.4,
   flute: 0.13,
   hurdy: 0.15,
+  clarinet: 0.14,
+  piano: 0.2,
+  upright: 0.62,
 };
 /** How much of each instrument goes into the springs. */
 const WET: Partial<Record<Instrument, number>> = {
@@ -397,6 +485,8 @@ const WET: Partial<Record<Instrument, number>> = {
   lute: 0.4,
   flute: 0.6,
   hurdy: 0.3,
+  clarinet: 0.5,
+  piano: 0.3,
 };
 
 export function songBars(song: Song): number {
@@ -418,6 +508,13 @@ export function render(song: Song, sr: number): Rendered {
       ...(song.drums ?? []).map((d) => d.layer ?? 0),
     );
   const layers: Rendered["layers"] = [];
+  /** Sample at which a sixteenth begins. Swing moves what lies between the beats. */
+  const when = (sixteenth: number): number => {
+    const beat = Math.floor(sixteenth / 4);
+    const f = sixteenth / 4 - beat;
+    const s = song.swing ?? 0.5;
+    return (beat + (f < 0.5 ? f * 2 * s : s + (f - 0.5) * 2 * (1 - s))) * 4 * step;
+  };
   for (let layer = 0; layer < count; layer++) {
     const left = new Float32Array(size);
     const right = new Float32Array(size);
@@ -448,11 +545,11 @@ export function render(song: Song, sr: number): Rendered {
         return;
       }
       for (const note of notes) {
-        const seconds = (note.length * step) / sr;
+        const seconds = (when(note.at + note.length) - when(note.at)) / sr;
         for (const [string, f] of note.pitches.entries()) {
           // A strummed chord is not quite together, and nobody plays exactly on time.
           const human = Math.abs(random()) * 0.004;
-          const at = Math.round(note.at * step + (string * 0.009 + human) * sr);
+          const at = Math.round(when(note.at) + (string * 0.009 + human) * sr);
           const g = gain * (0.92 + 0.08 * random()) * (note.pitches.length > 1 ? 0.62 : 1);
           if (instrument === "twang") {
             pluck(out, at, f, seconds, sr, random, {
@@ -496,7 +593,18 @@ export function render(song: Song, sr: number): Rendered {
                 release: 0.12,
               });
             }
-          } else if (instrument === "flute") flute(out, at, f, seconds, sr, g, random);
+          } else if (instrument === "upright") {
+            pluck(out, at, f, Math.min(seconds * 0.9, 0.5), sr, random, {
+              sustain: 1.1,
+              bright: 0.16,
+              pick: 0.34,
+              drive: 1.2,
+              gain: g,
+              release: 0.09,
+            });
+          } else if (instrument === "clarinet") clarinet(out, at, f, seconds, sr, g, random);
+          else if (instrument === "piano") piano(out, at, f, seconds, sr, g, random);
+          else if (instrument === "flute") flute(out, at, f, seconds, sr, g, random);
           else if (instrument === "hurdy") hurdy(out, at, f, seconds, sr, g);
           else if (instrument === "organ") organ(out, at, f, seconds, sr, g);
           else if (instrument === "brass") brass(out, at, f, seconds * 0.9, sr, g);
@@ -513,6 +621,8 @@ export function render(song: Song, sr: number): Rendered {
         open: 0.3,
         tom: -0.25,
         jingle: 0.35,
+        ride: 0.4,
+        brush: -0.3,
         tabor: -0.12,
         low: 0.25,
       };
@@ -525,7 +635,7 @@ export function render(song: Song, sr: number): Rendered {
           const out = into(pans[voice] ?? 0, voice === "snare" || voice === "tom" ? 0.12 : 0.02);
           [...hits].forEach((h, i) => {
             if (h === ".") return;
-            const at = Math.round((bar * 16 + i) * step);
+            const at = Math.round(when(bar * 16 + i));
             const hit = (h === "x" ? 0.62 : 0.3) * (0.94 + 0.06 * random()) * (drums.gain ?? 1);
             drum(out, voice, at, sr, hit, random);
           });

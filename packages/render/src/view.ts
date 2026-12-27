@@ -23,6 +23,9 @@ export class TableView {
   readonly camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
   private readonly scene = new THREE.Scene();
   private readonly root = new THREE.Group();
+  /** Where new things are put: the table itself, or one of its decks. */
+  private here: THREE.Object3D = this.root;
+  private readonly decks = new Map<string, THREE.Group>();
   private readonly table: TableData;
   private readonly look: TableLook | undefined;
   private readonly pictures = new Map<string, THREE.Texture>();
@@ -94,14 +97,39 @@ export class TableView {
       envMapIntensity: 2.6,
     });
     this.buildCabinet();
-    for (const part of this.table.parts) this.build(part);
+    for (const part of this.table.parts) {
+      this.stand("deck" in part ? part.deck : undefined);
+      this.build(part);
+    }
+    this.stand(undefined);
     for (const plate of look?.plates ?? []) this.plastic(plate.points, plate.z);
-    for (const lamp of this.table.lamps) this.buildLamp(lamp);
+    for (const lamp of this.table.lamps) {
+      this.stand(lamp.deck);
+      this.buildLamp(lamp);
+    }
+    this.stand(undefined);
     mergeStatic(this.root);
     this.resize();
   }
 
   // ---------------------------------------------------------------- building
+
+  /** What is built next stands on this deck, or on the playfield. */
+  private stand(deck: string | undefined): void {
+    if (!deck) {
+      this.here = this.root;
+      return;
+    }
+    let group = this.decks.get(deck);
+    if (!group) {
+      const part = this.table.parts.find((p) => p.type === "deck" && p.id === deck);
+      group = new THREE.Group();
+      group.position.z = part?.type === "deck" ? part.z : 0;
+      this.root.add(group);
+      this.decks.set(deck, group);
+    }
+    this.here = group;
+  }
 
   private material(color: string, metalness = 0, roughness = 0.55): THREE.MeshStandardMaterial {
     return new THREE.MeshStandardMaterial({ color, metalness, roughness });
@@ -176,7 +204,7 @@ export class TableView {
     );
     glow.position.set(x, y, z);
     glow.scale.setScalar(size);
-    this.root.add(glow);
+    this.here.add(glow);
   }
   private add<T extends THREE.Object3D>(object: T, shadow = true): T {
     if (shadow) {
@@ -185,7 +213,7 @@ export class TableView {
         o.receiveShadow = true;
       });
     }
-    this.root.add(object);
+    this.here.add(object);
     return object;
   }
   /** Upright cylinder standing on the playfield. */
@@ -234,7 +262,7 @@ export class TableView {
     );
     floor.position.set(width / 2, length / 2, 0);
     floor.receiveShadow = true;
-    this.root.add(floor);
+    this.here.add(floor);
     const side = this.material(this.table.theme.cabinet, 0.35, 0.5);
     side.color.multiplyScalar(0.6);
     const box = (x: number, y: number, w: number, l: number, h: number) => {
@@ -256,7 +284,7 @@ export class TableView {
       this.backdrop = panel.material;
       panel.rotation.x = Math.PI / 2;
       panel.position.set(width / 2, length + 16, 30 + h / 2);
-      this.root.add(panel);
+      this.here.add(panel);
       const frame = this.material(this.table.theme.cabinet, 0.35, 0.4);
       for (const [x, z, w, tall] of [
         [width / 2, 30 + h + 5, width + 52, 10],
@@ -265,7 +293,7 @@ export class TableView {
       ] as const) {
         const m = new THREE.Mesh(new THREE.BoxGeometry(w, 14, tall), frame);
         m.position.set(x, length + 14, z);
-        this.root.add(m);
+        this.here.add(m);
       }
     }
     const inside = this.picture("side");
@@ -281,7 +309,7 @@ export class TableView {
           ),
         );
         m.position.set(right ? width - 0.6 : 0.6, length / 2, 41);
-        this.root.add(m);
+        this.here.add(m);
       }
     }
     const drain = this.table.parts.find((p) => p.type === "drain");
@@ -454,6 +482,9 @@ export class TableView {
         });
         return;
       }
+      case "deck":
+        this.buildDeck(part);
+        return;
       case "ramp":
         this.buildRamp(part);
         return;
@@ -469,6 +500,14 @@ export class TableView {
         return;
       }
       case "kicker": {
+        if (part.look === "shield") {
+          this.shield(part);
+          return;
+        }
+        if (!part.onPlayfield) {
+          this.lockedBalls(part);
+          return;
+        }
         if (part.look !== "magnet") return;
         const steel = this.material("#aab4bc", 1, 0.3);
         const disc = this.cylinder(17, 1.2, steel);
@@ -500,6 +539,60 @@ export class TableView {
     }
   }
 
+  /** Locked balls lie in sight on top of whatever stands there. */
+  private lockedBalls(part: PartOf<"kicker">): void {
+    const pot = this.table.parts.find(
+      (p) =>
+        p.type === "decor" &&
+        Math.hypot(p.pos[0] - part.pos[0], p.pos[1] - part.pos[1]) < p.size[0] / 2,
+    );
+    const top = pot?.type === "decor" ? pot.pos[2] + pot.size[2] * 0.86 : 40;
+    const at = pot?.type === "decor" ? pot.pos : part.pos;
+    [-1, 1].forEach((side, i) => {
+      const ball = new THREE.Mesh(this.ballGeometry, this.ballMaterial);
+      ball.scale.setScalar(0.72);
+      this.add(moving(ball));
+      this.updaters.push((s, time) => {
+        ball.visible = (s[`${part.id}.balls`] ?? 0) > i;
+        const bob = Math.sin(time * 1.7 + i * 2);
+        ball.position.set(at[0] + side * 9, at[1] - 4 + i * 5, top + 3 + bob * 1.2);
+      });
+    });
+  }
+  /** A door sign that swings out across a lane. */
+  private shield(part: PartOf<"kicker">): void {
+    const pivot = new THREE.Group();
+    const color = part.color ?? this.table.theme.accent;
+    const plate = new THREE.Mesh(
+      new THREE.BoxGeometry(30, 3, 26),
+      this.material(this.look?.parts?.[part.id] ?? color, 0.1, 0.4),
+    );
+    plate.castShadow = true;
+    plate.position.set(15, 0, 15);
+    pivot.add(plate);
+    const face = this.material(this.look?.colors.flipper ?? "#ffffff", 0, 0.5);
+    const line = this.material(this.look?.colors.edge ?? "#ffffff", 0.4, 0.4);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(6, 1.5, 8, 24), face);
+    ring.rotation.x = Math.PI / 2;
+    ring.position.set(15, -1.8, 18);
+    pivot.add(ring);
+    for (const z of [4, 27]) {
+      const edge = new THREE.Mesh(new THREE.BoxGeometry(31, 3.8, 1.6), line);
+      edge.position.set(15, 0, z);
+      pivot.add(edge);
+    }
+    const middle = part.pos[0] < this.table.playfield.width / 2;
+    // Hinged at the outer wall.
+    pivot.position.set(part.pos[0] + (middle ? -15 : 15), part.pos[1] - 16, 0);
+    this.add(moving(pivot));
+    let turn = 0;
+    this.updaters.push((s) => {
+      turn += ((s[`${part.id}.on`] ?? 0) - turn) * 0.12;
+      const kick = (s[part.id] ?? 0) * 10;
+      pivot.rotation.z = middle ? (1 - turn) * -1.45 : Math.PI + (1 - turn) * 1.45;
+      pivot.position.y = part.pos[1] - 16 + kick;
+    });
+  }
   /** Printed rings on the face of a target. */
   private bullseye(
     target: THREE.Mesh,
@@ -599,6 +692,29 @@ export class TableView {
     });
   }
 
+  /** A plate on pillars. Its picture comes from the plastics, so it is painted with them. */
+  private buildDeck(part: PartOf<"deck">): void {
+    if (this.look?.art.plastics) this.plastic(part.outline, part.z - 2.6);
+    else {
+      const shape = new THREE.Shape(part.outline.map(([x, y]) => new THREE.Vector2(x, y)));
+      const plate = new THREE.Mesh(
+        new THREE.ExtrudeGeometry(shape, { depth: 3, bevelEnabled: false }),
+        this.material(part.color ?? "#3f6b4a", 0, 0.4),
+      );
+      plate.position.z = part.z - 3;
+      this.add(plate);
+    }
+    const steel = this.material("#cfd6dc", 1, 0.3);
+    const cx = part.outline.reduce((n, p) => n + p[0], 0) / part.outline.length;
+    const cy = part.outline.reduce((n, p) => n + p[1], 0) / part.outline.length;
+    for (const [x, y] of part.outline) {
+      const l = Math.hypot(cx - x, cy - y) || 1;
+      const pillar = this.cylinder(3, part.z - 3, steel);
+      pillar.position.set(x + ((cx - x) / l) * 5, y + ((cy - y) / l) * 5, 0);
+      this.add(pillar);
+    }
+  }
+
   private buildRamp(part: PartOf<"ramp">): void {
     const curve = new THREE.CatmullRomCurve3(
       part.path.map(([x, y, z]) => new THREE.Vector3(x, y, z)),
@@ -680,7 +796,7 @@ export class TableView {
       const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(line), line.length * 2, 1.4, 7);
       const m = new THREE.Mesh(g, steel);
       m.castShadow = true;
-      this.root.add(m);
+      this.here.add(m);
     };
     rail(-8, 2);
     rail(8, 2);
@@ -699,7 +815,7 @@ export class TableView {
           new THREE.Vector3().crossVectors(s, new THREE.Vector3(0, 0, -1)),
         ),
       );
-      this.root.add(hoop);
+      this.here.add(hoop);
     }
   }
 
@@ -878,11 +994,24 @@ export class TableView {
     else if (part.shape === "castle") this.castle(group, main, part);
     else if (part.shape === "catapult") this.catapult(group, main, part);
     else if (part.shape === "dragon") this.dragon(group, main, w);
+    else if (part.shape === "stairs") this.stairs(group, main, w, l, h);
+    else if (part.shape === "kettle") this.kettle(group, main, w, h);
+    else if (part.shape === "butler") this.butler(group, main, h);
     else this.figure(group, main, w, h);
     group.position.set(...part.pos);
     group.rotation.z = (part.turn * Math.PI) / 180;
     mergeStatic(group);
     this.add(group);
+    const { follows } = part;
+    if (follows) {
+      moving(group);
+      const aim = (k: number) => ((follows.angles[k] ?? 0) * Math.PI) / 180;
+      let angle = aim(0);
+      this.updaters.push((s) => {
+        angle += (aim(s[follows.id] ?? 0) - angle) * 0.07;
+        group.rotation.z = angle;
+      });
+    }
     const lamp = part.shakeWith;
     if (!lamp) return;
     moving(group);
@@ -1304,6 +1433,162 @@ export class TableView {
       arm.rotation.x = -swing * 1.35;
     });
   }
+  /** A flight of stairs on a turntable, with a carpet, banisters and two pictures. */
+  private stairs(
+    group: THREE.Group,
+    wood: THREE.MeshStandardMaterial,
+    w: number,
+    l: number,
+    h: number,
+  ): void {
+    const carpet = this.material(this.look?.colors.flipperBand ?? "#a3283a", 0, 0.75);
+    const gold = this.material("#d9b45a", 0.7, 0.35);
+    const pale = this.material("#efe3c8", 0, 0.5);
+    const plate = this.cylinder(w * 0.62, 4, gold);
+    group.add(plate);
+    const n = 7;
+    for (let i = 0; i < n; i++) {
+      const tall = 6 + ((i + 1) / n) * h * 0.72;
+      const y = (i / n - 0.5) * l;
+      const step = new THREE.Mesh(new THREE.BoxGeometry(w * 0.78, l / n, tall), wood);
+      step.position.set(0, y + l / n / 2, tall / 2 + 3);
+      const rug = new THREE.Mesh(new THREE.BoxGeometry(w * 0.4, l / n + 0.4, 1), carpet);
+      rug.position.set(0, y + l / n / 2, tall + 3.6);
+      group.add(step, rug);
+      for (const side of [-1, 1]) {
+        const post = this.cylinder(1.4, h * 0.26, pale);
+        post.position.set(side * w * 0.36, y + l / n / 2, tall + 3);
+        group.add(post);
+      }
+    }
+    const rise = h * 0.72 * (1 - 1 / n);
+    const slope = Math.atan2(rise, l * (1 - 1 / n));
+    for (const side of [-1, 1]) {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(3.4, Math.hypot(l, rise), 3), gold);
+      rail.position.set(side * w * 0.36, 0, 9 + h * 0.72 * 0.57 + h * 0.26);
+      rail.rotation.x = slope;
+      const knob = new THREE.Mesh(new THREE.SphereGeometry(4, 14, 10), gold);
+      knob.position.set(side * w * 0.36, -l / 2, h * 0.44 + 4);
+      group.add(rail, knob);
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(2.4, l * 0.3, h * 0.36), gold);
+      frame.position.set(side * w * 0.41, l * 0.2, h * 0.34);
+      const face = new THREE.Mesh(new THREE.BoxGeometry(2.8, l * 0.22, h * 0.27), carpet);
+      face.position.copy(frame.position);
+      group.add(frame, face);
+    }
+  }
+  /** A fat pot with something bubbling in it. */
+  private kettle(group: THREE.Group, iron: THREE.MeshStandardMaterial, w: number, h: number): void {
+    const profile = [
+      [0.001, 0],
+      [0.3, 0.02],
+      [0.46, 0.22],
+      [0.5, 0.45],
+      [0.42, 0.72],
+      [0.34, 0.84],
+      [0.38, 0.92],
+      [0.36, 0.95],
+      [0.31, 0.88],
+    ] as const;
+    const g = new THREE.LatheGeometry(
+      profile.map(([r, z]) => new THREE.Vector2(r * w, z * h)),
+      36,
+    );
+    g.rotateX(Math.PI / 2);
+    iron.side = THREE.DoubleSide;
+    group.add(new THREE.Mesh(g, iron));
+    const soup = this.material("#8fd14f", 0, 0.2);
+    soup.emissive = new THREE.Color("#4d7f1c");
+    const top = new THREE.Mesh(new THREE.CircleGeometry(w * 0.32, 28), soup);
+    top.position.z = h * 0.86;
+    group.add(top);
+    for (const [x, y, r] of [
+      [0.1, 0.06, 0.07],
+      [-0.12, -0.03, 0.05],
+      [0.02, -0.16, 0.06],
+    ] as const) {
+      const bubble = new THREE.Mesh(new THREE.SphereGeometry(r * w, 12, 8), soup);
+      bubble.position.set(x * w, y * w, h * 0.87);
+      group.add(bubble);
+    }
+    for (const side of [-1, 1]) {
+      const ear = new THREE.Mesh(new THREE.TorusGeometry(w * 0.1, w * 0.025, 8, 18), iron);
+      ear.rotation.y = Math.PI / 2;
+      ear.rotation.z = Math.PI / 2;
+      ear.position.set(side * w * 0.45, 0, h * 0.7);
+      group.add(ear);
+    }
+  }
+  /** A tall head waiter with a cape, a pale face and a tray. */
+  private butler(group: THREE.Group, cape: THREE.MeshStandardMaterial, h: number): void {
+    const skin = this.material("#c9d8c0", 0, 0.5);
+    const white = this.material("#fbf7ea", 0, 0.45);
+    const red = this.material("#b3202e", 0, 0.5);
+    const hair = this.material("#14121a", 0.1, 0.3);
+    const silver = this.material("#dfe5ea", 1, 0.2);
+    const eye = new THREE.MeshBasicMaterial({ color: "#ffe14d" });
+    const put = (mesh: THREE.Mesh, x: number, y: number, z: number) => {
+      mesh.position.set(x * h, y * h, z * h);
+      group.add(mesh);
+      return mesh;
+    };
+    const ball = (r: number, m: THREE.Material) =>
+      new THREE.Mesh(new THREE.SphereGeometry(r * h, 20, 14), m);
+    put(this.cylinder(0.24 * h, 0.62 * h, cape, 0.1 * h), 0, 0, 0);
+    put(ball(0.13, cape), 0, 0, 0.6).scale.set(1.35, 0.85, 0.8);
+    put(new THREE.Mesh(new THREE.BoxGeometry(0.13 * h, 0.05 * h, 0.26 * h), white), 0, -0.13, 0.47);
+    for (const side of [-1, 1]) {
+      const wing = put(
+        new THREE.Mesh(new THREE.ConeGeometry(0.035 * h, 0.09 * h, 8), red),
+        0,
+        0,
+        0,
+      );
+      wing.rotation.z = (side * Math.PI) / 2;
+      wing.position.set(side * 0.045 * h, -0.13 * h, 0.63 * h);
+      const collar = put(
+        new THREE.Mesh(new THREE.ConeGeometry(0.1 * h, 0.24 * h, 4), red),
+        side * 0.13,
+        0.05,
+        0.72,
+      );
+      collar.rotation.x = Math.PI / 2;
+      collar.scale.y = 1;
+      put(ball(0.022, eye), side * 0.045, -0.115, 0.815);
+      const ear = put(
+        new THREE.Mesh(new THREE.ConeGeometry(0.03 * h, 0.1 * h, 8), skin),
+        side * 0.125,
+        0,
+        0.82,
+      );
+      ear.rotation.x = Math.PI / 2;
+      ear.rotation.y = side * -0.5;
+      const fang = put(
+        new THREE.Mesh(new THREE.ConeGeometry(0.01 * h, 0.035 * h, 6), white),
+        side * 0.022,
+        -0.118,
+        0.735,
+      );
+      fang.rotation.x = -Math.PI / 2;
+    }
+    put(ball(0.125, skin), 0, 0, 0.79).scale.z = 1.15;
+    put(ball(0.13, hair), 0, 0.02, 0.83).scale.set(1.02, 1, 1.02);
+    put(ball(0.02, skin), 0, -0.13, 0.78);
+    const arm = new THREE.CatmullRomCurve3(
+      [
+        [0.12, 0, 0.58],
+        [0.24, -0.1, 0.5],
+        [0.2, -0.26, 0.56],
+      ].map(([x = 0, y = 0, z = 0]) => new THREE.Vector3(x * h, y * h, z * h)),
+    );
+    group.add(new THREE.Mesh(new THREE.TubeGeometry(arm, 12, 0.045 * h, 10), cape));
+    put(ball(0.045, white), 0.2, -0.28, 0.58);
+    put(this.cylinder(0.15 * h, 0.015 * h, silver), 0.2, -0.3, 0.62);
+    const lid = new THREE.SphereGeometry(0.11 * h, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2);
+    lid.rotateX(Math.PI / 2);
+    put(new THREE.Mesh(lid, silver), 0.2, -0.3, 0.63);
+    put(ball(0.018, silver), 0.2, -0.3, 0.75);
+  }
   /** Sits with spread wings and looks down at the ramp. */
   private dragon(group: THREE.Group, skin: THREE.MeshStandardMaterial, w: number): void {
     const belly = this.material("#ffd27a", 0, 0.5);
@@ -1580,7 +1865,7 @@ export class TableView {
     );
     mesh.position.set(lamp.pos[0], lamp.pos[1], 0.5);
     mesh.rotation.z = (-lamp.angle * Math.PI) / 180;
-    this.root.add(moving(mesh));
+    this.here.add(moving(mesh));
     if (lamp.label) {
       const size = lamp.size * 2.5;
       const label = new THREE.Mesh(
@@ -1589,7 +1874,7 @@ export class TableView {
       );
       label.position.set(lamp.pos[0], lamp.pos[1], 0.8);
       label.rotation.z = (-lamp.angle * Math.PI) / 180;
-      this.root.add(label);
+      this.here.add(label);
     }
     const glow = new THREE.Sprite(
       new THREE.SpriteMaterial({
@@ -1603,7 +1888,7 @@ export class TableView {
     );
     glow.position.set(lamp.pos[0], lamp.pos[1], 7);
     glow.scale.setScalar(lamp.size * 6);
-    this.root.add(glow);
+    this.here.add(glow);
     this.lamps.set(lamp.id, { mesh, glow, on, off, level: 0 });
   }
 

@@ -27,6 +27,22 @@ const SHOT_OF: Record<string, Record<string, string>> = {
     barrier3: "rival",
     docks: "docks",
   },
+  "hotel-hullabaloo": {
+    liftMade: "lift",
+    loopTop: "loops",
+    balconyMade: "balcony",
+    stairsMade: "stairs",
+    lobby: "lobby",
+    tray: "waiter",
+    waiter: "waiter",
+    desk: "desk",
+    spinR: "clock",
+    key1: "keys",
+    key2: "keys",
+    key3: "keys",
+    bell1: "bells",
+    bell2: "bells",
+  },
   "moat-mayhem": {
     loopLTop: "loopL",
     villageMade: "village",
@@ -252,7 +268,9 @@ function play(seed: number, error: number, catching: number): Result {
       if (pending && i <= pending.until && pending.aim === shot) out.hits++;
       pending = null;
     }
-    const now = state.message?.title ?? "";
+    // Some tables tell big news as a moving picture instead.
+    const inside = state.players[0]?.state as { show?: { title: string } | null } | undefined;
+    const now = inside?.show?.title || (state.message?.title ?? "");
     if (now !== title && now) out.said.set(now, (out.said.get(now) ?? 0) + 1);
     title = now;
     if (state.phase === "playing") playing++;

@@ -80,6 +80,7 @@
 | 1 | **Saucer Siege** | Playable, no final art |
 | 2 | Harbour Havoc | Complete, owner is playing it (Phase 12) |
 | 3 | Moat Mayhem | Complete with art and music, owner is playing it (Phase 12) |
+| 4 | Hotel Hullabaloo (working title) | Complete with art and music (Phase 12) |
 | Later | Eight more reference machines | The owner picks |
 
 **Every table has its own art direction** (owner, 2026-12-27). Layout and rules follow the reference machine, but no two tables share drawing style, main colours, lettering or materials:
@@ -88,6 +89,7 @@
 |---|---|---|---|
 | Saucer Siege | Comic drive-in poster: sunburst, halftone dots, star bursts | Orange, red, yellow | Slanted comic |
 | Harbour Havoc | Woodblock print: long waves, foam, fine rain, rolled clouds | Indigo, paper, one red | Brush |
+| Hotel Hullabaloo | Art deco, with thin gold lines, fans and tall shapes | Black, rose, jade and gold | Deco capitals |
 | Moat Mayhem | Illuminated manuscript, with vines, gold leaf and margin animals | Parchment, moss green, purple, gold | Blackletter |
 
 The list of reference machines is in `docs/private/ROADMAP.md` on the owner's computer only.
@@ -552,6 +554,7 @@ Status legend: ⬜ Not started · 🟡 In progress · ✅ Done · 🧑 Needs hum
 
 - [x] 🧑 Our own name and theme
 - [x] New reusable components for this table: third flipper, captive ball, magnet, building that loses floors, targets that open a lane
+- [x] New reusable components: raised deck with its own parts and flipper, ramp with a turning end (built for table 4)
 - [x] New reusable components: pop-up target, drawbridge and gate, catapult (built for table 3)
 - [ ] Spec, build and sign-off as in Phases 10–11
 - [ ] Record every engine change that was needed and why

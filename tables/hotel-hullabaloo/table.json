@@ -1,0 +1,2272 @@
+{
+ "formatVersion": 1,
+ "id": "hotel-hullabaloo",
+ "title": "Hotel Hullabaloo",
+ "description": "Six nights in a grand hotel where the guests never checked out.",
+ "descriptionSv": "Sex nätter på ett fint hotell där gästerna aldrig har checkat ut.",
+ "era": "video",
+ "playfield": {
+  "width": 514,
+  "length": 1168
+ },
+ "theme": {
+  "playfield": "#1f3a36",
+  "playfieldEdge": "#0d1a18",
+  "accent": "#d9b45a",
+  "cabinet": "#2b1a24"
+ },
+ "parts": [
+  {
+   "type": "wall",
+   "id": "leftWall",
+   "path": [
+    [
+     6,
+     970
+    ],
+    [
+     6,
+     800
+    ],
+    [
+     6,
+     214
+    ],
+    [
+     180,
+     92
+    ]
+   ],
+   "material": "wood"
+  },
+  {
+   "type": "wall",
+   "id": "laneDivider",
+   "path": [
+    [
+     474,
+     45
+    ],
+    [
+     474,
+     970
+    ]
+   ],
+   "material": "wood"
+  },
+  {
+   "type": "wall",
+   "id": "rightApron",
+   "path": [
+    [
+     474,
+     222
+    ],
+    [
+     288,
+     92
+    ]
+   ],
+   "material": "wood"
+  },
+  {
+   "type": "wall",
+   "id": "rightWall",
+   "path": [
+    [
+     511,
+     970
+    ],
+    [
+     511,
+     45
+    ],
+    [
+     474,
+     45
+    ]
+   ],
+   "material": "wood"
+  },
+  {
+   "type": "arc",
+   "id": "outerArcL",
+   "center": [
+    196,
+    970
+   ],
+   "arcRadius": 190,
+   "from": 90,
+   "to": 180
+  },
+  {
+   "type": "wall",
+   "id": "outerTop",
+   "path": [
+    [
+     196,
+     1160
+    ],
+    [
+     321,
+     1160
+    ]
+   ]
+  },
+  {
+   "type": "arc",
+   "id": "outerArcR",
+   "center": [
+    321,
+    970
+   ],
+   "arcRadius": 190,
+   "from": 0,
+   "to": 90
+  },
+  {
+   "type": "gate",
+   "id": "laneGate",
+   "a": [
+    474,
+    970
+   ],
+   "b": [
+    506,
+    1016
+   ],
+   "pass": [
+    -0.2,
+    1
+   ]
+  },
+  {
+   "type": "plunger",
+   "id": "plunger",
+   "pos": [
+    493,
+    62
+   ],
+   "mode": "auto",
+   "speed": 3.15,
+   "switch": "shooterLane"
+  },
+  {
+   "type": "drain",
+   "id": "drain",
+   "y": 62
+  },
+  {
+   "type": "flipper",
+   "id": "flipperL",
+   "side": "left",
+   "pos": [
+    146,
+    201
+   ]
+  },
+  {
+   "type": "flipper",
+   "id": "flipperR",
+   "side": "right",
+   "pos": [
+    319,
+    201
+   ]
+  },
+  {
+   "type": "wall",
+   "id": "guideL",
+   "path": [
+    [
+     38,
+     384
+    ],
+    [
+     38,
+     275
+    ],
+    [
+     134,
+     219
+    ]
+   ]
+  },
+  {
+   "type": "wall",
+   "id": "guideR",
+   "path": [
+    [
+     427,
+     384
+    ],
+    [
+     427,
+     275
+    ],
+    [
+     331,
+     219
+    ]
+   ]
+  },
+  {
+   "type": "slingshot",
+   "id": "slingL",
+   "a": [
+    78,
+    398
+   ],
+   "b": [
+    134,
+    274
+   ],
+   "c": [
+    77,
+    310
+   ],
+   "switch": "slingL"
+  },
+  {
+   "type": "slingshot",
+   "id": "slingR",
+   "a": [
+    331,
+    274
+   ],
+   "b": [
+    387,
+    398
+   ],
+   "c": [
+    388,
+    310
+   ],
+   "switch": "slingR"
+  },
+  {
+   "type": "rollover",
+   "id": "outL",
+   "pos": [
+    22,
+    334
+   ],
+   "size": [
+    13,
+    12
+   ],
+   "switch": "outL"
+  },
+  {
+   "type": "rollover",
+   "id": "inL",
+   "pos": [
+    56,
+    334
+   ],
+   "size": [
+    13,
+    12
+   ],
+   "switch": "inL"
+  },
+  {
+   "type": "rollover",
+   "id": "inR",
+   "pos": [
+    409,
+    334
+   ],
+   "size": [
+    13,
+    12
+   ],
+   "switch": "inR"
+  },
+  {
+   "type": "rollover",
+   "id": "outR",
+   "pos": [
+    449,
+    334
+   ],
+   "size": [
+    13,
+    12
+   ],
+   "switch": "outR"
+  },
+  {
+   "type": "post",
+   "pos": [
+    47,
+    470
+   ],
+   "radius": 4
+  },
+  {
+   "type": "target",
+   "id": "key1",
+   "a": [
+    49,
+    474
+   ],
+   "b": [
+    56,
+    500
+   ],
+   "switch": "key1",
+   "color": "#ffcf4a"
+  },
+  {
+   "type": "target",
+   "id": "key2",
+   "a": [
+    57,
+    504
+   ],
+   "b": [
+    64,
+    530
+   ],
+   "switch": "key2",
+   "color": "#ffcf4a"
+  },
+  {
+   "type": "target",
+   "id": "key3",
+   "a": [
+    65,
+    534
+   ],
+   "b": [
+    72,
+    560
+   ],
+   "switch": "key3",
+   "color": "#ffcf4a"
+  },
+  {
+   "type": "wall",
+   "id": "keyTop",
+   "path": [
+    [
+     73,
+     564
+    ],
+    [
+     86,
+     622
+    ]
+   ],
+   "material": "plastic"
+  },
+  {
+   "type": "post",
+   "pos": [
+    86,
+    622
+   ],
+   "radius": 3
+  },
+  {
+   "type": "ramp",
+   "id": "lift",
+   "width": 48,
+   "wireFrom": 0.27,
+   "color": "#c9a24a",
+   "path": [
+    [
+     111,
+     626,
+     0
+    ],
+    [
+     95,
+     692,
+     22
+    ],
+    [
+     80,
+     770,
+     46
+    ],
+    [
+     72,
+     850,
+     64
+    ],
+    [
+     64,
+     900,
+     72
+    ],
+    [
+     44,
+     922,
+     75
+    ],
+    [
+     24,
+     896,
+     73
+    ],
+    [
+     19,
+     800,
+     66
+    ],
+    [
+     20,
+     650,
+     58
+    ],
+    [
+     30,
+     530,
+     50
+    ],
+    [
+     48,
+     440,
+     38
+    ],
+    [
+     57,
+     384,
+     14
+    ]
+   ],
+   "switches": [
+    {
+     "at": 0.04,
+     "switch": "liftEnter"
+    },
+    {
+     "at": 0.24,
+     "switch": "liftMade"
+    }
+   ]
+  },
+  {
+   "type": "wall",
+   "id": "bellWall",
+   "path": [
+    [
+     136,
+     628
+    ],
+    [
+     142,
+     652
+    ]
+   ],
+   "material": "plastic"
+  },
+  {
+   "type": "post",
+   "pos": [
+    136,
+    628
+   ],
+   "radius": 3
+  },
+  {
+   "type": "target",
+   "id": "bell1",
+   "a": [
+    142,
+    656
+   ],
+   "b": [
+    138,
+    686
+   ],
+   "switch": "bell1",
+   "color": "#6fd0c0"
+  },
+  {
+   "type": "target",
+   "id": "bell2",
+   "a": [
+    137,
+    692
+   ],
+   "b": [
+    133,
+    722
+   ],
+   "switch": "bell2",
+   "color": "#6fd0c0"
+  },
+  {
+   "type": "wall",
+   "id": "loopLOuter",
+   "path": [
+    [
+     132,
+     726
+    ],
+    [
+     124,
+     768
+    ],
+    [
+     70,
+     872
+    ],
+    [
+     14,
+     948
+    ],
+    [
+     6,
+     975
+    ]
+   ]
+  },
+  {
+   "type": "wall",
+   "id": "loopLInner",
+   "path": [
+    [
+     168,
+     796
+    ],
+    [
+     116,
+     900
+    ],
+    [
+     74,
+     958
+    ],
+    [
+     58,
+     970
+    ]
+   ]
+  },
+  {
+   "type": "post",
+   "pos": [
+    168,
+    793
+   ],
+   "radius": 4
+  },
+  {
+   "type": "arc",
+   "id": "innerArcL",
+   "center": [
+    196,
+    970
+   ],
+   "arcRadius": 138,
+   "from": 90,
+   "to": 180
+  },
+  {
+   "type": "wall",
+   "id": "innerTop",
+   "path": [
+    [
+     196,
+     1108
+    ],
+    [
+     321,
+     1088
+    ]
+   ]
+  },
+  {
+   "type": "arc",
+   "id": "innerArcR",
+   "center": [
+    321,
+    970
+   ],
+   "arcRadius": 118,
+   "from": 0,
+   "to": 90
+  },
+  {
+   "type": "rollover",
+   "id": "loopLLow",
+   "pos": [
+    84,
+    885
+   ],
+   "size": [
+    30,
+    8
+   ],
+   "switch": "loopLLow",
+   "hidden": true
+  },
+  {
+   "type": "rollover",
+   "id": "loopTop",
+   "pos": [
+    258,
+    1130
+   ],
+   "size": [
+    8,
+    32
+   ],
+   "switch": "loopTop",
+   "hidden": true
+  },
+  {
+   "type": "wall",
+   "id": "waiterL",
+   "path": [
+    [
+     172,
+     800
+    ],
+    [
+     172,
+     862
+    ],
+    [
+     206,
+     862
+    ]
+   ]
+  },
+  {
+   "type": "dropTarget",
+   "id": "tray",
+   "a": [
+    175,
+    790
+   ],
+   "b": [
+    203,
+    785
+   ],
+   "switch": "tray",
+   "color": "#c03a4a"
+  },
+  {
+   "type": "kicker",
+   "id": "waiter",
+   "pos": [
+    189,
+    838
+   ],
+   "captureRadius": 17,
+   "switch": "waiter",
+   "eject": {
+    "velocity": [
+     0.02,
+     -1.25,
+     0
+    ],
+    "jitter": 0.05
+   }
+  },
+  {
+   "type": "wall",
+   "id": "waiterR",
+   "path": [
+    [
+     207,
+     784
+    ],
+    [
+     207,
+     862
+    ]
+   ]
+  },
+  {
+   "type": "post",
+   "pos": [
+    207,
+    781
+   ],
+   "radius": 3
+  },
+  {
+   "type": "ramp",
+   "id": "balcony",
+   "width": 44,
+   "wireFrom": 0.95,
+   "color": "#d98a9a",
+   "path": [
+    [
+     230,
+     838,
+     0
+    ],
+    [
+     227,
+     900,
+     30
+    ],
+    [
+     218,
+     965,
+     56
+    ],
+    [
+     204,
+     1030,
+     72
+    ],
+    [
+     176,
+     1078,
+     76
+    ],
+    [
+     140,
+     1096,
+     70
+    ]
+   ],
+   "switches": [
+    {
+     "at": 0.05,
+     "switch": "balconyEnter"
+    },
+    {
+     "at": 0.5,
+     "switch": "balconyMade"
+    }
+   ]
+  },
+  {
+   "type": "wall",
+   "id": "lobbyL",
+   "path": [
+    [
+     254,
+     834
+    ],
+    [
+     254,
+     950
+    ],
+    [
+     305,
+     950
+    ],
+    [
+     305,
+     834
+    ]
+   ]
+  },
+  {
+   "type": "post",
+   "pos": [
+    254,
+    831
+   ],
+   "radius": 3
+  },
+  {
+   "type": "post",
+   "pos": [
+    305,
+    831
+   ],
+   "radius": 3
+  },
+  {
+   "type": "kicker",
+   "id": "lobby",
+   "pos": [
+    279.5,
+    926
+   ],
+   "captureRadius": 18,
+   "switch": "lobby",
+   "eject": {
+    "velocity": [
+     0.02,
+     -1.35,
+     0
+    ],
+    "jitter": 0.05
+   }
+  },
+  {
+   "type": "ramp",
+   "id": "stairs",
+   "width": 50,
+   "wireFrom": 1,
+   "color": "#b06a3a",
+   "path": [
+    [
+     332,
+     836,
+     0
+    ],
+    [
+     337,
+     900,
+     30
+    ],
+    [
+     343,
+     955,
+     56
+    ],
+    [
+     345,
+     992,
+     70
+    ]
+   ],
+   "exits": {
+    "id": "turn",
+    "to": [
+     {
+      "part": "west"
+     },
+     {
+      "part": "east"
+     },
+     {
+      "part": "top"
+     },
+     {
+      "part": "soup"
+     },
+     {
+      "part": "chute"
+     },
+     {
+      "part": "backdoor"
+     }
+    ]
+   },
+   "switches": [
+    {
+     "at": 0.06,
+     "switch": "stairsEnter"
+    },
+    {
+     "at": 0.8,
+     "switch": "stairsMade"
+    }
+   ]
+  },
+  {
+   "type": "ramp",
+   "id": "west",
+   "width": 44,
+   "wireFrom": 0,
+   "path": [
+    [
+     345,
+     992,
+     74
+    ],
+    [
+     318,
+     1012,
+     74
+    ],
+    [
+     286,
+     984,
+     74
+    ],
+    [
+     258,
+     900,
+     71
+    ],
+    [
+     212,
+     790,
+     66
+    ],
+    [
+     150,
+     680,
+     60
+    ],
+    [
+     94,
+     570,
+     53
+    ],
+    [
+     64,
+     470,
+     42
+    ],
+    [
+     57,
+     384,
+     14
+    ]
+   ]
+  },
+  {
+   "type": "ramp",
+   "id": "east",
+   "width": 44,
+   "wireFrom": 0,
+   "path": [
+    [
+     345,
+     992,
+     74
+    ],
+    [
+     380,
+     1012,
+     74
+    ],
+    [
+     430,
+     1000,
+     74
+    ],
+    [
+     474,
+     950,
+     73
+    ],
+    [
+     488,
+     850,
+     69
+    ],
+    [
+     478,
+     720,
+     63
+    ],
+    [
+     462,
+     600,
+     57
+    ],
+    [
+     436,
+     500,
+     49
+    ],
+    [
+     411,
+     430,
+     38
+    ],
+    [
+     408,
+     384,
+     14
+    ]
+   ]
+  },
+  {
+   "type": "ramp",
+   "id": "top",
+   "width": 44,
+   "wireFrom": 0,
+   "path": [
+    [
+     345,
+     992,
+     76
+    ],
+    [
+     338,
+     1046,
+     77
+    ],
+    [
+     296,
+     1092,
+     77
+    ],
+    [
+     240,
+     1112,
+     74
+    ],
+    [
+     176,
+     1122,
+     68
+    ]
+   ]
+  },
+  {
+   "type": "ramp",
+   "id": "soup",
+   "width": 44,
+   "wireFrom": 0,
+   "path": [
+    [
+     345,
+     992,
+     74
+    ],
+    [
+     384,
+     1000,
+     73
+    ],
+    [
+     430,
+     960,
+     68
+    ],
+    [
+     466,
+     890,
+     62
+    ],
+    [
+     482,
+     820,
+     58
+    ],
+    [
+     484,
+     780,
+     57
+    ]
+   ],
+   "exits": {
+    "id": "pot",
+    "to": [
+     {
+      "part": "kettle"
+     }
+    ]
+   }
+  },
+  {
+   "type": "ramp",
+   "id": "chute",
+   "width": 44,
+   "wireFrom": 0,
+   "path": [
+    [
+     345,
+     992,
+     74
+    ],
+    [
+     322,
+     990,
+     66
+    ],
+    [
+     298,
+     972,
+     46
+    ],
+    [
+     284,
+     944,
+     24
+    ]
+   ],
+   "exits": {
+    "id": "wash",
+    "to": [
+     {
+      "part": "lobby"
+     }
+    ]
+   }
+  },
+  {
+   "type": "ramp",
+   "id": "backdoor",
+   "width": 44,
+   "wireFrom": 0,
+   "path": [
+    [
+     345,
+     992,
+     74
+    ],
+    [
+     378,
+     990,
+     70
+    ],
+    [
+     414,
+     972,
+     52
+    ],
+    [
+     436,
+     930,
+     28
+    ],
+    [
+     441,
+     896,
+     14
+    ]
+   ]
+  },
+  {
+   "type": "kicker",
+   "id": "shieldL",
+   "pos": [
+    21,
+    298
+   ],
+   "captureRadius": 16,
+   "switch": "shieldL",
+   "enabled": false,
+   "look": "shield",
+   "color": "#c9566f",
+   "eject": {
+    "velocity": [
+     0.2,
+     0.3,
+     0.6
+    ],
+    "jitter": 0.04,
+    "lift": 42
+   }
+  },
+  {
+   "type": "kicker",
+   "id": "shieldR",
+   "pos": [
+    450,
+    298
+   ],
+   "captureRadius": 16,
+   "switch": "shieldR",
+   "enabled": false,
+   "look": "shield",
+   "color": "#c9566f",
+   "eject": {
+    "velocity": [
+     -0.2,
+     0.3,
+     0.6
+    ],
+    "jitter": 0.04,
+    "lift": 42
+   }
+  },
+  {
+   "type": "kicker",
+   "id": "kettle",
+   "pos": [
+    484,
+    770
+   ],
+   "switch": "kettle",
+   "onPlayfield": false,
+   "eject": {
+    "ramp": "east",
+    "at": 0.5,
+    "speed": 0.7
+   }
+  },
+  {
+   "type": "wall",
+   "id": "loopRInner",
+   "path": [
+    [
+     361,
+     808
+    ],
+    [
+     392,
+     880
+    ],
+    [
+     432,
+     950
+    ],
+    [
+     439,
+     970
+    ]
+   ]
+  },
+  {
+   "type": "post",
+   "pos": [
+    361,
+    804
+   ],
+   "radius": 4
+  },
+  {
+   "type": "wall",
+   "id": "loopROuter",
+   "path": [
+    [
+     419,
+     690
+    ],
+    [
+     420,
+     760
+    ],
+    [
+     448,
+     850
+    ],
+    [
+     474,
+     930
+    ]
+   ]
+  },
+  {
+   "type": "rollover",
+   "id": "loopRLow",
+   "pos": [
+    432,
+    860
+   ],
+   "size": [
+    30,
+    8
+   ],
+   "switch": "loopRLow",
+   "hidden": true
+  },
+  {
+   "type": "flipper",
+   "id": "flipperU",
+   "side": "right",
+   "pos": [
+    406,
+    676
+   ],
+   "length": 56,
+   "baseRadius": 10,
+   "tipRadius": 6,
+   "restDeg": -76,
+   "strokeDeg": 52
+  },
+  {
+   "type": "wall",
+   "id": "deskRoof",
+   "path": [
+    [
+     364,
+     584
+    ],
+    [
+     398,
+     604
+    ],
+    [
+     418,
+     642
+    ]
+   ]
+  },
+  {
+   "type": "wall",
+   "id": "deskFloor",
+   "path": [
+    [
+     384,
+     528
+    ],
+    [
+     414,
+     556
+    ],
+    [
+     418,
+     612
+    ]
+   ]
+  },
+  {
+   "type": "post",
+   "pos": [
+    384,
+    526
+   ],
+   "radius": 3
+  },
+  {
+   "type": "kicker",
+   "id": "desk",
+   "pos": [
+    395,
+    572
+   ],
+   "captureRadius": 17,
+   "switch": "desk",
+   "eject": {
+    "velocity": [
+     -0.75,
+     -1.05,
+     0
+    ],
+    "jitter": 0.05
+   }
+  },
+  {
+   "type": "wall",
+   "id": "clockL",
+   "path": [
+    [
+     418,
+     612
+    ],
+    [
+     419,
+     690
+    ]
+   ]
+  },
+  {
+   "type": "wall",
+   "id": "clockTop",
+   "path": [
+    [
+     419,
+     694
+    ],
+    [
+     474,
+     664
+    ]
+   ],
+   "material": "rubber"
+  },
+  {
+   "type": "spinner",
+   "id": "spinR",
+   "a": [
+    418,
+    600
+   ],
+   "b": [
+    474,
+    600
+   ],
+   "switch": "spinR"
+  },
+  {
+   "type": "target",
+   "id": "clock",
+   "a": [
+    430,
+    682
+   ],
+   "b": [
+    462,
+    665
+   ],
+   "switch": "clock",
+   "color": "#e8d9a0"
+  },
+  {
+   "type": "popBumper",
+   "id": "gong",
+   "pos": [
+    457,
+    470
+   ],
+   "radius": 20,
+   "strength": 0.75,
+   "switch": "gong"
+  },
+  {
+   "type": "wall",
+   "id": "rightFoot",
+   "path": [
+    [
+     446,
+     440
+    ],
+    [
+     474,
+     452
+    ]
+   ],
+   "material": "rubber"
+  },
+  {
+   "type": "deck",
+   "id": "roof",
+   "z": 58,
+   "outline": [
+    [
+     8,
+     1006
+    ],
+    [
+     8,
+     1160
+    ],
+    [
+     206,
+     1160
+    ],
+    [
+     206,
+     1040
+    ],
+    [
+     140,
+     984
+    ],
+    [
+     140,
+     966
+    ],
+    [
+     84,
+     966
+    ],
+    [
+     84,
+     984
+    ],
+    [
+     30,
+     1000
+    ]
+   ],
+   "color": "#3d5b52"
+  },
+  {
+   "type": "wall",
+   "id": "roofEdge",
+   "path": [
+    [
+     36,
+     1002
+    ],
+    [
+     27,
+     1028
+    ],
+    [
+     10,
+     1062
+    ],
+    [
+     10,
+     1156
+    ],
+    [
+     204,
+     1156
+    ],
+    [
+     204,
+     1042
+    ],
+    [
+     139,
+     986
+    ],
+    [
+     139,
+     970
+    ]
+   ],
+   "deck": "roof",
+   "height": 22,
+   "material": "plastic"
+  },
+  {
+   "type": "wall",
+   "id": "roofFoot",
+   "path": [
+    [
+     36,
+     1002
+    ],
+    [
+     85,
+     984
+    ],
+    [
+     85,
+     970
+    ]
+   ],
+   "deck": "roof",
+   "height": 22,
+   "material": "plastic"
+  },
+  {
+   "type": "flipper",
+   "id": "flipperR2",
+   "side": "left",
+   "pos": [
+    34,
+    1018
+   ],
+   "length": 46,
+   "baseRadius": 8,
+   "tipRadius": 5,
+   "restDeg": -24,
+   "strokeDeg": 50,
+   "deck": "roof"
+  },
+  {
+   "type": "kicker",
+   "id": "goal",
+   "pos": [
+    112,
+    1138
+   ],
+   "captureRadius": 18,
+   "switch": "goal",
+   "deck": "roof",
+   "eject": {
+    "velocity": [
+     0.12,
+     -0.7,
+     0
+    ],
+    "jitter": 0.1
+   }
+  },
+  {
+   "type": "post",
+   "pos": [
+    88,
+    1141
+   ],
+   "radius": 4,
+   "height": 20,
+   "deck": "roof"
+  },
+  {
+   "type": "post",
+   "pos": [
+    136,
+    1141
+   ],
+   "radius": 4,
+   "height": 20,
+   "deck": "roof"
+  },
+  {
+   "type": "target",
+   "id": "bat1",
+   "a": [
+    50,
+    1152
+   ],
+   "b": [
+    80,
+    1152
+   ],
+   "switch": "bat1",
+   "color": "#8f7ad0",
+   "deck": "roof"
+  },
+  {
+   "type": "target",
+   "id": "bat2",
+   "a": [
+    14,
+    1088
+   ],
+   "b": [
+    14,
+    1118
+   ],
+   "switch": "bat2",
+   "color": "#8f7ad0",
+   "deck": "roof"
+  },
+  {
+   "type": "spinner",
+   "id": "vane",
+   "a": [
+    150,
+    1088
+   ],
+   "b": [
+    202,
+    1088
+   ],
+   "switch": "vane",
+   "deck": "roof"
+  },
+  {
+   "type": "ramp",
+   "id": "pipe",
+   "width": 48,
+   "wireFrom": 0,
+   "path": [
+    [
+     112,
+     985,
+     58
+    ],
+    [
+     116,
+     940,
+     56
+    ],
+    [
+     134,
+     860,
+     55
+    ],
+    [
+     134,
+     740,
+     51
+    ],
+    [
+     108,
+     610,
+     45
+    ],
+    [
+     74,
+     490,
+     36
+    ],
+    [
+     58,
+     415,
+     24
+    ],
+    [
+     57,
+     384,
+     14
+    ]
+   ],
+   "switches": [
+    {
+     "at": 0.05,
+     "switch": "pipe"
+    }
+   ]
+  },
+  {
+   "type": "decor",
+   "id": "flight",
+   "shape": "stairs",
+   "pos": [
+    345,
+    1000,
+    46
+   ],
+   "size": [
+    70,
+    78,
+    60
+   ],
+   "color": "#7a4a2c",
+   "follows": {
+    "id": "turn",
+    "angles": [
+     62,
+     -62,
+     0,
+     -40,
+     95,
+     -95
+    ]
+   }
+  },
+  {
+   "type": "decor",
+   "id": "count",
+   "shape": "butler",
+   "pos": [
+    176,
+    892,
+    42
+   ],
+   "size": [
+    60,
+    60,
+    104
+   ],
+   "color": "#2a2436",
+   "shakeWith": "countHit",
+   "turn": 12
+  },
+  {
+   "type": "decor",
+   "id": "pot",
+   "shape": "kettle",
+   "pos": [
+    486,
+    766,
+    40
+   ],
+   "size": [
+    62,
+    62,
+    52
+   ],
+   "color": "#3a3f46",
+   "shakeWith": "potHit"
+  }
+ ],
+ "lamps": [
+  {
+   "id": "liftArrow",
+   "pos": [
+    122,
+    584
+   ],
+   "shape": "arrow",
+   "size": 12,
+   "color": "#ffffff",
+   "angle": -14
+  },
+  {
+   "id": "loopLArrow",
+   "pos": [
+    156,
+    752
+   ],
+   "shape": "arrow",
+   "size": 12,
+   "color": "#ffffff",
+   "angle": -20
+  },
+  {
+   "id": "waiterArrow",
+   "pos": [
+    189,
+    756
+   ],
+   "shape": "arrow",
+   "size": 12,
+   "color": "#ffffff",
+   "angle": 0
+  },
+  {
+   "id": "balconyArrow",
+   "pos": [
+    230,
+    800
+   ],
+   "shape": "arrow",
+   "size": 12,
+   "color": "#ffffff",
+   "angle": 0
+  },
+  {
+   "id": "lobbyArrow",
+   "pos": [
+    279,
+    800
+   ],
+   "shape": "arrow",
+   "size": 12,
+   "color": "#ffffff",
+   "angle": 0
+  },
+  {
+   "id": "stairsArrow",
+   "pos": [
+    329,
+    800
+   ],
+   "shape": "arrow",
+   "size": 12,
+   "color": "#ffffff",
+   "angle": 2
+  },
+  {
+   "id": "loopRArrow",
+   "pos": [
+    380,
+    772
+   ],
+   "shape": "arrow",
+   "size": 12,
+   "color": "#ffffff",
+   "angle": 20
+  },
+  {
+   "id": "deskArrow",
+   "pos": [
+    364,
+    522
+   ],
+   "shape": "arrow",
+   "size": 12,
+   "color": "#ffffff",
+   "angle": 36
+  },
+  {
+   "id": "clockArrow",
+   "pos": [
+    424,
+    540
+   ],
+   "shape": "arrow",
+   "size": 12,
+   "color": "#ffffff",
+   "angle": 18
+  },
+  {
+   "id": "key1Lamp",
+   "pos": [
+    76,
+    482
+   ],
+   "shape": "round",
+   "size": 7,
+   "color": "#ffcf4a",
+   "angle": 0
+  },
+  {
+   "id": "key2Lamp",
+   "pos": [
+    84,
+    512
+   ],
+   "shape": "round",
+   "size": 7,
+   "color": "#ffcf4a",
+   "angle": 0
+  },
+  {
+   "id": "key3Lamp",
+   "pos": [
+    92,
+    542
+   ],
+   "shape": "round",
+   "size": 7,
+   "color": "#ffcf4a",
+   "angle": 0
+  },
+  {
+   "id": "bell1Lamp",
+   "pos": [
+    158,
+    668
+   ],
+   "shape": "round",
+   "size": 7,
+   "color": "#6fd0c0",
+   "angle": 0
+  },
+  {
+   "id": "bell2Lamp",
+   "pos": [
+    154,
+    700
+   ],
+   "shape": "round",
+   "size": 7,
+   "color": "#6fd0c0",
+   "angle": 0
+  },
+  {
+   "id": "floorW",
+   "pos": [
+    290,
+    738
+   ],
+   "shape": "round",
+   "size": 9,
+   "color": "#ffb0c0",
+   "angle": 0,
+   "label": "WEST"
+  },
+  {
+   "id": "floorE",
+   "pos": [
+    350,
+    738
+   ],
+   "shape": "round",
+   "size": 9,
+   "color": "#ffe08a",
+   "angle": 0,
+   "label": "EAST"
+  },
+  {
+   "id": "floorT",
+   "pos": [
+    320,
+    756
+   ],
+   "shape": "round",
+   "size": 9,
+   "color": "#9fe0ff",
+   "angle": 0,
+   "label": "ROOF"
+  },
+  {
+   "id": "floorS",
+   "pos": [
+    320,
+    718
+   ],
+   "shape": "round",
+   "size": 9,
+   "color": "#a8f07a",
+   "angle": 0,
+   "label": "SOUP"
+  },
+  {
+   "id": "floorL",
+   "pos": [
+    290,
+    700
+   ],
+   "shape": "round",
+   "size": 9,
+   "color": "#ffd0f0",
+   "angle": 0,
+   "label": "WASH"
+  },
+  {
+   "id": "floorC",
+   "pos": [
+    350,
+    700
+   ],
+   "shape": "round",
+   "size": 9,
+   "color": "#d0d8ff",
+   "angle": 0,
+   "label": "BACK"
+  },
+  {
+   "id": "duel1",
+   "pos": [
+    189,
+    726
+   ],
+   "shape": "bar",
+   "size": 7,
+   "color": "#ff5a6a",
+   "angle": 0
+  },
+  {
+   "id": "duel2",
+   "pos": [
+    189,
+    706
+   ],
+   "shape": "bar",
+   "size": 7,
+   "color": "#ff5a6a",
+   "angle": 0
+  },
+  {
+   "id": "night1",
+   "pos": [
+    135.6,
+    430.0
+   ],
+   "shape": "round",
+   "size": 12,
+   "color": "#ffe6a0",
+   "angle": 0,
+   "label": "1"
+  },
+  {
+   "id": "night2",
+   "pos": [
+    164.0,
+    460.6
+   ],
+   "shape": "round",
+   "size": 12,
+   "color": "#ffe6a0",
+   "angle": 0,
+   "label": "2"
+  },
+  {
+   "id": "night3",
+   "pos": [
+    207.5,
+    477.8
+   ],
+   "shape": "round",
+   "size": 12,
+   "color": "#ffe6a0",
+   "angle": 0,
+   "label": "3"
+  },
+  {
+   "id": "night4",
+   "pos": [
+    256.5,
+    477.8
+   ],
+   "shape": "round",
+   "size": 12,
+   "color": "#ffe6a0",
+   "angle": 0,
+   "label": "4"
+  },
+  {
+   "id": "night5",
+   "pos": [
+    300.0,
+    460.6
+   ],
+   "shape": "round",
+   "size": 12,
+   "color": "#ffe6a0",
+   "angle": 0,
+   "label": "5"
+  },
+  {
+   "id": "night6",
+   "pos": [
+    328.4,
+    430.0
+   ],
+   "shape": "round",
+   "size": 12,
+   "color": "#ffe6a0",
+   "angle": 0,
+   "label": "6"
+  },
+  {
+   "id": "goalNights",
+   "pos": [
+    232,
+    604
+   ],
+   "shape": "round",
+   "size": 11,
+   "color": "#ffe6a0",
+   "angle": 0,
+   "label": "NIGHTS"
+  },
+  {
+   "id": "goalFloors",
+   "pos": [
+    186,
+    584
+   ],
+   "shape": "round",
+   "size": 11,
+   "color": "#ffb0c0",
+   "angle": 0,
+   "label": "FLOORS"
+  },
+  {
+   "id": "goalSoup",
+   "pos": [
+    278,
+    584
+   ],
+   "shape": "round",
+   "size": 11,
+   "color": "#a8f07a",
+   "angle": 0,
+   "label": "SOUP"
+  },
+  {
+   "id": "goalWaiter",
+   "pos": [
+    186,
+    538
+   ],
+   "shape": "round",
+   "size": 11,
+   "color": "#ff5a6a",
+   "angle": 0,
+   "label": "COUNT"
+  },
+  {
+   "id": "goalRoof",
+   "pos": [
+    278,
+    538
+   ],
+   "shape": "round",
+   "size": 11,
+   "color": "#9fe0ff",
+   "angle": 0,
+   "label": "ROOF"
+  },
+  {
+   "id": "checkout",
+   "pos": [
+    232,
+    556
+   ],
+   "shape": "round",
+   "size": 17,
+   "color": "#ffffff",
+   "angle": 0,
+   "label": "CHECKOUT"
+  },
+  {
+   "id": "lockLit",
+   "pos": [
+    430,
+    800
+   ],
+   "shape": "round",
+   "size": 9,
+   "color": "#a8f07a",
+   "angle": 0,
+   "label": "LOCK"
+  },
+  {
+   "id": "extraLit",
+   "pos": [
+    232,
+    682
+   ],
+   "shape": "round",
+   "size": 9,
+   "color": "#ff5a5a",
+   "angle": 0,
+   "label": "EXTRA"
+  },
+  {
+   "id": "nightLit",
+   "pos": [
+    350,
+    498
+   ],
+   "shape": "round",
+   "size": 10,
+   "color": "#ffe6a0",
+   "angle": 36,
+   "label": "NIGHT"
+  },
+  {
+   "id": "outLLamp",
+   "pos": [
+    22,
+    360
+   ],
+   "shape": "round",
+   "size": 8,
+   "color": "#ffcf8a",
+   "angle": 0,
+   "label": "R"
+  },
+  {
+   "id": "inLLamp",
+   "pos": [
+    56,
+    360
+   ],
+   "shape": "round",
+   "size": 8,
+   "color": "#ffcf8a",
+   "angle": 0,
+   "label": "O"
+  },
+  {
+   "id": "inRLamp",
+   "pos": [
+    409,
+    360
+   ],
+   "shape": "round",
+   "size": 8,
+   "color": "#ffcf8a",
+   "angle": 0,
+   "label": "O"
+  },
+  {
+   "id": "outRLamp",
+   "pos": [
+    449,
+    360
+   ],
+   "shape": "round",
+   "size": 8,
+   "color": "#ffcf8a",
+   "angle": 0,
+   "label": "M"
+  },
+  {
+   "id": "goalArrow",
+   "pos": [
+    112,
+    1096
+   ],
+   "shape": "arrow",
+   "size": 9,
+   "color": "#9fe0ff",
+   "angle": 0,
+   "deck": "roof"
+  },
+  {
+   "id": "batLamp",
+   "pos": [
+    64,
+    1128
+   ],
+   "shape": "round",
+   "size": 7,
+   "color": "#c0a8ff",
+   "angle": 0,
+   "deck": "roof"
+  },
+  {
+   "id": "vaneLamp",
+   "pos": [
+    176,
+    1066
+   ],
+   "shape": "round",
+   "size": 7,
+   "color": "#ffe08a",
+   "angle": 0,
+   "deck": "roof"
+  },
+  {
+   "id": "shootAgain",
+   "pos": [
+    232,
+    140
+   ],
+   "shape": "round",
+   "size": 12,
+   "color": "#ff9a3c",
+   "angle": 0,
+   "label": "AGAIN"
+  },
+  {
+   "id": "countHit",
+   "pos": [
+    176,
+    892
+   ],
+   "shape": "round",
+   "size": 1,
+   "color": "#000000",
+   "angle": 0
+  },
+  {
+   "id": "potHit",
+   "pos": [
+    486,
+    766
+   ],
+   "shape": "round",
+   "size": 1,
+   "color": "#000000",
+   "angle": 0
+  }
+ ]
+}

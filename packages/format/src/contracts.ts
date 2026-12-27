@@ -35,6 +35,12 @@ export type Command =
   | { t: "flippers"; on: boolean }
   | { t: "serveBall"; auto: boolean }
   | { t: "launch" }
+  /** The ball in this kicker stays in the machine as a locked ball. */
+  | { t: "lock"; id: string }
+  /** Locked balls come out again one by one. Missing ones come from the plunger. */
+  | { t: "release"; id: string; count: number }
+  /** So many locked balls belong to the player who is up now. */
+  | { t: "stored"; id: string; count: number }
   /** Pushes balls that may be stuck: all of them, or only this one. */
   | { t: "ballSearch"; ball?: number }
   /** Takes a ball that cannot get loose and launches it again. */
