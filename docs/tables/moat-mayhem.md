@@ -2,7 +2,7 @@
 
 Six grumpy knights sit in their castles behind a moat full of crocodiles. The farmers, a sleepy dragon and a catapult loaded with cheese are on your side.
 
-**Status:** playable with artwork in three looks; no music yet.
+**Status:** complete with artwork in three looks and its own music.
 
 **Looks:** illuminated manuscript (default), stained glass, tapestry.
 
@@ -37,5 +37,20 @@ Two crocodiles pop up in front of the side door and the owl.
 | R-JETS | Every 40 bumper hits score 5M and raise their value a little (at most 200,000) |
 | R-CROWN | All five feats and four castles open the last castle: four balls, all four shots, then three hits on the castle for 200M |
 | Extra ball | Two castles, a super jackpot in the cellar, or a five-way combo |
+
+## Music
+
+Lute, flute, hurdy-gurdy and a small drum, with a quiet rock band behind. All tunes are written for this table.
+
+| Tune | Plays |
+|---|---|
+| waiting | Before the launch |
+| main | Normal play; flute and band join as you get further |
+| siege | The drawbridge is down or the castle stands open |
+| crocs | The crocodiles are up |
+| cellar | Cellar multiball |
+| mayhem | Mayhem multiball |
+| feast | Royal feast |
+| crown | Storm the crown |
 
 Points, times and odds are our own choices.

@@ -19,39 +19,45 @@ it("reads notes, chords, rests and repeated lengths", () => {
   expect(() => parseBars(["e4:3"])).toThrow(/16/);
 });
 
-it.each(["twang", "bass", "brass", "theremin", "organ", "chip"] as Instrument[])(
-  "%s is in tune",
-  (instrument) => {
-    for (const note of ["e2", "b3", "a4", "b5"]) {
-      const f = frequency(note);
-      const song = {
-        bpm: 120,
-        loop: false,
-        reverb: 0,
-        tracks: [{ instrument, bars: [`${note}:16`] }],
-      };
-      const samples = render(song, SR).layers[0]?.[0] as Float32Array;
-      let best = 0;
-      let cents = 0;
-      for (let c = -60; c <= 60; c += 4) {
-        const w = (2 * Math.PI * f * 2 ** (c / 1200)) / SR;
-        let a = 0;
-        let b = 0;
-        for (let i = 0; i < 12000; i++) {
-          const v =
-            (samples[i + 6000] as number) * (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / 12000));
-          a += v * Math.sin(w * i);
-          b += v * Math.cos(w * i);
-        }
-        if (a * a + b * b > best) {
-          best = a * a + b * b;
-          cents = c;
-        }
+it.each([
+  "twang",
+  "bass",
+  "brass",
+  "theremin",
+  "organ",
+  "chip",
+  "lute",
+  "flute",
+  "hurdy",
+] as Instrument[])("%s is in tune", (instrument) => {
+  for (const note of ["e2", "b3", "a4", "b5"]) {
+    const f = frequency(note);
+    const song = {
+      bpm: 120,
+      loop: false,
+      reverb: 0,
+      tracks: [{ instrument, bars: [`${note}:16`] }],
+    };
+    const samples = render(song, SR).layers[0]?.[0] as Float32Array;
+    let best = 0;
+    let cents = 0;
+    for (let c = -60; c <= 60; c += 4) {
+      const w = (2 * Math.PI * f * 2 ** (c / 1200)) / SR;
+      let a = 0;
+      let b = 0;
+      for (let i = 0; i < 12000; i++) {
+        const v = (samples[i + 6000] as number) * (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / 12000));
+        a += v * Math.sin(w * i);
+        b += v * Math.cos(w * i);
       }
-      expect(Math.abs(cents), `${instrument} ${note}`).toBeLessThanOrEqual(12);
+      if (a * a + b * b > best) {
+        best = a * a + b * b;
+        cents = c;
+      }
     }
-  },
-);
+    expect(Math.abs(cents), `${instrument} ${note}`).toBeLessThanOrEqual(12);
+  }
+});
 
 it("makes every noise and standard tune without silence, clipping or broken numbers", () => {
   for (const id of effectIds()) {

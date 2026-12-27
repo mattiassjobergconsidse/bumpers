@@ -170,3 +170,13 @@ Append-only. Newest entry last. Each entry: date, phase, what was done, deviatio
 - **Done:** start menu with the machines, pause menu with lamps, printed cards, "Leave the table" and "Start over". Table descriptions in Swedish.
 - **Checked:** all of it with the keyboard; pictures at desktop, wide, phone upright and phone lying down.
 - **Not checked:** a real phone; the menu sounds by ear.
+
+---
+
+## 2026-12-27 — Music for Moat Mayhem
+
+- **Owner:** approved lute, flute and drum with a bit of rock, faint in the background.
+- **Done:** ten tunes in up to three layers, and own sounds for shots, jackpots, locks and saves. Three new instruments (lute, flute, hurdy-gurdy) and two drums that any table can use.
+- **Checked:** tuning of the new instruments, loudness next to the other tables, and clashing notes on the beat. **Not checked:** nobody has listened yet.
+- **Also:** `check-repo.mjs` ignores short names that turn up by chance in the data of a picture.
+- **Next:** the owner listens.

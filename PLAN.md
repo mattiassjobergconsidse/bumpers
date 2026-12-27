@@ -79,7 +79,7 @@
 |---|---|---|
 | 1 | **Saucer Siege** | Playable, no final art |
 | 2 | Harbour Havoc | Complete, owner is playing it (Phase 12) |
-| 3 | Moat Mayhem | Playable with art, no music yet (Phase 12) |
+| 3 | Moat Mayhem | Complete with art and music, owner is playing it (Phase 12) |
 | Later | Eight more reference machines | The owner picks |
 
 **Every table has its own art direction** (owner, 2026-12-27). Layout and rules follow the reference machine, but no two tables share drawing style, main colours, lettering or materials:

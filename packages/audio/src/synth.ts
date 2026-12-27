@@ -181,6 +181,62 @@ function brass(out: Out, at: number, f: number, seconds: number, sr: number, gai
   }
 }
 
+/** A wooden flute: nearly a pure tone, a little breath, and a chirp when the note is tongued. */
+function flute(
+  out: Out,
+  at: number,
+  f: number,
+  seconds: number,
+  sr: number,
+  gain: number,
+  random: () => number,
+): void {
+  const n = Math.round((seconds * 0.94 + 0.04) * sr);
+  let phase = 0;
+  let air = 0;
+  let slow = 0;
+  const wind = 1 - Math.exp((-TAU * Math.min(6000, f * 3)) / sr);
+  const under = 1 - Math.exp((-TAU * f) / sr);
+  for (let i = 0; i < n; i++) {
+    const t = i / sr;
+    const deep = Math.max(0, Math.min(1, (t - 0.22) / 0.3));
+    const shake = Math.sin(TAU * 5.1 * t) * deep;
+    phase = (phase + (f * (1 + 0.004 * shake - 0.02 * Math.exp(-t / 0.012))) / sr) % 1;
+    const w = TAU * phase;
+    air += (random() - air) * wind;
+    slow += (air - slow) * under;
+    const chirp = Math.exp(-t / 0.018);
+    const tone = Math.sin(w) + 0.16 * Math.sin(2 * w) + (0.1 + 0.3 * chirp) * Math.sin(3 * w);
+    const env = Math.min(1, t / 0.022) * Math.min(1, (n - i) / (0.045 * sr));
+    out(at + i, (tone * (1 + 0.07 * shake) + (air - slow) * (0.16 + 0.7 * chirp)) * gain * env);
+  }
+}
+
+/** A hurdy-gurdy: strings rubbed by a turning wheel, through a small wooden box. */
+function hurdy(out: Out, at: number, f: number, seconds: number, sr: number, gain: number): void {
+  const n = Math.round((seconds + 0.06) * sr);
+  let a = 0;
+  let b = 0;
+  let low = 0;
+  let band = 0;
+  let dc = 0;
+  const nose = 2 * Math.sin((Math.PI * Math.min(1150, sr * 0.15)) / sr);
+  const cut = 1 - Math.exp((-TAU * 3400) / sr);
+  for (let i = 0; i < n; i++) {
+    const t = i / sr;
+    a = (a + (f * 1.0015) / sr) % 1;
+    b = (b + (f * 0.9985) / sr) % 1;
+    const raw = a + b - 1;
+    // The wheel is never quite round.
+    const wheel = 0.86 + 0.14 * Math.sin(TAU * 2.9 * ((at + i) / sr));
+    low += nose * band;
+    band += nose * (raw - low - 0.55 * band);
+    dc += (raw * 0.5 + band * 0.8 - dc) * cut;
+    const env = Math.min(1, t / 0.03) * Math.min(1, (n - i) / (0.05 * sr));
+    out(at + i, Math.tanh(dc * 1.2) * gain * env * wheel);
+  }
+}
+
 function chip(
   out: Out,
   at: number,
@@ -249,6 +305,19 @@ function drum(out: Out, voice: DrumVoice, at: number, sr: number, hit: number, r
       const ring = Math.sin(TAU * 3170 * t) * Math.sin(TAU * 4630 * t);
       return (high() * 0.32 + ring * 0.08) * Math.exp(-t / 0.5) * Math.min(1, t / 0.002);
     });
+  } else if (voice === "tabor") {
+    // A small drum with a gut snare, played with one stick.
+    let w = 0;
+    put(0.34, (t) => {
+      w += (128 * (1 + 0.35 * Math.exp(-t / 0.02))) / sr;
+      const skin = Math.sin(TAU * w) + 0.35 * Math.sin(TAU * w * 1.59);
+      return skin * 0.55 * Math.exp(-t / 0.085) + high() * 0.1 * Math.exp(-t / 0.05);
+    });
+  } else if (voice === "jingle") {
+    put(0.26, (t) => {
+      const ring = Math.sin(TAU * 5210 * t) + Math.sin(TAU * 6870 * t) + Math.sin(TAU * 8130 * t);
+      return (ring * 0.05 + high() * 0.12) * Math.exp(-t / 0.045);
+    });
   } else if (voice === "clave") {
     put(0.09, (t) => Math.sin(TAU * 2350 * t) * 0.3 * Math.exp(-t / 0.018));
   } else {
@@ -313,6 +382,9 @@ const LEVEL: Record<Instrument, number> = {
   chip: 0.13,
   chipBass: 0.17,
   bell: 0.16,
+  lute: 0.4,
+  flute: 0.13,
+  hurdy: 0.15,
 };
 /** How much of each instrument goes into the springs. */
 const WET: Partial<Record<Instrument, number>> = {
@@ -322,6 +394,9 @@ const WET: Partial<Record<Instrument, number>> = {
   brass: 0.35,
   organ: 0.4,
   bell: 0.5,
+  lute: 0.4,
+  flute: 0.6,
+  hurdy: 0.3,
 };
 
 export function songBars(song: Song): number {
@@ -406,7 +481,24 @@ export function render(song: Song, sr: number): Rendered {
               gain: g,
               release: 0.04,
             });
-          } else if (instrument === "organ") organ(out, at, f, seconds, sr, g);
+          } else if (instrument === "lute") {
+            // Every course has two gut strings, never perfectly alike.
+            for (const [apart, late] of [
+              [0.9988, 0],
+              [1.0012, 0.004],
+            ] as const) {
+              pluck(out, at + Math.round(late * sr), f * apart, seconds + 0.12, sr, random, {
+                sustain: 1.5,
+                bright: 0.5,
+                pick: 0.27,
+                drive: 1.1,
+                gain: g * 0.62,
+                release: 0.12,
+              });
+            }
+          } else if (instrument === "flute") flute(out, at, f, seconds, sr, g, random);
+          else if (instrument === "hurdy") hurdy(out, at, f, seconds, sr, g);
+          else if (instrument === "organ") organ(out, at, f, seconds, sr, g);
           else if (instrument === "brass") brass(out, at, f, seconds * 0.9, sr, g);
           else if (instrument === "bell") bell(out, at, f, sr, g);
           else chip(out, at, f, seconds, sr, g, instrument === "chip" ? 0.25 : 0.5);
@@ -420,6 +512,8 @@ export function render(song: Song, sr: number): Rendered {
         hat: 0.3,
         open: 0.3,
         tom: -0.25,
+        jingle: 0.35,
+        tabor: -0.12,
         low: 0.25,
       };
       drums.bars.forEach((name, bar) => {

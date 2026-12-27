@@ -705,6 +705,19 @@ export default defineRules<State>({
         c.say("THE CROWN IS LIT", "STORM THE CASTLE", 2500);
     },
   },
+  music: (c) => {
+    const s = c.state;
+    if (!s.launched) return ["waiting", 0];
+    if (s.mode === "crown") return ["crown", s.crownLeft > 0 ? 1 : 0];
+    if (s.mode === "feast") return ["feast", c.timeLeft("feast") < 15000 ? 1 : 0];
+    if (s.mode === "cellar") return ["cellar", s.superOn ? 2 : s.jackpots.length <= 2 ? 1 : 0];
+    if (s.mode === "mayhem") return ["mayhem", s.superOn ? 2 : s.jackpots.length <= 2 ? 1 : 0];
+    if (s.crocs || c.timeLeft("crocsUp") > 0) return ["crocs", c.timeLeft("crocs") > 15000 ? 0 : 1];
+    if (s.stage === "open" || finalReady(s)) return ["siege", 1];
+    if (s.stage === "gate") return ["siege", 0];
+    const progress = s.goals.length + s.castles + s.lit.length;
+    return ["main", progress >= 4 ? 2 : progress >= 1 ? 1 : 0];
+  },
   picture: (c) => {
     const s = c.state;
     if (s.show) {

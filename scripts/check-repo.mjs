@@ -85,9 +85,13 @@ try {
     .filter((w) => w && !w.startsWith("#"));
   for (const f of tracked) {
     if (!f || !existsSync(join(root, f))) continue;
-    const text = `${f}\n${readFileSync(join(root, f), "utf8")}`.toLowerCase();
+    const name = f.toLowerCase();
+    const text = readFileSync(join(root, f), "utf8").toLowerCase();
+    // Pixels can spell a short word by chance, so pictures are only searched for longer names.
+    const picture = /\.(webp|png|jpe?g|gif|ico|woff2?|glb|ktx2)$/.test(name);
     for (const w of words)
-      if (text.includes(w)) problems.push(`${f} contains the banned name "${w}"`);
+      if (name.includes(w) || (text.includes(w) && !(picture && w.length < 8)))
+        problems.push(`${f} contains the banned name "${w}"`);
   }
 } catch {
   // Not a git repository yet.

@@ -1,8 +1,20 @@
 /** Music as data. The audio package turns it into sound; there are no sound files. */
 
 export type Instrument =
-  "twang" | "muted" | "bass" | "theremin" | "organ" | "brass" | "chip" | "chipBass" | "bell";
-export type DrumVoice = "kick" | "snare" | "hat" | "open" | "tom" | "low" | "crash" | "clave";
+  | "twang"
+  | "muted"
+  | "bass"
+  | "theremin"
+  | "organ"
+  | "brass"
+  | "chip"
+  | "chipBass"
+  | "bell"
+  | "lute"
+  | "flute"
+  | "hurdy";
+export type DrumVoice =
+  "kick" | "snare" | "hat" | "open" | "tom" | "low" | "crash" | "clave" | "tabor" | "jingle";
 
 export interface Track {
   instrument: Instrument;
