@@ -1,5 +1,5 @@
-import type { DotDrawing } from "@bumpers/format";
-import { type Ctx, defineRules, type Lamps, short } from "@bumpers/rules";
+import { type Ctx, defineRules, format, type Lamps, short } from "@bumpers/rules";
+import { drawBattle, drawChoice, drawFall, drawSnap, drawWave } from "./pictures";
 
 /**
  * Harbour Havoc: a giant crab defends its harbour against four rivals and a machine copy of
@@ -32,12 +32,12 @@ const NAMES: Record<Shot, string> = {
 const LOOPS: readonly Shot[] = ["quay", "market", "break"];
 /** Four rivals. Each is beaten with its own kind of shot. */
 const RIVALS: readonly { name: string; hint: string; shots: readonly Shot[] }[] = [
-  { name: "VOLT EEL", hint: "SHOOT THE LOOPS", shots: LOOPS },
-  { name: "TUNNEL MOLE", hint: "SHOOT THE RAMPS", shots: ["tram", "bridge"] },
-  { name: "INK SQUID", hint: "TOWER AND ANCHOR", shots: ["anchor", "tower"] },
+  { name: "VOLT EEL", hint: "LOOPS", shots: LOOPS },
+  { name: "TUNNEL MOLE", hint: "RAMPS", shots: ["tram", "bridge"] },
+  { name: "INK SQUID", hint: "TOWER, ANCHOR", shots: ["anchor", "tower"] },
   {
     name: "SEA WALRUS",
-    hint: "SHOOT ANY LIT SHOT",
+    hint: "LIT SHOTS",
     shots: ["quay", "tram", "bridge", "market", "rival"],
   },
 ];
@@ -89,8 +89,21 @@ interface State {
   shotsMade: number;
   /** 0 before the launch, 1 on the way round, 2 when the third flipper may shoot. */
   skill: number;
+  launched: boolean;
+  /** Rivals that are on your side now, and those that have already joined once. */
+  allies: number;
+  joined: number[];
+  /** Made shots until the docks can start a smuggler run. */
+  toSmugglers: number;
+  /** The shot where the smugglers are, and how many were caught. */
+  smuggler: Shot | null;
+  caught: number;
+  /** What the running picture shows. */
+  show: { what: "fall" | "wave" | "snap"; title: string; points: string } | null;
 }
 type C = Ctx<State>;
+/** All points go through here, since an ally can double them. */
+const points = (c: C, n: number): number => c.score(c.timeLeft("double") > 0 ? n * 2 : n);
 
 const beaten = (s: State) => s.progress.filter((p) => p >= NEEDED).length;
 const finalReady = (s: State) =>
@@ -102,7 +115,7 @@ function goal(c: C, name: Goal): void {
   s.goals.push(name);
   s.bonusX++;
   if (s.goals.length === GOALS.length) {
-    c.score(100 * M);
+    points(c, 100 * M);
     c.say("HARBOUR IS SAFE", "100M", 3000);
     c.sound("super");
   }
@@ -112,6 +125,7 @@ function lightExtra(c: C, why: string): void {
   if (s.extraGiven.includes(why)) return;
   s.extraGiven.push(why);
   s.extraLit++;
+  if (s.show) return; // Told when the picture is over.
   c.say("EXTRA BALL", "IS LIT AT THE DOCKS", 2500);
   c.sound("award");
 }
@@ -122,12 +136,91 @@ function settle(c: C): void {
   c.coil("magnet", s.magnet && s.mode === "none" ? "enable" : "disable");
 }
 
+// ------------------------------------------------------------------ pictures on the display
+
+const SHOW_MS = { fall: 2300, wave: 2300, snap: 2200 };
+/** Plays a picture. The message that belongs to it comes afterwards. */
+function show(c: C, what: "fall" | "wave" | "snap", title: string, text = ""): void {
+  c.state.show = { what, title, points: text };
+  c.after("show", SHOW_MS[what]);
+  c.say("", "", 1);
+}
+
+// ------------------------------------------------------------------ allies (R-ALLY)
+
+/** A rival that has felt three hits changes sides. */
+function join(c: C, i: number): void {
+  const s = c.state;
+  if (s.joined.includes(i)) return;
+  s.joined.push(i);
+  s.allies++;
+}
+/** The launch button calls an ally: one more ball in a multiball, else double points for 30 s. */
+function callAlly(c: C): void {
+  const s = c.state;
+  if (s.choosing !== null || s.allies <= 0 || !s.launched) return;
+  if (s.mode === "none" && c.timeLeft("double") > 0) return;
+  s.allies--;
+  if (s.mode === "none") {
+    c.after("double", 30000);
+    c.say("ALLY IS HERE", "DOUBLE POINTS 30 S", 2500);
+  } else {
+    c.addBalls(1);
+    c.ballSave(6000);
+    c.say("ALLY IS HERE", "ONE MORE BALL", 2500);
+  }
+  c.sound("multiball");
+}
+
+// ------------------------------------------------------------------ smugglers (R-SMUGGLERS)
+
+const ROUTE: readonly Shot[] = ["quay", "tram", "market", "bridge", "break"];
+function startSmugglers(c: C): void {
+  const s = c.state;
+  s.caught = 0;
+  s.toSmugglers = 12;
+  c.after("smugglers", 50000);
+  moveSmugglers(c);
+  c.say("SMUGGLERS", "FOLLOW THE LIT SHOT", 2500);
+  c.sound("alarm");
+}
+function moveSmugglers(c: C): void {
+  const s = c.state;
+  const next = ROUTE.filter((x) => x !== s.smuggler);
+  s.smuggler = next[Math.floor(c.random() * next.length)] ?? "tram";
+  c.after("sail", 7000);
+}
+function smugglerShot(c: C, shot: Shot, boost: number): boolean {
+  const s = c.state;
+  if (s.smuggler !== shot) return false;
+  s.caught++;
+  const value = points(c, (4 + 4 * s.caught) * boost * M);
+  if (s.caught < 3) {
+    moveSmugglers(c);
+    c.say(`${s.caught} CAUGHT`, `${short(value)} ${3 - s.caught} LEFT`, 2000);
+    c.sound("saucerHit");
+    return true;
+  }
+  endSmugglers(c);
+  s.saver = true;
+  s.bonusX++;
+  show(c, "snap", "SMUGGLERS CAUGHT", short(value + points(c, 20 * M)));
+  c.sound("super");
+  return true;
+}
+function endSmugglers(c: C): void {
+  c.state.smuggler = null;
+  c.cancel("sail");
+  c.cancel("smugglers");
+}
+
 // ------------------------------------------------------------------ shots
 
 /** Every made shot goes through here. */
 function shotMade(c: C, shot: Shot): void {
   const s = c.state;
   s.shotsMade++;
+  if (s.toSmugglers > 0 && s.mode === "none") s.toSmugglers--;
   if (s.skill === 2) skillShot(c, shot);
   if (LOOPS.includes(shot)) loop(c, shot);
   const boost = c.timeLeft("aim") > 0 ? 3 : 1;
@@ -142,8 +235,12 @@ function shotMade(c: C, shot: Shot): void {
   }
   if (jackpot(c, shot, boost)) return;
   if (battleShot(c, shot, boost)) return;
+  if (smugglerShot(c, shot, boost)) {
+    if (shot === "tram" || shot === "bridge") rampMade(c, shot);
+    return;
+  }
   if (shot === "tower" || shot === "docks") return;
-  const value = c.score((chained ? 1 + s.combo : 1) * boost * M);
+  const value = points(c, (chained ? 1 + s.combo : 1) * boost * M);
   if (chained) {
     c.say(`${s.combo}-WAY COMBO`, short(value));
     c.sound(`combo+${s.combo - 2}`);
@@ -158,7 +255,7 @@ function skillShot(c: C, shot: Shot): void {
   c.state.skill = 3;
   c.cancel("skill");
   const value = shot === "break" ? 15 : shot === "bridge" ? 10 : 5;
-  c.say("SKILL SHOT", short(c.score(value * M)), 2500);
+  c.say("SKILL SHOT", short(points(c, value * M)), 2500);
   c.sound("super");
 }
 /** R-LOOPS: loops in a row are worth more and more. */
@@ -167,21 +264,21 @@ function loop(c: C, shot: Shot): void {
   s.loops = c.timeLeft("loops") > 0 ? s.loops + 1 : 1;
   c.after("loops", 7000);
   if (s.loops < 2) return;
-  c.score(s.loops * M);
+  points(c, s.loops * M);
   if (s.loops === 4) {
     goal(c, "Loops");
-    c.say("LOOP MASTER", `${NAMES[shot]} ${short(c.score(20 * M))}`, 2500);
+    c.say("LOOP MASTER", `${NAMES[shot]} ${short(points(c, 20 * M))}`, 2500);
     c.sound("super");
   }
 }
-/** R-RIVALS: both ramps light a battle: twice each the first time, then once each. */
+/** R-RIVALS: any two ramp shots light the first battle; after that both ramps once. */
 function rampMade(c: C, shot: "tram" | "bridge"): void {
   const s = c.state;
   damage(c, 1);
   s.ramps[shot]++;
-  const need = s.battles === 0 ? 2 : 1;
   if (s.rivalReady || s.battle !== null || beaten(s) === RIVALS.length) return;
-  if (s.ramps.tram < need || s.ramps.bridge < need) return;
+  const { tram, bridge: over } = s.ramps;
+  if (s.battles === 0 ? tram + over < 2 : tram < 1 || over < 1) return;
   s.rivalReady = true;
   c.say("RIVAL SIGHTED", "SHOOT THE DOCKS", 2500);
   c.sound("alarm");
@@ -204,18 +301,18 @@ function damage(c: C, amount: number): void {
   if (s.mode !== "none" || s.damage >= 8) return;
   s.damage = Math.min(8, s.damage + amount);
   if (s.damage < 8) return;
-  c.say("TOWER IS FALLING", "SHOOT THE TOWER", 3000);
+  show(c, "fall", "TOWER IS FALLING");
   c.sound("explosion");
 }
 function towerHole(c: C): void {
   const s = c.state;
   c.after("towerOut", 900);
   if (s.mode === "tower" && s.superOn) {
-    const value = c.score(s.pot);
+    const value = points(c, s.pot);
     s.superOn = false;
     s.pot = 0;
     s.jackpots = [...TOWER_JACKPOTS];
-    c.say("SUPER JACKPOT", short(value), 3000);
+    show(c, "snap", "SUPER JACKPOT", short(value));
     c.sound("super");
     c.after("towerOut", 1800);
     lightExtra(c, "tower");
@@ -223,6 +320,7 @@ function towerHole(c: C): void {
   }
   if (s.damage >= 8 && s.mode === "none") {
     s.mode = "tower";
+    endSmugglers(c);
     s.jackpots = [...TOWER_JACKPOTS];
     s.value = 5 * M;
     s.pot = 0;
@@ -238,7 +336,7 @@ function towerHole(c: C): void {
   }
   shotMade(c, "tower");
   if (s.mode !== "none" || s.battle !== null) return;
-  c.score(2 * M);
+  points(c, 2 * M);
   damage(c, 2);
   if (s.damage < 8) c.say("TOWER HIT", `${8 - s.damage} WINDOWS LEFT`);
   c.sound("saucerHit");
@@ -248,7 +346,7 @@ function towerHole(c: C): void {
 function jackpot(c: C, shot: Shot, boost: number): boolean {
   const s = c.state;
   if (s.mode === "none" || !s.jackpots.includes(shot)) return false;
-  const value = c.score(s.value * boost);
+  const value = points(c, s.value * boost);
   s.pot += value;
   c.say("JACKPOT", `${NAMES[shot]} ${short(value)}`);
   c.sound("jackpot");
@@ -287,7 +385,7 @@ function endMode(c: C): void {
 
 function gateSpin(c: C): void {
   const s = c.state;
-  c.score(100_000);
+  points(c, 100_000);
   c.sound("spinner");
   arm("rival")(c);
   if (s.mode === "iron" && s.superOn) s.pot += 500_000;
@@ -307,7 +405,7 @@ function gateSpin(c: C): void {
 }
 function barrierHit(c: C, i: number): void {
   const s = c.state;
-  c.score(500_000);
+  points(c, 500_000);
   c.sound("target");
   if (s.gate !== "up") return;
   s.barrier[i] = true;
@@ -320,17 +418,18 @@ function barrierHit(c: C, i: number): void {
 function rivalLoop(c: C): void {
   const s = c.state;
   if (s.mode === "iron" && s.superOn) {
-    const value = c.score(s.pot * 2);
+    const value = points(c, s.pot * 2);
     s.superOn = false;
     s.pot = 0;
     s.jackpots = [...IRON_JACKPOTS];
-    c.say("SUPER JACKPOT", short(value), 3000);
+    show(c, "snap", "SUPER JACKPOT", short(value));
     c.sound("super");
     lightExtra(c, "iron");
     return;
   }
   if (s.gate === "ready" && s.mode === "none") {
     s.mode = "iron";
+    endSmugglers(c);
     s.jackpots = [...IRON_JACKPOTS];
     s.value = 10 * M;
     s.pot = 0;
@@ -363,6 +462,7 @@ function startBattle(c: C): void {
   if (s.choosing === null) return;
   const rival = RIVALS[s.choosing];
   s.battle = s.choosing;
+  endSmugglers(c);
   s.choosing = null;
   s.battles++;
   s.rivalReady = false;
@@ -381,20 +481,27 @@ function battleShot(c: C, shot: Shot, boost: number): boolean {
   const rival = RIVALS[s.battle];
   const hits = (s.progress[s.battle] ?? 0) + 1;
   s.progress[s.battle] = hits;
-  const value = c.score((4 + hits) * boost * M);
+  const value = points(c, (4 + hits) * boost * M);
   s.open = s.open.filter((x) => x !== shot);
   if (s.open.length === 0) s.open = [...(rival?.shots ?? [])];
   if (hits < NEEDED) {
     c.say(`${rival?.name} HIT`, `${NEEDED - hits} TO GO ${short(value)}`, 2000);
     c.sound("saucerHit");
-    if (hits === 3) c.after("battle", c.timeLeft("battle") + 10000);
+    if (hits === 3) {
+      c.after("battle", c.timeLeft("battle") + 10000);
+      if (!s.joined.includes(s.battle)) {
+        join(c, s.battle);
+        c.say("NEW ALLY", "LAUNCH BUTTON CALLS", 2500);
+        c.sound("award");
+      }
+    }
     return true;
   }
   s.battle = null;
   const seconds = Math.ceil(c.timeLeft("battle") / 1000);
   c.cancel("battle");
-  const win = c.score((25 + seconds / 2) * M);
-  c.say(`${rival?.name} BEATEN`, short(win), 3500);
+  const win = points(c, (25 + seconds / 2) * M);
+  show(c, "snap", `${rival?.name} BEATEN`, short(win));
   c.sound("super");
   if (beaten(s) === 2) lightExtra(c, "rivals");
   return true;
@@ -404,12 +511,13 @@ function docks(c: C): void {
   c.after("docksOut", 900);
   if (finalReady(s) && s.mode === "none" && s.battle === null) {
     s.mode = "final";
+    endSmugglers(c);
     s.jackpots = [...SHOTS];
     s.value = 20 * M;
     s.pot = 0;
     c.addBalls(3);
     c.ballSave(25000);
-    c.say("KING TIDE", "EVERY SHOT COUNTS", 3500);
+    show(c, "wave", "KING TIDE");
     c.sound("multiball");
     settle(c);
   } else if (s.extraLit > 0) {
@@ -427,7 +535,12 @@ function docks(c: C): void {
   } else {
     shotMade(c, "docks");
     if (s.mode !== "none") return;
-    c.say("DOCKS", short(c.score(M)));
+    if (s.toSmugglers <= 0 && s.smuggler === null && s.battle === null && !s.rivalReady) {
+      startSmugglers(c);
+      return;
+    }
+    const left = s.toSmugglers;
+    c.say("DOCKS", left > 0 ? `SMUGGLERS IN ${left}` : short(points(c, M)));
     c.sound("lock");
   }
 }
@@ -450,7 +563,7 @@ function anchor(c: C): void {
 const hurryValue = (c: C) => Math.max(5, Math.round((40 * c.timeLeft("hurry")) / 20000)) * M;
 function bridge(c: C): void {
   if (c.timeLeft("hurry") > 0) {
-    const value = c.score(hurryValue(c));
+    const value = points(c, hurryValue(c));
     c.cancel("hurry");
     goal(c, "Anchor");
     c.say("BRIDGE SAVED", short(value), 3000);
@@ -461,7 +574,7 @@ function bridge(c: C): void {
 /** R-POWER: all three light the magnet; twice also starts the storm on the middle spinner. */
 function power(c: C, i: number): void {
   const s = c.state;
-  c.score(300_000);
+  points(c, 300_000);
   c.sound("target");
   if (s.power[i]) return;
   s.power[i] = true;
@@ -499,11 +612,11 @@ function release(c: C): void {
 }
 function whirl(c: C): void {
   const s = c.state;
-  c.score(200_000);
+  points(c, 200_000);
   c.sound("bumper");
   if (++s.whirl % 12 !== 0) return;
   const awards = [
-    () => c.say("WHIRLPOOL", short(c.score(10 * M))),
+    () => c.say("WHIRLPOOL", short(points(c, 10 * M))),
     () => {
       s.bonusX++;
       c.say("WHIRLPOOL", `BONUS ${s.bonusX}X`);
@@ -519,7 +632,7 @@ function whirl(c: C): void {
 }
 function cannon(c: C): void {
   const s = c.state;
-  c.score(500_000);
+  points(c, 500_000);
   c.sound("target");
   if (++s.cannon % 3 !== 0 || s.saver) return;
   s.saver = true;
@@ -528,7 +641,7 @@ function cannon(c: C): void {
 }
 function sideLane(c: C): void {
   const s = c.state;
-  c.score(250_000);
+  points(c, 250_000);
   if (!s.saver) return;
   s.saver = false;
   c.ballSave(5000);
@@ -536,23 +649,12 @@ function sideLane(c: C): void {
   c.sound("save");
 }
 function reverse(c: C): void {
-  c.score(100_000);
+  points(c, 100_000);
   c.sound("spinner");
 }
 
-const CREST = [
-  "##.......##",
-  "##.#...#.##",
-  ".##.#.#.##.",
-  "..#######..",
-  ".#########.",
-  "###########",
-  "#.#######.#",
-  "#.#.....#.#",
-];
-
 export default defineRules<State>({
-  ballSaveMs: 10000,
+  ballSaveMs: 15000,
   initial: () => ({
     mode: "none",
     jackpots: [],
@@ -561,7 +663,7 @@ export default defineRules<State>({
     superOn: false,
     damage: 0,
     iron: 0,
-    ironNeed: 20,
+    ironNeed: 15,
     gate: "open",
     barrier: [false, false, false],
     ramps: { tram: 0, bridge: 0 },
@@ -589,6 +691,13 @@ export default defineRules<State>({
     bonusX: 1,
     shotsMade: 0,
     skill: 0,
+    launched: false,
+    allies: 0,
+    joined: [],
+    toSmugglers: 6,
+    smuggler: null,
+    caught: 0,
+    show: null,
   }),
   onBallStart: (c) => {
     const s = c.state;
@@ -598,6 +707,9 @@ export default defineRules<State>({
     s.battle = null;
     s.choosing = null;
     s.skill = 0;
+    s.launched = false;
+    s.smuggler = null;
+    s.show = null;
     s.combo = 0;
     s.loops = 0;
     settle(c);
@@ -613,6 +725,7 @@ export default defineRules<State>({
   },
   on: {
     launched: (c) => {
+      c.state.launched = true;
       if (c.state.skill === 0) c.state.skill = 1;
     },
     "input:left": (c) => {
@@ -620,12 +733,12 @@ export default defineRules<State>({
       magnetDrop(c);
     },
     "input:right": (c) => choose(c, 1),
-    "input:launch": startBattle,
+    "input:launch": (c) => (c.state.choosing === null ? callAlly(c) : startBattle(c)),
     "switch:quayLow": (c) => {
       const s = c.state;
       if (s.skill === 1) {
         s.skill = 2;
-        c.after("skill", 5000);
+        c.after("skill", 8000);
         return;
       }
       arm("quay")(c);
@@ -649,7 +762,7 @@ export default defineRules<State>({
     "switch:spinL": reverse,
     "switch:spinC": (c) => {
       const storm = c.timeLeft("storm") > 0;
-      c.score(storm ? M : 100_000);
+      points(c, storm ? M : 100_000);
       c.sound("spinner");
       if (!storm || c.state.goals.includes("Power")) return;
       goal(c, "Power");
@@ -667,25 +780,39 @@ export default defineRules<State>({
     "switch:outL": sideLane,
     "switch:outR": sideLane,
     "switch:inL": (c) => {
-      c.score(250_000);
+      points(c, 250_000);
       c.sound("lane");
     },
     "switch:inR": (c) => {
-      c.score(250_000);
+      points(c, 250_000);
       c.sound("lane");
     },
     "switch:slingL": (c) => {
-      c.score(50_000);
+      points(c, 50_000);
       c.sound("sling");
     },
     "switch:slingR": (c) => {
-      c.score(50_000);
+      points(c, 50_000);
       c.sound("sling");
     },
     "timer:skill": (c) => {
       c.state.skill = 3;
     },
     "timer:gateBack": settle,
+    "timer:show": (c) => {
+      const s = c.state;
+      const what = s.show?.what;
+      s.show = null;
+      if (what === "fall") c.say("TOWER IS FALLING", "SHOOT THE TOWER", 2500);
+      else if (what === "wave") c.say("KING TIDE", "EVERY SHOT COUNTS", 2500);
+      else if (s.extraLit > 0) c.say("EXTRA BALL", "IS LIT AT THE DOCKS", 2500);
+    },
+    "timer:sail": moveSmugglers,
+    "timer:smugglers": (c) => {
+      endSmugglers(c);
+      c.say("SMUGGLERS ESCAPED");
+    },
+    "timer:double": () => {},
     "timer:towerOut": (c) => c.coil("towerHole", "fire"),
     "timer:docksOut": (c) => c.coil("docks", "fire"),
     "timer:magnetOut": release,
@@ -702,13 +829,14 @@ export default defineRules<State>({
   },
   music: (c) => {
     const s = c.state;
-    if (s.skill === 0) return ["waiting", 0];
+    if (!s.launched) return ["waiting", 0];
     if (s.mode === "final") return ["king", s.pot >= 200 * M ? 1 : 0];
     if (s.mode === "tower") return ["tower", s.superOn ? 2 : s.jackpots.length <= 3 ? 1 : 0];
     if (s.mode === "iron") return ["iron", s.superOn ? 2 : 1];
     if (s.battle !== null || s.choosing !== null) {
       return ["battle", (s.progress[s.battle ?? -1] ?? 0) >= 3 ? 1 : 0];
     }
+    if (s.smuggler) return ["hurry", s.caught > 0 ? 1 : 0];
     if (c.timeLeft("hurry") > 0) return ["hurry", c.timeLeft("hurry") < 8000 ? 1 : 0];
     if (c.timeLeft("storm") > 0) return ["hurry", c.timeLeft("storm") < 8000 ? 1 : 0];
     if (s.gate !== "open") return ["iron", 0];
@@ -716,28 +844,36 @@ export default defineRules<State>({
     return ["main", progress >= 3 ? 2 : progress >= 1 ? 1 : 0];
   },
   holding: (c) => c.state.choosing !== null,
-  launchLabel: (c) => (c.state.choosing !== null ? "START" : ""),
+  launchLabel: (c) => {
+    const s = c.state;
+    if (s.choosing !== null) return "START";
+    const useful = s.mode !== "none" || c.timeLeft("double") <= 0;
+    return s.allies > 0 && s.launched && useful ? `ALLY × ${s.allies}` : "";
+  },
   picture: (c) => {
     const s = c.state;
-    if (s.choosing === null) return null;
-    const rival = RIVALS[s.choosing];
-    const name = rival?.name ?? "";
-    const left = NEEDED - (s.progress[s.choosing] ?? 0);
-    const out: DotDrawing[] = [
-      { t: "sprite", rows: CREST, x: 58, y: 0 },
-      { t: "text", text: name, x: Math.round(64 - name.length * 3), y: 11 },
-      { t: "text", text: "<", x: 4, y: 11 },
-      { t: "text", text: ">", x: 119, y: 11 },
-    ];
-    const hint = Math.floor(c.time / 1800) % 2 ? `${left} HITS TO WIN` : (rival?.hint ?? "");
-    out.push({
-      t: "text",
-      text: hint,
-      x: Math.round(64 - hint.length * 3),
-      y: 23,
-      level: 170,
-    });
-    return out;
+    if (s.show) {
+      const t = 1 - c.timeLeft("show") / SHOW_MS[s.show.what];
+      if (s.show.what === "fall") return drawFall(t);
+      if (s.show.what === "wave") return drawWave(t);
+      return drawSnap(s.show.title, s.show.points, t);
+    }
+    if (s.choosing !== null) {
+      const rival = RIVALS[s.choosing];
+      const left = NEEDED - (s.progress[s.choosing] ?? 0);
+      const hint = Math.floor(c.time / 1800) % 2 ? `${left} HITS` : (rival?.hint ?? "");
+      return drawChoice(s.choosing, rival?.name ?? "", hint, c.time);
+    }
+    if (s.battle === null || s.mode !== "none") return null;
+    return drawBattle(
+      s.battle,
+      RIVALS[s.battle]?.name ?? "",
+      s.progress[s.battle] ?? 0,
+      NEEDED,
+      Math.ceil(c.timeLeft("battle") / 1000),
+      format(c.total),
+      c.time,
+    );
   },
   status: (c) => {
     const s = c.state;
@@ -745,6 +881,8 @@ export default defineRules<State>({
     if (s.battle !== null) {
       return `${RIVALS[s.battle]?.name} ${Math.ceil(c.timeLeft("battle") / 1000)}`;
     }
+    if (s.smuggler) return `SMUGGLERS ${Math.ceil(c.timeLeft("smugglers") / 1000)}`;
+    if (c.timeLeft("double") > 0) return `DOUBLE ${Math.ceil(c.timeLeft("double") / 1000)}`;
     if (c.timeLeft("hurry") > 0) return `BRIDGE ${short(hurryValue(c))}`;
     if (c.timeLeft("storm") > 0) return `STORM ${Math.ceil(c.timeLeft("storm") / 1000)}`;
     if (s.superOn) return s.mode === "tower" ? "SUPER AT THE TOWER" : "SUPER AT THE GATE";
@@ -805,10 +943,11 @@ export default defineRules<State>({
     if (s.rivalReady || s.extraLit > 0) arrow("docks", "blink");
     if (s.battle !== null) for (const shot of s.open) arrow(shot, "blink");
     else {
-      const need = s.battles === 0 ? 2 : 1;
-      if (s.ramps.tram < need) arrow("tram", "on");
-      if (s.ramps.bridge < need) arrow("bridge", "on");
+      if (!s.rivalReady && (s.battles === 0 || s.ramps.tram < 1)) arrow("tram", "on");
+      if (!s.rivalReady && (s.battles === 0 || s.ramps.bridge < 1)) arrow("bridge", "on");
     }
+    if (s.smuggler) arrow(s.smuggler, "fast");
+    if (s.toSmugglers <= 0 && !s.smuggler && s.battle === null) arrow("docks", "blink");
     if (c.timeLeft("hurry") > 0) arrow("bridge", "fast");
     if (c.timeLeft("storm") > 0) arrow("market", "fast");
     if (s.skill === 2)

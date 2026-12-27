@@ -20,6 +20,8 @@ export interface Ctx<S> {
   /** Milliseconds since the machine was switched on. */
   readonly time: number;
   readonly extraBalls: number;
+  /** This player's score so far. */
+  readonly total: number;
   /** True while a lost ball would come back. */
   readonly ballSaved: boolean;
   /** True while the player keeps a button pressed. */
@@ -309,6 +311,7 @@ export class RulesRuntime {
       ballsInPlay: s.ballsInPlay,
       time: s.time,
       extraBalls: player.extraBalls,
+      total: player.score,
       ballSaved: s.savePending > 0 || s.time < s.saveUntil,
       held: (key) => s.held.includes(key),
       flippers: (on) => out.push({ t: "flippers", on }),

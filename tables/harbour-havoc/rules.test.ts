@@ -40,7 +40,7 @@ it("R-SKILL: the first shot after the launch has gone round is worth more", () =
   expect(g.score()).toBe(16 * M);
   const late = game();
   late.hit("breakTop", "quayTop", "quayLow");
-  late.wait(5100);
+  late.wait(8100);
   late.hit("breakLow", "breakTop");
   expect(late.score()).toBe(M);
 });
@@ -85,7 +85,7 @@ it("R-TOWER: eight windows, then three balls, six jackpots and a super", () => {
 });
 it("R-IRON: spin, hit the gate, then the ramps and the tower", () => {
   const g = game();
-  for (let i = 0; i < 20; i++) g.hit("spinR");
+  for (let i = 0; i < 15; i++) g.hit("spinR");
   expect(last(g, "barrier")).toMatchObject({ action: "raise" });
   g.hit("barrier1", "barrier1", "barrier2");
   expect(g.state().gate).toBe("up");
@@ -101,7 +101,7 @@ it("R-IRON: spin, hit the gate, then the ramps and the tower", () => {
 });
 it("R-IRON: a ball behind the raised gate is let out", () => {
   const g = game();
-  for (let i = 0; i < 20; i++) g.hit("spinR");
+  for (let i = 0; i < 15; i++) g.hit("spinR");
   g.hit("spinR");
   expect(last(g, "barrier")).toMatchObject({ action: "lower" });
   g.wait(2600);
@@ -109,7 +109,7 @@ it("R-IRON: a ball behind the raised gate is let out", () => {
 });
 it("R-RIVALS: choose with the flippers, win with five shots, keep progress", () => {
   const g = game();
-  g.hit("tramMade", "tramMade", "bridgeMade", "bridgeMade", "docks");
+  g.hit("tramMade", "tramMade", "docks");
   expect(g.r.holding).toBe(true);
   g.wait(1600);
   expect(g.r.view().picture).not.toBeNull();
@@ -131,7 +131,7 @@ it("R-RIVALS: choose with the flippers, win with five shots, keep progress", () 
 });
 it("R-RIVALS: the ball does not wait for ever in the docks", () => {
   const g = game();
-  g.hit("tramMade", "tramMade", "bridgeMade", "bridgeMade", "docks");
+  g.hit("tramMade", "bridgeMade", "docks");
   g.wait(14_000);
   expect(g.state().battle).toBe(0);
   expect(last(g, "docks")).toMatchObject({ action: "fire" });
@@ -184,4 +184,68 @@ it("R-FINAL: four rivals and five goals start King Tide with four balls", () => 
   g.wait(25_100);
   g.drain(3);
   expect(g.state()).toMatchObject({ mode: "none", goals: [], progress: [0, 0, 0, 0] });
+});
+
+it("R-RIVALS: after the first battle both ramps are needed", () => {
+  const g = game();
+  g.hit("tramMade", "bridgeMade", "docks");
+  g.press("launch");
+  expect(g.state().battle).toBe(0);
+  g.wait(75_000);
+  g.state().rivalReady = false;
+  g.hit("tramMade", "tramMade");
+  expect(g.state().rivalReady).toBe(false);
+  g.hit("bridgeMade");
+  expect(g.state().rivalReady).toBe(true);
+});
+it("R-ALLY: a rival joins after three hits and doubles points, once per rival", () => {
+  const g = game();
+  g.hit("tramMade", "tramMade", "docks");
+  g.press("right");
+  g.press("launch");
+  g.hit("tramMade", "bridgeMade", "tramMade");
+  expect(g.state().allies).toBe(1);
+  expect(g.r.view().launchLabel).toBe("ALLY × 1");
+  g.wait(11_000);
+  g.press("launch");
+  expect(g.state().allies).toBe(0);
+  const before = g.score();
+  g.hit("cannon");
+  expect(g.score() - before).toBe(M);
+  g.wait(30_100);
+  const after = g.score();
+  g.hit("cannon");
+  expect(g.score() - after).toBe(M / 2);
+});
+it("R-ALLY: in a multiball an ally brings one more ball", () => {
+  const g = game();
+  Object.assign(g.state(), { damage: 8, allies: 1 });
+  g.hit("towerHole");
+  g.press("launch");
+  expect(g.r.state.ballsInPlay).toBe(4);
+});
+it("R-SMUGGLERS: six shots light the docks; follow the boat three times", () => {
+  const g = game();
+  for (let i = 0; i < 6; i++) g.hit("spinR", "rivalBack");
+  expect(g.r.state.lamps["docksArrow"]).toBe("blink");
+  g.hit("docks");
+  expect(g.state().smuggler).not.toBeNull();
+  const enter: Record<string, string[]> = {
+    quay: ["quayLow", "quayLow", "quayTop"],
+    tram: ["tramMade"],
+    market: ["marketLow", "marketTop"],
+    bridge: ["bridgeMade"],
+    break: ["breakLow", "breakTop"],
+  };
+  for (let i = 0; i < 3; i++) g.hit(...(enter[g.state().smuggler] ?? []));
+  expect(g.state()).toMatchObject({ smuggler: null, saver: true, bonusX: 2 });
+  g.wait(5);
+  expect(g.r.view().picture).not.toBeNull();
+});
+it("R-SMUGGLERS: they get away after 50 seconds", () => {
+  const g = game();
+  g.state().toSmugglers = 0;
+  g.hit("docks");
+  g.wait(50_100);
+  expect(g.state().smuggler).toBeNull();
 });

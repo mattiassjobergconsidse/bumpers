@@ -121,3 +121,34 @@ Append-only. Newest entry last. Each entry: date, phase, what was done, deviatio
 - **Speed:** about 320 draw calls with shadows, the same as Saucer Siege. Each look downloads 1.1–1.5 MB.
 - **Not checked:** speed and sound on a real phone; difficulty.
 - **Next:** the owner looks at the three looks and listens. Then balancing.
+
+---
+
+## 2026-12-27 — Harbour Havoc polished
+
+- **Owner:** *Stormvarning* stays the default look. Polish this table, then start the third.
+- **Rules:** beaten-up rivals become allies, called with the launch button. A smuggler run where the lit shot moves. Battles, the iron gate and the skill shot are easier to reach; the ball save is 15 s.
+- **Display:** faces of the four rivals, a falling tower, a wave and a snapping crab.
+- **Fixed:** words on small lamps no longer spill over the edge. The bridge ramp is 6 mm wider.
+- **Measured:** `pnpm balance` is a computer player that aims. The ordinary player chooses a rival in about half of its games, the good one in 83 %.
+- **Not checked:** difficulty for real people; phones.
+- **Next:** the owner's comments, then the third table.
+
+---
+
+## 2026-12-27 — Third table: Moat Mayhem (working title)
+
+- **Owner:** chose the machine and supplied photos.
+- **Done:** layout measured from the photos, eight shots, two crocodiles, rules with three multiballs and a final, moving pictures on the display. Own name and theme.
+- **Engine:** a target bank can look and move like a drawbridge, a portcullis or a pop-up crocodile; figures for castle, catapult and dragon. A flying ball can no longer land inside a slingshot (all tables).
+- **Checked:** every shot can be made from the flippers. **Not checked:** nobody has played it by hand.
+- **Left out for now:** artwork, music.
+- **Next:** the owner plays it and settles the name and the theme. Then art and music.
+
+---
+
+## 2026-12-27 — Harbour Havoc gets its own art direction
+
+- **Owner:** tables should follow their machines, but colours and decoration must be unique. Harbour Havoc looked too much like Saucer Siege.
+- **Done:** all three looks redrawn. *Stormvarning* is now a woodblock print in indigo, paper and red. *Midnattshamn* is sea green and amber, *Sjökort* a pale chart. New lettering, metal, rubber and lamp colours.
+- **Rule added:** PLAN §2.5 lists one art direction per table.

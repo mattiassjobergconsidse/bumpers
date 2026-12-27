@@ -387,6 +387,10 @@ export class TableView {
         return;
       }
       case "targetBank": {
+        if (part.look !== "bank") {
+          this.motorTarget(part);
+          return;
+        }
         const group = new THREE.Group();
         const n = part.switches.length;
         const at = (f: number): [number, number] => [
@@ -699,6 +703,117 @@ export class TableView {
     }
   }
 
+  /** Drawbridge, portcullis and crocodile: one target each, moved by a motor. */
+  private motorTarget(part: PartOf<"targetBank">): void {
+    const wide = Math.hypot(part.b[0] - part.a[0], part.b[1] - part.a[1]);
+    const group = moving(new THREE.Group());
+    group.position.set((part.a[0] + part.b[0]) / 2, (part.a[1] + part.b[1]) / 2, 0);
+    group.rotation.z = Math.atan2(part.b[1] - part.a[1], part.b[0] - part.a[0]);
+    const body = moving(new THREE.Group());
+    const main = this.material(part.color ?? "#8a5a34", 0, 0.6);
+    const iron = this.material("#3a4048", 0.7, 0.45);
+    const box = (
+      w: number,
+      d: number,
+      h: number,
+      m: THREE.Material,
+      x: number,
+      z: number,
+      y = 0,
+    ) => {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, d, h), m);
+      mesh.position.set(x, y, z);
+      body.add(mesh);
+    };
+    let move: (down: number) => void;
+    if (part.look === "drawbridge") {
+      const n = 5;
+      for (let i = 0; i < n; i++) {
+        box(wide / n - 1, 4, 42, main, (i + 0.5 - n / 2) * (wide / n), 21);
+      }
+      for (const z of [9, 33]) box(wide, 1.4, 4, iron, 0, z, -2.4);
+      for (const x of [-0.36, 0.36]) {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(3.4, 0.8, 6, 16), iron);
+        ring.rotation.x = Math.PI / 2;
+        ring.position.set(x * wide, -3.4, 36);
+        body.add(ring);
+      }
+      // Folds towards the player and lies flat over the moat.
+      move = (down) => {
+        body.rotation.x = (down * Math.PI) / 2;
+        body.position.z = down * -1.4;
+      };
+    } else if (part.look === "portcullis") {
+      const n = 6;
+      for (let i = 0; i < n; i++) {
+        const x = (i + 0.5 - n / 2) * (wide / n);
+        box(2.6, 2.6, 40, iron, x, 24);
+        const tip = new THREE.Mesh(new THREE.ConeGeometry(2.2, 5, 8), iron);
+        tip.rotation.x = -Math.PI / 2;
+        tip.position.set(x, 0, 2.5);
+        body.add(tip);
+      }
+      for (const z of [12, 25, 38]) box(wide, 2, 2.6, iron, 0, z);
+      move = (down) => {
+        body.position.z = down * 36;
+      };
+    } else {
+      const pale = this.material("#e9e6b0", 0, 0.5);
+      const white = this.material("#fffdf0", 0, 0.3);
+      const dark = this.material("#10160f", 0, 0.4);
+      const ball = (
+        r: number,
+        m: THREE.Material,
+        x: number,
+        y: number,
+        z: number,
+        s = [1, 1, 1],
+      ) => {
+        const mesh = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 12), m);
+        mesh.position.set(x, y, z);
+        mesh.scale.set(s[0] ?? 1, s[1] ?? 1, s[2] ?? 1);
+        body.add(mesh);
+      };
+      const w = wide / 2;
+      ball(w * 0.95, main, 0, 5, 14, [1, 0.62, 1.25]);
+      ball(w * 0.7, pale, 0, 0, 10, [0.9, 0.55, 1.1]);
+      // Snout with nostrils and teeth.
+      ball(w * 0.66, main, 0, -7, 24, [1.1, 1.25, 0.5]);
+      ball(w * 0.6, main, 0, -5, 17, [1.1, 1.1, 0.4]);
+      for (const side of [-1, 1]) {
+        ball(w * 0.13, dark, side * w * 0.3, -w * 0.5 - 11, 28);
+        ball(w * 0.36, main, side * w * 0.5, 2, 32);
+        ball(w * 0.27, white, side * w * 0.5, -2, 33);
+        ball(w * 0.13, dark, side * w * 0.47, -5.2, 33.5);
+        for (let k = 0; k < 3; k++) {
+          const tooth = new THREE.Mesh(new THREE.ConeGeometry(1.4, 4.4, 6), white);
+          tooth.rotation.x = -Math.PI / 2;
+          tooth.position.set(side * (2 + k * w * 0.24), -14 + k * 2.2, 20);
+          body.add(tooth);
+        }
+      }
+      for (let k = 0; k < 3; k++)
+        ball(2.4, pale, (k - 1) * 5, 9, 33 - Math.abs(k - 1) * 3, [1, 1, 1.7]);
+      move = (down) => {
+        body.position.z = down * -46;
+        body.visible = down < 0.97;
+      };
+      // The hole it lives in.
+      const rim = new THREE.Mesh(new THREE.RingGeometry(w * 1.02, w * 1.2, 32), iron);
+      rim.position.z = 0.7;
+      const water = new THREE.Mesh(
+        new THREE.CircleGeometry(w * 1.04, 32),
+        this.material("#0d3a44", 0.2, 0.15),
+      );
+      water.position.z = 0.5;
+      group.add(rim, water);
+    }
+    mergeStatic(body);
+    group.add(body);
+    this.add(moving(group));
+    this.updaters.push((s) => move(s[part.id] ?? 0));
+  }
+
   private buildDecor(part: PartOf<"decor">): void {
     const [w, l, h] = part.size;
     const group = new THREE.Group();
@@ -760,6 +875,9 @@ export class TableView {
     else if (part.shape === "crab") this.crab(group, main, w);
     else if (part.shape === "lighthouse") this.lighthouse(group, main, w, h);
     else if (part.shape === "boat") this.boat(group, main, w);
+    else if (part.shape === "castle") this.castle(group, main, part);
+    else if (part.shape === "catapult") this.catapult(group, main, part);
+    else if (part.shape === "dragon") this.dragon(group, main, w);
     else this.figure(group, main, w, h);
     group.position.set(...part.pos);
     group.rotation.z = (part.turn * Math.PI) / 180;
@@ -1029,6 +1147,246 @@ export class TableView {
   }
 
   /** A small trawler that rocks a little. */
+  /** Four round towers, a wall with an open arch and a keep behind it. The ball rolls in below. */
+  private castle(
+    group: THREE.Group,
+    stone: THREE.MeshStandardMaterial,
+    part: PartOf<"decor">,
+  ): void {
+    const [w, l, h] = part.size;
+    const roof = this.material(this.look?.colors.flipperBand ?? "#b3202e", 0, 0.5);
+    const dark = this.material("#22262e", 0, 0.7);
+    const light = new THREE.MeshBasicMaterial({ color: "#ffd98a" });
+    const gold = this.material("#ffcf4a", 0.6, 0.35);
+    const block = (
+      to: THREE.Group,
+      size: [number, number, number],
+      at: [number, number, number],
+      m: THREE.Material = stone,
+    ) => {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), m);
+      mesh.position.set(...at);
+      to.add(mesh);
+    };
+    const falling: { group: THREE.Group; lean: number; late: number }[] = [];
+    const r = w * 0.13;
+    for (const [i, [x, y, tall]] of (
+      [
+        [-0.5, -0.5, 0.62],
+        [0.5, -0.5, 0.62],
+        [-0.5, 0.42, 0.78],
+        [0.5, 0.42, 0.78],
+      ] as const
+    ).entries()) {
+      const tower = moving(new THREE.Group());
+      tower.position.set(x * w, y * l, 0);
+      const top = tall * h;
+      tower.add(this.cylinder(r, top, stone, r * 0.94));
+      const collar = this.cylinder(r * 1.22, 7, stone);
+      collar.position.z = top - 4;
+      tower.add(collar);
+      for (let k = 0; k < 8; k++) {
+        const a = (k / 8) * Math.PI * 2;
+        block(tower, [4, 4, 5], [Math.cos(a) * r * 1.05, Math.sin(a) * r * 1.05, top + 5]);
+      }
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(r * 0.98, h * 0.24, 20), roof);
+      cone.rotation.x = Math.PI / 2;
+      cone.position.z = top + h * 0.12 + 3;
+      tower.add(cone);
+      const knob = new THREE.Mesh(new THREE.SphereGeometry(1.9, 10, 8), gold);
+      knob.position.z = top + h * 0.24 + 4;
+      tower.add(knob);
+      block(tower, [3.4, 2, 8], [0, -r * 0.96, top * 0.72], light);
+      block(tower, [3.4, 2, 8], [0, -r * 0.98, top * 0.42], dark);
+      mergeStatic(tower);
+      group.add(tower);
+      falling.push({ group: tower, lean: x > 0 ? 1 : -1, late: i * 0.12 });
+    }
+    // Everything from the arch up floats over the lane, so the ball stays in sight.
+    const wall = moving(new THREE.Group());
+    block(wall, [w * 0.86, 8, h * 0.14], [0, -l * 0.5, 47 + h * 0.07]);
+    for (let k = 0; k < 6; k++) {
+      block(wall, [w * 0.08, 8, 6], [(k - 2.5) * w * 0.145, -l * 0.5, 50 + h * 0.14]);
+    }
+    const shield = this.cylinder(7, 2, gold);
+    shield.rotation.x = Math.PI / 2;
+    shield.position.set(0, -l * 0.5 - 4, 47 + h * 0.08);
+    wall.add(shield);
+    for (const side of [-1, 1]) {
+      block(wall, [6, l * 0.9, h * 0.44], [side * w * 0.47, 0, h * 0.22]);
+      for (let k = 0; k < 4; k++) {
+        block(wall, [6, 7, 5], [side * w * 0.47, (k - 1.5) * l * 0.2, h * 0.44 + 2]);
+      }
+    }
+    mergeStatic(wall);
+    group.add(wall);
+    falling.push({ group: wall, lean: 0, late: 0.2 });
+    const keep = moving(new THREE.Group());
+    block(keep, [w * 0.5, l * 0.3, h * 0.62], [0, l * 0.36, 44 + h * 0.31]);
+    block(keep, [w * 0.56, l * 0.34, 5], [0, l * 0.36, 44 + h * 0.62]);
+    for (const x of [-0.13, 0.13]) block(keep, [5, 2, 10], [x * w, l * 0.21, 44 + h * 0.4], light);
+    const spire = new THREE.Mesh(new THREE.ConeGeometry(w * 0.3, h * 0.36, 4), roof);
+    spire.rotation.set(Math.PI / 2, Math.PI / 4, 0);
+    spire.position.set(0, l * 0.36, 47 + h * 0.8);
+    keep.add(spire);
+    mergeStatic(keep);
+    group.add(keep);
+    falling.push({ group: keep, lean: 0, late: 0.35 });
+    const lamp = part.floors[0];
+    if (!lamp) return;
+    const home = falling.map((f) => f.group.position.z);
+    let down = 0;
+    let last = 0;
+    this.updaters.push((_, time) => {
+      const passed = Math.min(0.1, Math.max(0, time - last));
+      last = time;
+      const goal = (this.modes.get(lamp) ?? "off") !== "off" ? 1.4 : 0;
+      down += Math.sign(goal - down) * Math.min(Math.abs(goal - down), passed * 1.1);
+      falling.forEach((f, i) => {
+        const k = Math.min(1, Math.max(0, down - f.late));
+        f.group.position.z = (home[i] ?? 0) - k * k * h * 0.62;
+        f.group.rotation.y = this.reducedMotion ? 0 : f.lean * k * 0.24;
+      });
+    });
+  }
+  /** A wooden throwing machine. The arm swings while its lamp is on. */
+  private catapult(
+    group: THREE.Group,
+    wood: THREE.MeshStandardMaterial,
+    part: PartOf<"decor">,
+  ): void {
+    const [w, l, h] = part.size;
+    const iron = this.material("#3f464f", 0.7, 0.4);
+    const box = (
+      to: THREE.Group,
+      s: [number, number, number],
+      p: [number, number, number],
+      m: THREE.Material = wood,
+    ) => {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(...s), m);
+      mesh.position.set(...p);
+      to.add(mesh);
+    };
+    for (const side of [-1, 1]) {
+      box(group, [4, l, 5], [side * w * 0.42, 0, 5]);
+      box(group, [4, 5, h * 0.62], [side * w * 0.42, l * 0.12, h * 0.31]);
+      for (const y of [-0.38, 0.38]) {
+        const wheel = this.cylinder(h * 0.13, 3, wood);
+        wheel.rotation.y = Math.PI / 2;
+        wheel.position.set(side * w * 0.5 - (side > 0 ? 0 : 3), y * l, h * 0.13);
+        group.add(wheel);
+      }
+    }
+    box(group, [w * 0.9, 5, 5], [0, l * 0.12, h * 0.62], iron);
+    const arm = moving(new THREE.Group());
+    arm.position.set(0, l * 0.12, h * 0.4);
+    box(arm, [4.4, l * 0.9, 4.4], [0, -l * 0.36, 0]);
+    const cup = new THREE.Mesh(
+      new THREE.SphereGeometry(w * 0.24, 18, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2),
+      iron,
+    );
+    (cup.material as THREE.MeshStandardMaterial).side = THREE.DoubleSide;
+    cup.rotation.x = Math.PI / 2;
+    cup.position.set(0, -l * 0.8, w * 0.22);
+    arm.add(cup);
+    mergeStatic(arm);
+    group.add(arm);
+    const lamp = part.floors[0];
+    if (!lamp) return;
+    let swing = 0;
+    let last = 0;
+    this.updaters.push((_, time) => {
+      const passed = Math.min(0.1, Math.max(0, time - last));
+      last = time;
+      const goal = (this.modes.get(lamp) ?? "off") !== "off" ? 1 : 0;
+      const step = passed * (goal ? 9 : 1.4);
+      swing += Math.sign(goal - swing) * Math.min(Math.abs(goal - swing), step);
+      arm.rotation.x = -swing * 1.35;
+    });
+  }
+  /** Sits with spread wings and looks down at the ramp. */
+  private dragon(group: THREE.Group, skin: THREE.MeshStandardMaterial, w: number): void {
+    const belly = this.material("#ffd27a", 0, 0.5);
+    const horn = this.material("#fff2d0", 0, 0.4);
+    const dark = this.material("#1a0d10", 0, 0.4);
+    const eye = this.material("#ffe14d", 0, 0.25);
+    const ball = (r: number, m: THREE.Material, x: number, y: number, z: number, s = [1, 1, 1]) => {
+      const mesh = new THREE.Mesh(new THREE.SphereGeometry(r * w, 20, 14), m);
+      mesh.position.set(x * w, y * w, z * w);
+      mesh.scale.set(s[0] ?? 1, s[1] ?? 1, s[2] ?? 1);
+      group.add(mesh);
+    };
+    const tube = (points: [number, number, number][], r: number, m: THREE.Material = skin) => {
+      const curve = new THREE.CatmullRomCurve3(
+        points.map(([x, y, z]) => new THREE.Vector3(x * w, y * w, z * w)),
+      );
+      group.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 14, r * w, 10), m));
+    };
+    ball(0.2, skin, 0, 0.05, 0.22, [1, 1.05, 1.15]);
+    ball(0.16, belly, 0, -0.04, 0.2, [0.95, 0.95, 1.15]);
+    tube(
+      [
+        [0, 0, 0.36],
+        [0, -0.05, 0.5],
+        [0, -0.16, 0.56],
+        [0, -0.24, 0.54],
+      ],
+      0.085,
+    );
+    ball(0.13, skin, 0, -0.28, 0.55, [1, 1.1, 0.85]);
+    ball(0.1, skin, 0, -0.42, 0.51, [1, 1.35, 0.6]);
+    ball(0.08, belly, 0, -0.38, 0.47, [1, 1.3, 0.45]);
+    for (const side of [-1, 1]) {
+      ball(0.042, eye, side * 0.075, -0.34, 0.63);
+      ball(0.02, dark, side * 0.078, -0.377, 0.637);
+      ball(0.015, dark, side * 0.04, -0.54, 0.54);
+      tube(
+        [
+          [side * 0.07, -0.22, 0.64],
+          [side * 0.11, -0.15, 0.73],
+          [side * 0.1, -0.08, 0.79],
+        ],
+        0.02,
+        horn,
+      );
+      tube(
+        [
+          [side * 0.15, 0, 0.1],
+          [side * 0.22, -0.12, 0.06],
+          [side * 0.18, -0.22, 0.03],
+        ],
+        0.05,
+      );
+      // Wing: a skin between three fingers.
+      const shape = new THREE.Shape();
+      shape.moveTo(0, 0);
+      shape.quadraticCurveTo(side * 0.2, 0.42, side * 0.62, 0.42);
+      shape.quadraticCurveTo(side * 0.5, 0.26, side * 0.56, 0.1);
+      shape.quadraticCurveTo(side * 0.42, 0.14, side * 0.36, -0.04);
+      shape.quadraticCurveTo(side * 0.24, 0.06, side * 0.12, -0.08);
+      const wing = new THREE.Mesh(
+        new THREE.ExtrudeGeometry(shape, { depth: 0.02, bevelEnabled: false, curveSegments: 8 }),
+        skin,
+      );
+      wing.scale.setScalar(w);
+      wing.rotation.x = Math.PI / 2.7;
+      wing.position.set(side * 0.13 * w, 0.1 * w, 0.32 * w);
+      skin.side = THREE.DoubleSide;
+      group.add(wing);
+    }
+    tube(
+      [
+        [0, 0.2, 0.12],
+        [0.16, 0.34, 0.06],
+        [0.34, 0.3, 0.05],
+        [0.42, 0.16, 0.08],
+      ],
+      0.045,
+    );
+    for (let k = 0; k < 4; k++)
+      ball(0.03, horn, 0, 0.02 + k * 0.06, 0.45 - k * 0.055, [0.7, 1, 1.6]);
+  }
+
   private boat(group: THREE.Group, hull: THREE.MeshStandardMaterial, w: number): void {
     const shape = new THREE.Shape();
     shape.moveTo(-w * 0.5, -w * 0.16);

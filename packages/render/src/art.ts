@@ -105,10 +105,20 @@ export function labelTexture(label: string): THREE.CanvasTexture {
   canvas.width = 128;
   canvas.height = 64;
   const g = canvas.getContext("2d") as CanvasRenderingContext2D;
-  g.font = `800 ${label.length > 3 ? 32 : 44}px system-ui, sans-serif`;
+  // As large as fits inside a round lamp.
+  let size = 44;
+  do {
+    size -= 2;
+    g.font = `800 ${size}px system-ui, sans-serif`;
+  } while (size > 14 && g.measureText(label).width > 88);
   g.textAlign = "center";
   g.textBaseline = "middle";
   g.fillStyle = "#101010";
+  // A light edge keeps the word readable while the lamp is off.
+  g.strokeStyle = "rgba(255,255,255,0.3)";
+  g.lineWidth = 4;
+  g.lineJoin = "round";
+  g.strokeText(label, 64, 34);
   g.fillText(label, 64, 34);
   const t = new THREE.CanvasTexture(canvas);
   t.colorSpace = THREE.SRGBColorSpace;

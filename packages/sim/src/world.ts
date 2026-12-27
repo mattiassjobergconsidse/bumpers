@@ -172,7 +172,8 @@ export class World {
           break;
         }
         case "slingshot": {
-          const rubber = { material: "rubber" as const, height: 30 };
+          // Taller than it looks: the plastic on top keeps flying balls out of the middle.
+          const rubber = { material: "rubber" as const, height: 90 };
           this.segment(part.b, part.c, 4, rubber);
           this.segment(part.c, part.a, 4, rubber);
           const c = this.segment(part.a, part.b, 4, rubber);
@@ -225,7 +226,9 @@ export class World {
             };
             return c;
           });
-          this.banks.push({ part, colliders, down: 0, goal: 0 });
+          const down = part.lowered ? 1 : 0;
+          for (const c of colliders) c.enabled = !part.lowered;
+          this.banks.push({ part, colliders, down, goal: down });
           break;
         }
         case "rollover":

@@ -115,7 +115,10 @@ const dropTarget = z.object({
   switch: id,
   color: z.string().optional(),
 });
-/** A row of standing targets that a motor can lower below the playfield. */
+/**
+ * Targets that a motor can move out of the way: a bank that sinks, a drawbridge
+ * that folds down, a portcullis that lifts, or a crocodile that pops up.
+ */
 const targetBank = z.object({
   type: z.literal("targetBank"),
   id,
@@ -123,6 +126,9 @@ const targetBank = z.object({
   b: vec2,
   switches: z.array(id).min(1),
   moveMs: z.number().default(700),
+  look: z.enum(["bank", "drawbridge", "portcullis", "croc"]).default("bank"),
+  /** Out of the way from the start. */
+  lowered: z.boolean().default(false),
   color: z.string().optional(),
 });
 const rollover = z.object({
@@ -213,14 +219,27 @@ const drain = z.object({ type: z.literal("drain"), id, y: z.number() });
 const decor = z.object({
   type: z.literal("decor"),
   id: id.optional(),
-  shape: z.enum(["saucer", "box", "dome", "figure", "building", "crab", "lighthouse", "boat"]),
+  shape: z.enum([
+    "saucer",
+    "box",
+    "dome",
+    "figure",
+    "building",
+    "crab",
+    "lighthouse",
+    "boat",
+    "castle",
+    "catapult",
+    "dragon",
+  ]),
   pos: vec3,
   size: vec3,
   color: z.string().default("#888888"),
   metal: z.number().min(0).max(1).default(0.05),
   /** Shakes while this lamp is on. */
   shakeWith: id.optional(),
-  /** Lamps, top floor first. A building loses a floor for each one that is lit. */
+  /** Lamps, top floor first. A building loses a floor for each one that is lit;
+   * a castle sinks when its only lamp is lit. */
   floors: z.array(id).default([]),
   /** Degrees; 0 looks at the player. */
   turn: z.number().default(0),

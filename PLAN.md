@@ -78,8 +78,17 @@
 | Order | Table | Status |
 |---|---|---|
 | 1 | **Saucer Siege** | Playable, no final art |
-| 2 | Not named yet | Planned (Phase 12) |
+| 2 | Harbour Havoc | Complete, owner is playing it (Phase 12) |
+| 3 | Moat Mayhem (working title) | Playable without art and music (Phase 12) |
 | Later | Eight more reference machines | The owner picks |
+
+**Every table has its own art direction** (owner, 2026-12-27). Layout and rules follow the reference machine, but no two tables share drawing style, main colours, lettering or materials:
+
+| Table | Drawing style | Main colours of the default look | Lettering |
+|---|---|---|---|
+| Saucer Siege | Comic drive-in poster: sunburst, halftone dots, star bursts | Orange, red, yellow | Slanted comic |
+| Harbour Havoc | Woodblock print: long waves, foam, fine rain, rolled clouds | Indigo, paper, one red | Brush |
+| Moat Mayhem | Planned: illuminated manuscript, with vines, gold leaf and margin animals | Parchment, moss green, purple, gold | Blackletter |
 
 The list of reference machines is in `docs/private/ROADMAP.md` on the owner's computer only.
 
@@ -543,7 +552,7 @@ Status legend: ⬜ Not started · 🟡 In progress · ✅ Done · 🧑 Needs hum
 
 - [x] 🧑 Our own name and theme
 - [x] New reusable components for this table: third flipper, captive ball, magnet, building that loses floors, targets that open a lane
-- [ ] New reusable components: pop-up target, drawbridge and gate, catapult
+- [x] New reusable components: pop-up target, drawbridge and gate, catapult (built for table 3)
 - [ ] Spec, build and sign-off as in Phases 10–11
 - [ ] Record every engine change that was needed and why
 - [ ] `docs/tables/HOW_TO_ADD_A_TABLE.md`, written from this experience
@@ -552,6 +561,7 @@ Status legend: ⬜ Not started · 🟡 In progress · ✅ Done · 🧑 Needs hum
 - [x] 🧑 The owner plays it and approves layout and rules
 - [x] Artwork and looks
 - [x] Music of its own
+- [x] Allies, smuggler run, moving pictures on the display, and balance measured with a computer player
 
 **Acceptance:** only new, reusable components were added outside `tables/<id>/`, and the first table's golden replays still pass.
 
