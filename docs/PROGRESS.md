@@ -79,3 +79,24 @@ Append-only. Newest entry last. Each entry: date, phase, what was done, deviatio
 - **Our own choices:** odds of the lucky finds, difficulty and points of Rooftop Gunner.
 - **Plan:** the owner asked for better sound effects and music: Phase 17.
 - **Next:** the owner plays the new rules; then Phase 17.
+
+---
+
+## 2026-12-26 — Sound effects and music (Phase 17)
+
+- **Owner:** wanted better effects and music, and chose surf rock with a theremin.
+- **Done:** ten tunes in up to three layers, chosen by the rules. Machine noises in several variants, placed left to right. A rolling ball that sounds different on the playfield, on plastic and on wire. Separate volumes, mute (M), silence when paused.
+- **Size:** 12 kB of code to download, about 60 MB of memory while a table is open. All sounds are ready about 10 s after the table opens on the test computer; the first tunes come first.
+- **Found by measuring:** the high guitar notes were 42 cents out of tune. A test now checks the tuning.
+- **Not checked:** nobody has listened to it in a real game yet, and not on a phone.
+- **Next:** the owner listens and says what is too loud, too much or annoying. Then the second table (Phase 12).
+
+---
+
+## 2026-12-27 — Quieter music, separate switches
+
+- **Owner:** music should be faint in the background, and music and effects should turn on and off separately.
+- **Done:** music lowered by about 10 dB at every slider position. A switch each for effects and music in the pause menu; M still mutes everything.
+- **Owner:** accepted the effects and the tunes as they are.
+- **Not checked:** sound on a real phone.
+- **Next:** the second table (Phase 12).

@@ -18,15 +18,28 @@ const display = new DotDisplay($<HTMLCanvasElement>("display"));
 const sound = new Sound();
 const touch = matchMedia("(pointer: coarse)").matches;
 
-const settings = load("settings", {
+const defaults = {
   volume: 0.6,
+  music: 0.5,
+  effectsOn: true,
+  musicOn: true,
+  muted: false,
   calm: matchMedia("(prefers-reduced-motion: reduce)").matches,
   quality: !touch,
   language: "sv" as Language,
   camera: "player" as CameraMode,
-});
+};
+// Settings saved by an older version lack the newer ones.
+const settings = { ...defaults, ...load<Partial<typeof defaults>>("settings", {}) };
 setLanguage(settings.language);
-sound.setVolume(settings.volume);
+const volumes = () =>
+  sound.setVolumes(
+    settings.effectsOn ? settings.volume : 0,
+    settings.musicOn ? settings.music : 0,
+    settings.muted,
+  );
+volumes();
+sound.sleep(true);
 const saveSettings = () => save("settings", settings);
 
 interface Session {
@@ -82,6 +95,7 @@ async function open(entry: TableEntry): Promise<void> {
       speed = s;
     });
     session = { entry, game, view, look };
+    sound.setTable(entry.id, module.audio);
     held.releaseAll();
     queue = [];
     location.hash = `/table/${entry.id}`;
@@ -95,11 +109,13 @@ async function open(entry: TableEntry): Promise<void> {
 function pause(): void {
   if (!session || paused) return;
   paused = true;
+  sound.sleep(true);
   held.releaseAll();
   showMenu();
 }
 function resume(): void {
   paused = false;
+  sound.sleep(false);
   menu.hidden = true;
   $("corner").hidden = false;
   before = performance.now();
@@ -188,22 +204,42 @@ function showMenu(error = ""): void {
     ["Space · ↓", t("kLaunch")],
     ["Enter", t("kStart")],
     ["Z · X · ↑", t("kNudge")],
-    ["C · T · Esc", t("kOther")],
+    ["C · T · M · Esc", t("kOther")],
   ] as const) {
     keys.append(element("dt", k), element("dd", text));
   }
   panel.append(keys, element("p", t("touch")), element("h2", t("settings")));
   const box = element("div", "", "settings");
-  const volume = element("label", t("volume"));
-  const range = element("input");
-  Object.assign(range, { type: "range", min: 0, max: 1, step: 0.05, value: settings.volume });
-  range.addEventListener("input", () => {
-    settings.volume = Number(range.value);
-    sound.setVolume(settings.volume);
-    saveSettings();
-  });
-  volume.append(range);
-  const check = (text: string, key: "calm" | "quality") => {
+  /** A switch and a volume for one kind of sound. */
+  const loudness = (text: string, on: "effectsOn" | "musicOn", key: "volume" | "music") => {
+    const row = element("div");
+    row.className = "loudness";
+    const label = element("label");
+    const input = element("input");
+    input.type = "checkbox";
+    input.checked = settings[on];
+    label.append(input, text);
+    const range = element("input");
+    Object.assign(range, { type: "range", min: 0, max: 1, step: 0.05, value: settings[key] });
+    range.setAttribute("aria-label", `${text}: ${t("level")}`);
+    range.disabled = !settings[on];
+    input.addEventListener("change", () => {
+      settings[on] = input.checked;
+      range.disabled = !input.checked;
+      volumes();
+      saveSettings();
+      sound.preview();
+    });
+    range.addEventListener("input", () => {
+      settings[key] = Number(range.value);
+      volumes();
+      saveSettings();
+    });
+    range.addEventListener("change", () => sound.preview());
+    row.append(label, range);
+    return row;
+  };
+  const check = (text: string, key: "calm" | "quality" | "muted") => {
     const label = element("label");
     const input = element("input");
     input.type = "checkbox";
@@ -211,6 +247,7 @@ function showMenu(error = ""): void {
     input.addEventListener("change", () => {
       settings[key] = input.checked;
       if (session) session.view.reducedMotion = settings.calm;
+      volumes();
       saveSettings();
     });
     label.append(input, text);
@@ -229,7 +266,14 @@ function showMenu(error = ""): void {
     showMenu();
   });
   language.append(select);
-  box.append(volume, check(t("calm"), "calm"), check(t("quality"), "quality"), language);
+  box.append(
+    loudness(t("volume"), "effectsOn", "volume"),
+    loudness(t("music"), "musicOn", "music"),
+    check(t("mute"), "muted"),
+    check(t("calm"), "calm"),
+    check(t("quality"), "quality"),
+    language,
+  );
   panel.append(box);
   menu.replaceChildren(panel);
   menu.hidden = false;
@@ -266,7 +310,11 @@ addEventListener("keydown", (e) => {
   if (paused || e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement)
     return;
   if (e.code === "KeyC") nextCamera();
-  else if (e.code === "KeyT") tuning.hidden = !tuning.hidden;
+  else if (e.code === "KeyM") {
+    settings.muted = !settings.muted;
+    volumes();
+    saveSettings();
+  } else if (e.code === "KeyT") tuning.hidden = !tuning.hidden;
   const key = KEYS[e.code];
   if (!key) return;
   e.preventDefault();
@@ -361,11 +409,12 @@ function frame(now: number): void {
       const { events, commands } = game.step(queue);
       if (queue.length > 0) queue = [];
       for (const e of events) {
-        sound.event(e);
+        sound.event(e, game.module.table.playfield.width);
         if (e.t === "fire" && e.kind === "bumper") view.bump(0.12);
       }
       for (const c of commands) {
-        if (c.t === "lamp") view.setLamp(c.id, c.mode);
+        if (c.t === "music") sound.setMusic(c.id, c.level);
+        else if (c.t === "lamp") view.setLamp(c.id, c.mode);
         else if (c.t === "lights") view.setLights(c.level);
         else if (c.t === "sound") {
           sound.play(c.id);
@@ -385,7 +434,9 @@ function frame(now: number): void {
   wasOver = over;
   const time = now / 1000;
   display.draw(screen, [entry.title, touch ? t("tapStart") : t("pressStart")], time);
-  view.render(game.snapshot(), time);
+  const snapshot = game.snapshot();
+  view.render(snapshot, time);
+  if (!paused) sound.roll(snapshot.balls, game.module.table.playfield.width);
   const idle = screen.phase === "attract" || over;
   const waiting = game.world.waitingForLaunch && screen.phase === "playing";
   actionKey = idle ? "start" : "launch";
@@ -400,4 +451,4 @@ showMenu();
 requestAnimationFrame(frame);
 const wanted = tables.find((e) => location.hash === `#/table/${e.id}`);
 if (wanted) void open(wanted);
-if (import.meta.env.DEV) Object.assign(globalThis, { bumpers: () => session });
+if (import.meta.env.DEV) Object.assign(globalThis, { bumpers: () => session, bumpersSound: sound });

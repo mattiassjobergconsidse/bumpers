@@ -513,25 +513,25 @@ Status legend: ⬜ Not started · 🟡 In progress · ✅ Done · 🧑 Needs hum
 ---
 
 ### Phase 17 — Sound effects and music
-**Status:** ⬜ Requested by the owner 2026-12-26 · **Depends on:** 7, 11 · **🧑 Needs:** choice of music style (D-9), and listening · *Comes after Phase 11 and before the second table. It has the next free number, so that references to other phases stay right.*
+**Status:** 🟡 Built 2026-12-26, all of it made in code; the owner accepted the effects and the music 2026-12-27, with the music faint. Not tried on a real phone · **Depends on:** 7, 11 · **🧑 Needs:** choice of music style (D-9), and listening · *Comes after Phase 11 and before the second table. It has the next free number, so that references to other phases stay right.*
 
 **Sound effects**
-- [ ] Mechanical sounds that seem real: flippers, bumpers, slingshots, targets, plunger, kickers, drain. Several variants of each, so they never sound like a machine gun
-- [ ] A rolling ball that follows speed and surface: playfield, plastic ramp, wire rail
-- [ ] Position: left and right follow the ball; loudness follows the force of the hit
-- [ ] An own sound for every event in the rules, richer the bigger it is: shot, combo, jackpot, super jackpot
-- [ ] Balance: important sounds push the others down for a moment
+- [x] Mechanical sounds that seem real: flippers, bumpers, slingshots, targets, plunger, kickers, drain. Several variants of each, so they never sound like a machine gun
+- [x] A rolling ball that follows speed and surface: playfield, plastic ramp, wire rail
+- [x] Position: left and right follow the ball; loudness follows the force of the hit
+- [x] An own sound for every event in the rules, richer the bigger it is: shot, combo, jackpot, super jackpot
+- [x] Balance: important sounds push the others down for a moment
 
 **Music**
-- [ ] A music player in `packages/audio`, controlled by the rules: `music(id)` chooses the tune, changes come on the beat
-- [ ] Tunes for Saucer Siege: waiting for launch, main play, saucer raid, hurry-up, multiball, Blackout, Rooftop Gunner, Last Stand, bonus, game over
-- [ ] The music builds up in layers as the game gets more intense
-- [ ] Own compositions, or music licensed for reuse and listed in CREDITS. Never the music of a real machine (§8)
+- [x] A music player in `packages/audio`, controlled by the rules: `music(id)` chooses the tune, changes come on the beat
+- [x] Tunes for Saucer Siege: waiting for launch, main play, saucer raid, hurry-up, multiball, Blackout, Rooftop Gunner, Last Stand, bonus, game over
+- [x] The music builds up in layers as the game gets more intense
+- [x] Own compositions, or music licensed for reuse and listed in CREDITS. Never the music of a real machine (§8)
 
 **Settings and size**
-- [ ] Separate volumes for effects and music, and mute. Remembered on the device
-- [ ] Music stops when the game is paused or the tab is hidden
-- [ ] At most 2 MB per table, loaded after the table so the start is not delayed
+- [x] Separate on/off switches and volumes for effects and music, and mute. Remembered on the device
+- [x] Music stops when the game is paused or the tab is hidden
+- [x] At most 2 MB per table, loaded after the table so the start is not delayed
 - [ ] Still smooth on a phone (§5.6)
 
 **Acceptance:** the owner plays three full games with sound on, approves the effects and the music, and is not tired of either. No clicks, gaps or delays on a desktop or a phone.
@@ -608,7 +608,7 @@ Status legend: ⬜ Not started · 🟡 In progress · ✅ Done · 🧑 Needs hum
 | D-6 | Phase 6 | Approve the look | — | ✅ all three looks, *Bioaffisch* as default, 2026-12-26 |
 | D-7 | Phase 8 | Run DEVICE_TEST on real phones | — | ⬜ |
 | D-8 | Any time | Final name of the game | `Bumpers` | ⬜ |
-| D-9 | Phase 17 | Music style for Saucer Siege | Surf rock with a theremin, like a 1950s space film | ⬜ |
+| D-9 | Phase 17 | Music style for Saucer Siege | — | ✅ surf rock with a theremin, 2026-12-26 |
 
 *Agents: when blocked, add a dated line here describing exactly what you need.*
 

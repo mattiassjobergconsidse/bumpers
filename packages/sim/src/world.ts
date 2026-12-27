@@ -107,6 +107,8 @@ export class World {
   private pull = -1;
   private pullPosition = 0;
   private laneClosed = false;
+  /** Where each part is, in millimetres from the left. */
+  private readonly places = new Map<string, number>();
   private flippersOn = false;
   private nextBall = 1;
   private nudge = { x: 0, y: 0, left: 0 };
@@ -124,6 +126,10 @@ export class World {
     let plunger: PartOf<"plunger"> | undefined;
     let drainY = 0;
     for (const part of table.parts) {
+      if ("id" in part && part.id) {
+        const at = "pos" in part ? part.pos : "a" in part ? part.a : null;
+        if (at) this.places.set(part.id, at[0]);
+      }
       switch (part.type) {
         case "wall": {
           const n = part.path.length;
@@ -348,7 +354,7 @@ export class World {
         if (f.part.side !== key) continue;
         f.pressed = down;
         if (down && this.flippersOn) {
-          this.events.push({ t: "fire", part: f.part.id, kind: "flipper" });
+          this.events.push({ t: "fire", part: f.part.id, kind: "flipper", x: f.part.pos[0] });
         }
       }
     } else if (key === "launch") {
@@ -388,6 +394,9 @@ export class World {
         if (f.speed > 0) f.speed = 0;
       } else if (f.travel <= 0) {
         f.travel = 0;
+        if (f.speed < -1e-6 && f.speed < -Math.abs(accel) * DT * 1.5) {
+          this.events.push({ t: "fire", part: f.part.id, kind: "flipperDown", x: f.part.pos[0] });
+        }
         if (f.speed < 0) f.speed = 0;
       }
     }
@@ -465,7 +474,13 @@ export class World {
       ball.vy = this.plunger.speed * power * (1 + 0.03 * this.rng.spread());
       any = true;
     }
-    if (any) this.events.push({ t: "fire", part: this.plunger.id, kind: "plunger" });
+    if (any)
+      this.events.push({
+        t: "fire",
+        part: this.plunger.id,
+        kind: "plunger",
+        x: this.plunger.pos[0],
+      });
   }
 
   private moveFree(ball: Ball): void {
@@ -493,7 +508,8 @@ export class World {
       const impact = -ball.vz;
       ball.z = R;
       const bounce = impact > 0.35 ? 0.3 : 0;
-      if (impact > 0.5) this.events.push({ t: "hit", surface: "floor", speed: impact });
+      if (impact > 0.5)
+        this.events.push({ t: "hit", surface: "floor", speed: impact, x: ball.x * 1000 });
       this.contact(ball, 0, 0, 1, bounce, p.floorFriction, 0, 0);
       const v = Math.sqrt(ball.vx ** 2 + ball.vy ** 2);
       if (v > 0) {
@@ -570,7 +586,7 @@ export class World {
     if (speed <= 0) return;
     this.contact(ball, nx, ny, 0, this.bounce(c.material, speed), this.physics.wallFriction, 0, 0);
     if (pass === 0 && speed > 0.25) {
-      this.events.push({ t: "hit", surface: c.material, speed });
+      this.events.push({ t: "hit", surface: c.material, speed, x: ball.x * 1000 });
     }
     c.onHit?.(ball, speed, nx, ny);
   }
@@ -698,7 +714,7 @@ export class World {
     ball.vy += jn * ny;
     if (!stopped) f.speed -= (jn * this.mass * arm) / p.flipperInertia;
     this.rub(ball, nx, ny, 0, p.flipperFriction * jn, sx, sy);
-    if (-vn > 0.3) this.events.push({ t: "hit", surface: "rubber", speed: -vn });
+    if (-vn > 0.3) this.events.push({ t: "hit", surface: "rubber", speed: -vn, x: ball.x * 1000 });
   }
 
   // ---------------------------------------------------------------- ramps
@@ -750,7 +766,12 @@ export class World {
       on.u = Math.sign(on.u) * room;
       if (on.vu * on.u > 0) {
         if (Math.abs(on.vu) > 0.4) {
-          this.events.push({ t: "hit", surface: "plastic", speed: Math.abs(on.vu) * 0.6 });
+          this.events.push({
+            t: "hit",
+            surface: "plastic",
+            speed: Math.abs(on.vu) * 0.6,
+            x: ball.x * 1000,
+          });
         }
         on.vu *= -0.3;
       }
@@ -937,7 +958,7 @@ export class World {
             ball.onRamp.vu = ball.vx * p.lx + ball.vy * p.ly;
           }
         }
-        if (-v > 0.2) this.events.push({ t: "hit", surface: "ball", speed: -v });
+        if (-v > 0.2) this.events.push({ t: "hit", surface: "ball", speed: -v, x: a.x * 1000 });
       }
     }
   }
@@ -1039,11 +1060,20 @@ export class World {
         y: b.y * 1000,
         z: b.z * 1000,
         hidden: b.heldBy !== null,
+        speed: Math.sqrt(b.vx ** 2 + b.vy ** 2 + b.vz ** 2),
+        on: this.surface(b),
       })),
       parts,
     };
   }
 
+  private surface(ball: Ball): "floor" | "ramp" | "wire" | "air" {
+    const on = ball.onRamp;
+    if (!on) return ball.z < this.R + 0.002 ? "floor" : "air";
+    const part = this.rampParts.find((r) => r.id === on.ramp);
+    const length = this.ramps.get(on.ramp)?.length ?? 1;
+    return part?.wireFrom !== undefined && on.s / length > part.wireFrom ? "wire" : "ramp";
+  }
   /** Number of balls anywhere on the table or waiting to be served. */
   get ballCount(): number {
     return this.balls.length + this.serveQueue.length;
@@ -1086,7 +1116,7 @@ export class World {
   }
   private fire(part: string, kind: "bumper" | "sling" | "kicker"): void {
     this.lastHit.set(part, this.step);
-    this.events.push({ t: "fire", part, kind });
+    this.events.push({ t: "fire", part, kind, x: this.places.get(part) ?? 0 });
   }
   private pulse(id: string): void {
     this.events.push({ t: "switch", id, closed: true }, { t: "switch", id, closed: false });

@@ -5,6 +5,7 @@ import {
   parseTable,
   type SimEvent,
   type SimSnapshot,
+  type TableAudio,
   type TableData,
   type TableLook,
 } from "@bumpers/format";
@@ -20,15 +21,18 @@ export interface TableModule {
   rules: AnyRules;
   /** First one is the default. */
   looks: TableLook[];
+  audio: TableAudio | undefined;
 }
 export const defineTable = (
   data: unknown,
   rules: AnyRules,
   looks: TableLook[] = [],
+  audio?: TableAudio,
 ): TableModule => ({
   table: parseTable(data),
   rules,
   looks,
+  audio,
 });
 
 export interface ReplayLog {

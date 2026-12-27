@@ -73,6 +73,8 @@ interface State {
   extraLit: number;
   waveExtraGiven: boolean;
   laneSets: number;
+  /** False until the ball has been launched. */
+  launched: boolean;
   /** The harder skill shot is running. */
   superSkill: boolean;
   /** Jackpots since the last big one in Full Assault. */
@@ -122,6 +124,7 @@ function settle(c: C): void {
 /** R-SKILL-2: hold the left flipper at launch, and the ball runs all the way round. */
 function launched(c: C): void {
   const s = c.state;
+  s.launched = true;
   if (s.skill < 0 || c.ballsInPlay !== 1 || !c.held("left")) return;
   s.superSkill = true;
   c.after("superSkill", 14000);
@@ -170,7 +173,7 @@ function shotMade(c: C, shot: AnyShot): void {
     if (s.combo >= 2) {
       const value = c.score(s.combo * 10 * M);
       c.say(`${s.combo}-WAY COMBO`, short(value));
-      c.sound("combo");
+      c.sound(`combo+${s.combo - 2}`);
       if (s.combo >= 5) goal(c, "Combo");
     }
   }
@@ -656,6 +659,7 @@ function scoop(c: C): void {
   } else if (s.extraLit > 0) {
     s.extraLit--;
     c.extraBall();
+    c.sound("knocker");
     c.say("EXTRA BALL", "", 2500);
     c.sound("award");
   } else if (s.alertReady && s.mode === "none" && !s.stowaway) {
@@ -879,6 +883,7 @@ export default defineRules<State>({
     extraLit: 0,
     waveExtraGiven: false,
     laneSets: 0,
+    launched: false,
     superSkill: false,
     assaultCount: 0,
     lastChance: false,
@@ -904,6 +909,7 @@ export default defineRules<State>({
     s.jetFrenzy = false;
     if (!s.holdBonus) s.bonusX = 1;
     s.holdBonus = false;
+    s.launched = false;
     s.superSkill = false;
     s.lastChance = false;
     s.stowaway = null;
@@ -1021,6 +1027,32 @@ export default defineRules<State>({
     if (c.state.gunner) return 0.45;
     if (c.state.mode !== "blackout") return 1;
     return c.timeLeft("flash") > 0 ? 0.7 : 0.13;
+  },
+  music: (c) => {
+    const s = c.state;
+    if (s.gunner) return ["gunner", s.gunner.hits >= 20 ? 1 : 0];
+    if (!s.launched) return ["waiting", 0];
+    if (s.mode === "final") return ["final", s.finalScore >= 2000 * M ? 1 : 0];
+    if (s.mode === "blackout")
+      return ["blackout", s.blackoutHits >= 10 ? 2 : s.blackoutHits >= 4 ? 1 : 0];
+    if (s.mode !== "none") {
+      return [
+        "multiball",
+        s.superOn >= 0 ? 2 : s.mode === "assault" || s.jackpots.length < 5 ? 1 : 0,
+      ];
+    }
+    if (s.attack.length > 0) return ["hurry", c.timeLeft("alertTime") < 12000 ? 1 : 0];
+    if (s.stowaway) return ["hurry", c.timeLeft("stowaway") < 7000 ? 1 : 0];
+    if (s.lastChance) return ["hurry", 1];
+    if (c.timeLeft("hurry") > 0) return ["hurry", c.timeLeft("hurry") < 8000 ? 1 : 0];
+    if (s.waveOn) return ["raid", Math.min(2, s.wavesWon)];
+    const progress =
+      s.goals.length +
+      SHOTS.filter((x) => s.shots[x] >= 3).length +
+      Number(s.locksLit > 0) +
+      Number(s.alertReady) +
+      Number(s.wavesWon > 0);
+    return ["main", progress >= 3 ? 2 : progress >= 1 ? 1 : 0];
   },
   holding: (c) => c.state.gunner !== null,
   launchLabel: (c) => {

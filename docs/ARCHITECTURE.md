@@ -36,6 +36,8 @@ events + commands ─► Sound, lamps
 - **Light:** `lights()` dims the whole table, 0–1. Lit lamps keep shining.
 - **Launch button:** `launchLabel()` shows it during play with that name.
 - **Cabinet and glass:** the physics keeps every ball inside the table and below 13 cm, also in the air.
+- **Sound:** `packages/audio` makes every sound from numbers in a background worker when the table opens; there are no sound files. `synth.ts` has the instruments, `effects.ts` the noises of the machine, `standard.ts` the usual small tunes. A table adds `music.ts` with its own tunes as notes.
+- **Music:** `music()` in the rules says which tune fits and how intense it is (0–2). The change comes on the next beat. Tunes named `bonus` and `over` are played by the engine.
 - **Looks:** a table can have several (`looks.ts`): pictures, colours, light and extra plastics. The first is the default. Changing look rebuilds only the view; the game goes on.
 - **Drawing cost:** mark everything that moves or changes colour with `moving()`. The rest is merged. Saucer Siege: about 330 draw calls with shadows.
 - **Colours and scores** of a table: its `theme` and `decals`; high scores and tuning live in the browser's local storage.

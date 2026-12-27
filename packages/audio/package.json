@@ -4,7 +4,10 @@
   "version": "0.1.0",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./effects": "./src/effects.ts",
+    "./standard": "./src/standard.ts",
+    "./synth": "./src/synth.ts"
   },
   "dependencies": {
     "@bumpers/format": "workspace:*"

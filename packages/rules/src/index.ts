@@ -72,6 +72,8 @@ export interface Rules<S> {
   lights?(ctx: Ctx<S>): number;
   /** Name of what the launch button does now, or "". Shown on the button. */
   launchLabel?(ctx: Ctx<S>): string;
+  /** Name of the tune that fits right now, and how intense it is (0–2). */
+  music?(ctx: Ctx<S>): [id: string, level: number];
   /** True while the rules keep a ball in a hole on purpose, so nobody searches for it. */
   holding?(ctx: Ctx<S>): boolean;
 }
@@ -99,6 +101,8 @@ export interface RulesState {
   message: { title: string; sub: string; until: number } | null;
   lamps: Lamps;
   lights: number;
+  music: string;
+  level: number;
   held: InputEdge["key"][];
   random: number;
 }
@@ -127,6 +131,8 @@ export class RulesRuntime {
       message: null,
       lamps: {},
       lights: 1,
+      music: "",
+      level: 0,
       held: [],
       random: seed >>> 0,
     };
@@ -340,12 +346,23 @@ export class RulesRuntime {
     };
   }
 
+  /** "bonus" and "over" are the same on every table. */
+  private tune(): [string, number] {
+    if (this.active) return this.rules.music?.(this.ctx()) ?? ["", 0];
+    const { phase, tilted } = this.state;
+    return (phase === "bonus" && !tilted) || phase === "over" ? [phase, 0] : ["", 0];
+  }
+
   private updateLamps(): void {
     const s = this.state;
     const lamps = this.active ? (this.rules.lamps?.(this.ctx()) ?? {}) : {};
     const lights = this.active ? (this.rules.lights?.(this.ctx()) ?? 1) : 1;
     if (lights !== s.lights) this.out.push({ t: "lights", level: lights });
     s.lights = lights;
+    const [music, level] = this.tune();
+    if (music !== s.music || level !== s.level) this.out.push({ t: "music", id: music, level });
+    s.music = music;
+    s.level = level;
     for (const id of new Set([...Object.keys(s.lamps), ...Object.keys(lamps)])) {
       const mode = lamps[id] ?? "off";
       if ((s.lamps[id] ?? "off") !== mode) this.out.push({ t: "lamp", id, mode });

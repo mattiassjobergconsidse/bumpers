@@ -7,7 +7,8 @@
 5. Write `rules.ts`: handlers for `switch:<id>`, `timer:<name>`, `input:left`, `input:right`, `input:launch`.
 6. Run `pnpm sim <id> 100`: is every switch hit, and is nothing stuck?
 7. Optional: art. Add `looks.ts` and an `art/` folder, as in `saucer-siege`. Without it the table is drawn in plain colours.
-8. Add `rules.test.ts` with a test per rule, and run `pnpm check`.
+8. Optional: music. Add `music.ts` as in `saucer-siege`, and `music()` in the rules. Notes are text: `"e4:3 g4 b4:4"`, with 16 sixteenths in each bar. Own compositions only.
+9. Add `rules.test.ts` with a test per rule, and run `pnpm check`.
 
 ## Parts
 

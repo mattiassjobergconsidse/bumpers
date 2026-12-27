@@ -9,8 +9,19 @@ export interface InputEdge {
 
 export type SimEvent =
   | { t: "switch"; id: string; closed: boolean }
-  | { t: "hit"; surface: "metal" | "rubber" | "wood" | "plastic" | "ball" | "floor"; speed: number }
-  | { t: "fire"; part: string; kind: "flipper" | "bumper" | "sling" | "kicker" | "plunger" }
+  | {
+      t: "hit";
+      surface: "metal" | "rubber" | "wood" | "plastic" | "ball" | "floor";
+      speed: number;
+      /** Millimetres from the left. */
+      x?: number;
+    }
+  | {
+      t: "fire";
+      part: string;
+      kind: "flipper" | "flipperDown" | "bumper" | "sling" | "kicker" | "plunger";
+      x?: number;
+    }
   | { t: "drain" }
   | { t: "tiltWarning" }
   | { t: "tilt" };
@@ -28,7 +39,10 @@ export type Command =
   | { t: "ballSearch"; ball?: number }
   /** Takes a ball that cannot get loose and launches it again. */
   | { t: "rescue"; ball: number }
+  /** "combo+3" plays "combo" three steps higher. */
   | { t: "sound"; id: string }
+  /** Which tune should play, and how intense it is (0–2). "" is silence. */
+  | { t: "music"; id: string; level: number }
   | { t: "clearBalls" }
   /** General light over the table: 1 is normal, 0 is dark. Lamps are not affected. */
   | { t: "lights"; level: number };
@@ -40,6 +54,10 @@ export interface BallSnapshot {
   z: number;
   /** True while a kicker holds the ball out of sight. */
   hidden: boolean;
+  /** Metres per second. */
+  speed: number;
+  /** What it rolls on. */
+  on: "floor" | "ramp" | "wire" | "air";
 }
 /** Read-only picture of the machine, in millimetres. */
 export interface SimSnapshot {
