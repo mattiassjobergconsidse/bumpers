@@ -111,6 +111,18 @@ export class World {
     speed: number;
   }[] = [];
   private readonly spinners: { part: PartOf<"spinner">; rate: number; turn: number }[] = [];
+  private readonly roamers: {
+    part: PartOf<"roamer">;
+    collider: Collider;
+    /** Length of each stretch of the groove, in metres. */
+    lengths: number[];
+    at: number;
+    way: number;
+    down: number;
+    goal: number;
+  }[] = [];
+  private readonly reels: { part: PartOf<"reel">; rate: number; turn: number; ticks: number }[] =
+    [];
   private readonly plunger: PartOf<"plunger">;
   private readonly drainY: number;
   /** Step at which a part last fired or was hit. */
@@ -260,6 +272,42 @@ export class World {
         case "spinner":
           this.spinners.push({ part, rate: 0, turn: 0 });
           break;
+        case "roamer": {
+          const c = this.segment(part.path[0], part.path[0], part.radius, {
+            material: "rubber",
+            height: 36,
+          });
+          c.enabled = false;
+          const lengths = part.path.slice(1).map((b, i) => {
+            const a = part.path[i] ?? b;
+            return mm(Math.sqrt((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2));
+          });
+          const state = { part, collider: c, lengths, at: 0, way: 1, down: 1, goal: 1 };
+          c.onHit = (_ball, speed) => {
+            if (speed < 0.18 || state.goal === 1) return;
+            state.goal = 1;
+            this.pulse(part.switch);
+          };
+          this.roamers.push(state);
+          break;
+        }
+        case "reel": {
+          const c = this.segment(part.pos, part.pos, part.radius, {
+            material: "plastic",
+            height: 36,
+          });
+          const state = { part, rate: 0, turn: 0, ticks: 0 };
+          c.onHit = (ball, speed, nx, ny) => {
+            if (speed < 0.15) return;
+            // The rim carries the ball along a little.
+            const side = this.rng.next() < 0.5 ? -1 : 1;
+            ball.vx += -ny * side * speed * 0.25;
+            ball.vy += nx * side * speed * 0.25;
+            state.rate = Math.min(9, state.rate + speed * 2.4);
+          };
+          this.reels.push(state);
+          break;
+        }
         case "captiveBall": {
           const state = { part, out: 0, speed: 0 };
           const c = this.segment(part.pos, part.pos, table.ball.diameter / 2, {
@@ -288,8 +336,10 @@ export class World {
         case "drain":
           drainY = mm(part.y);
           break;
-        case "deck":
         case "decor":
+          if (part.follows && !this.turns.has(part.follows.id)) this.turns.set(part.follows.id, 0);
+          break;
+        case "deck":
           break;
       }
       // Everything this part added stands on the same floor.
@@ -488,6 +538,33 @@ export class World {
         c.speed = 0;
       }
     }
+    for (const r of this.roamers) {
+      const goal = this.step < this.searchUntil ? 1 : r.goal;
+      if (r.down < goal) r.down = Math.min(goal, r.down + 1 / steps(140));
+      else if (r.down > goal && !this.blocked([r.collider])) {
+        r.down = Math.max(goal, r.down - 1 / steps(260));
+      }
+      r.collider.enabled = r.down < 0.5;
+      const length = r.lengths.reduce((a, b) => a + b, 0);
+      r.at += r.way * mm(r.part.speed) * DT;
+      if (r.at >= length) r.way = -1;
+      else if (r.at <= 0) r.way = 1;
+      const [x, y] = this.along2(r.part.path, r.lengths, r.at);
+      r.collider.ax = x;
+      r.collider.bx = x;
+      r.collider.ay = y;
+      r.collider.by = y;
+    }
+    for (const s of this.reels) {
+      if (s.rate <= 0) continue;
+      s.rate *= 1 - 0.9 * DT;
+      s.turn += s.rate * DT;
+      while (s.turn * 4 >= s.ticks + 1) {
+        s.ticks++;
+        this.pulse(s.part.switch);
+      }
+      if (s.rate < 0.35) s.rate = 0;
+    }
     for (const s of this.spinners) {
       if (s.rate <= 0) continue;
       s.rate *= 1 - 1.1 * DT;
@@ -498,6 +575,17 @@ export class World {
       }
       if (s.rate < 0.6) s.rate = 0;
     }
+  }
+
+  /** Where a point is after this many metres along a line. */
+  private along2(path: readonly [number, number][], lengths: number[], at: number) {
+    let left = Math.max(0, at);
+    let i = 0;
+    while (i < lengths.length - 1 && left > (lengths[i] ?? 0)) left -= lengths[i++] ?? 0;
+    const a = path[i] ?? [0, 0];
+    const b = path[i + 1] ?? a;
+    const f = Math.min(1, left / (lengths[i] || 1));
+    return [mm(a[0] + (b[0] - a[0]) * f), mm(a[1] + (b[1] - a[1]) * f)] as const;
   }
 
   /** A target must not rise through a ball that is standing on it. */
@@ -521,6 +609,7 @@ export class World {
 
   private serve(): void {
     this.releaseLocked();
+    this.emptyTunnels();
     const waiting = this.balls.find((b) => this.inLane(b));
     if (this.serveQueue.length > 0 && !waiting) {
       const auto = this.serveQueue.shift() === true;
@@ -551,6 +640,16 @@ export class World {
     };
     this.balls.push(ball);
     return ball;
+  }
+
+  private emptyTunnels(): void {
+    for (const k of this.kickers) {
+      if (k.part.look !== "tunnel") continue;
+      const since = this.lastHit.get(k.part.id) ?? 0;
+      if (this.step - since > steps(900) && this.balls.some((b) => b.heldBy === k.part.id)) {
+        this.eject(k.part);
+      }
+    }
   }
 
   private releaseLocked(): void {
@@ -1036,6 +1135,7 @@ export class World {
   private hold(ball: Ball, part: PartOf<"kicker">): void {
     ball.onRamp = null;
     ball.heldBy = part.id;
+    if (part.look === "tunnel") this.lastHit.set(part.id, this.step);
     ball.x = mm(part.pos[0]);
     ball.y = mm(part.pos[1]);
     ball.z = this.floorOf(part) + this.R;
@@ -1204,6 +1304,11 @@ export class World {
       drop.collider.enabled = !drop.down;
       return;
     }
+    const roamer = this.roamers.find((r) => r.part.id === id);
+    if (roamer) {
+      roamer.goal = action === "raise" ? 0 : 1;
+      return;
+    }
     const gate = this.gates.get(id);
     if (gate) {
       gate.enabled = !on;
@@ -1231,6 +1336,12 @@ export class World {
     for (const b of this.banks) parts[b.part.id] = b.down;
     for (const d of this.drops) parts[d.part.id] = d.down ? 1 : 0;
     for (const s of this.spinners) parts[s.part.id] = s.turn;
+    for (const s of this.reels) parts[s.part.id] = s.turn;
+    for (const r of this.roamers) {
+      parts[r.part.id] = r.down;
+      parts[`${r.part.id}.x`] = r.collider.ax * 1000;
+      parts[`${r.part.id}.y`] = r.collider.ay * 1000;
+    }
     for (const c of this.captives) parts[c.part.id] = c.out / mm(c.part.travel);
     for (const [id, open] of this.diverters) parts[id] = open ? 1 : 0;
     for (const [id, c] of this.gates) parts[id] = c.enabled ? 0 : 1;
@@ -1246,7 +1357,9 @@ export class World {
         x: b.x * 1000,
         y: b.y * 1000,
         z: b.z * 1000,
-        hidden: this.kickers.some((k) => k.part.id === b.heldBy && k.part.look === "hole"),
+        hidden: this.kickers.some(
+          (k) => k.part.id === b.heldBy && (k.part.look === "hole" || k.part.look === "tunnel"),
+        ),
         speed: Math.sqrt(b.vx ** 2 + b.vy ** 2 + b.vz ** 2),
         on: this.surface(b),
       })),

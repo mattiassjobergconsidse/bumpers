@@ -358,3 +358,82 @@ it("has a tune for every multiball", async () => {
     expect(level).toBe(1);
   }
 });
+
+it("R-SKILL: the second one puts the shield up and pays more", () => {
+  const g = game();
+  Object.assign(g.state(), { skill: "lift", skills: 1 });
+  g.hit("liftMade");
+  expect(g.score()).toBe(15 * M);
+  expect(g.state().saver).toBe(true);
+});
+it("R-GUESTS: three hits on the clock bring a guest who loves loops", () => {
+  const g = game();
+  g.hit("clock", "clock", "clock");
+  expect(g.state().guest).toBe(0);
+  const before = g.score();
+  g.hit(...loopL);
+  g.wait(5100);
+  g.hit(...loopR);
+  expect(g.score() - before).toBe(9 * M);
+  g.wait(30_100);
+  expect(g.state()).toMatchObject({ guest: null, met: [0], nextGuest: 1 });
+});
+it("R-TOUR: four shots in combinations double all scores at the desk", () => {
+  const g = game();
+  g.state().nightLit = false;
+  g.hit("liftMade", "balconyMade", "liftMade", "balconyMade", "liftMade");
+  expect(g.state().tourLit).toBe(1);
+  g.hit("desk");
+  expect(g.state()).toMatchObject({ tour: 1, tourLit: 0 });
+  const before = g.score();
+  g.hit("gong");
+  expect(g.score() - before).toBe(200_000);
+});
+it("R-PARTY: every third R-O-O-M makes small hits count", () => {
+  const g = game();
+  g.state().words = 2;
+  g.hit("outL", "inL", "inR", "outR");
+  const before = g.score();
+  g.hit("gong");
+  expect(g.score() - before).toBe(250_000);
+});
+it("R-RECIPE: the cook asks for two things", () => {
+  const g = game();
+  g.hit("kettle");
+  expect(g.state().recipe).toHaveLength(2);
+  g.state().recipe = ["lift", "balcony"];
+  g.hit("liftMade", "balconyMade");
+  expect(g.state()).toMatchObject({ recipe: [], treasure: ["recipe"] });
+});
+it("R-GRANDBALL: four multiballs open it; each dance brings a ball", () => {
+  const g = game();
+  Object.assign(g.state(), { played: ["floors", "soup", "midnight", "cup"], nightLit: false });
+  g.hit("lobby");
+  expect(g.state()).toMatchObject({ mode: "ball", ballDone: true });
+  expect(g.r.state.ballsInPlay).toBe(2);
+  g.hit("liftMade", ...loopL, ...loopR, ...loopL, ...loopR);
+  expect(g.state().dance3).toBe(1);
+  g.hit("liftMade", "stairsMade", "balconyMade", "liftMade");
+  expect(g.r.state.ballsInPlay).toBe(4);
+  for (let i = 0; i < 30; i++) g.hit("gong");
+  expect(g.state().dance3).toBe(3);
+});
+it("R-LOBBY: the launch button chooses the present", () => {
+  const g = game();
+  g.hit("lobby", "lobby");
+  expect(g.r.view().launchLabel).toBe("TOWELS");
+  g.press("launch");
+  g.press("launch");
+  g.hit("lobby");
+  expect(g.state().bonusX).toBe(3);
+});
+it("R-TREASURE: seven lost things give an extra ball", () => {
+  const g = game();
+  Object.assign(g.state(), {
+    treasure: ["floors", "soup", "midnight", "cup", "guests", "match"],
+    recipe: ["lift"],
+  });
+  g.hit("liftMade");
+  expect(g.r.state.players[0]?.extraBalls).toBe(1);
+  expect(g.score()).toBeGreaterThan(160 * M);
+});

@@ -97,10 +97,21 @@ it("R-FEAST: all five parties played light the feast", () => {
   g.state().played = ["village", "dragon", "loop", "catapult", "croc"];
   g.hit("owl");
   expect(g.state().mode).toBe("feast");
+  expect(g.r.state.ballsInPlay).toBe(1);
   const before = g.score();
-  g.hit("villageMade");
-  expect(g.score() - before).toBe(5 * M);
-  g.wait(45_100);
+  g.hit("villageMade", "villageMade");
+  expect(g.score() - before).toBe(20 * M);
+  g.hit(...loopL, ...loopL, ...loopR, ...loopR, "dragonMade", "dragonMade", "catapult");
+  expect(g.state().mode).toBe("feast");
+  g.hit("door");
+  expect(g.state()).toMatchObject({ mode: "none", feast: null });
+  expect(g.r.state.players[0]?.extraBalls).toBe(1);
+});
+it("R-FEAST: it ends when nothing is served for half a minute", () => {
+  const g = game();
+  g.state().played = ["village", "dragon", "loop", "catapult", "croc"];
+  g.hit("owl");
+  g.wait(30_100);
   expect(g.state().mode).toBe("none");
 });
 it("R-CATAPULT: the food counts as a blow against the castle", () => {
@@ -171,4 +182,66 @@ it("keeps every picture on the display from start to end", () => {
       expect(right).toBeLessThanOrEqual(129);
     }
   }
+});
+
+it("R-CELLAR: every second round pays double", () => {
+  const g = game();
+  g.hit("door", "door", "door", ...loopL, ...loopR, "villageMade", "dragonMade", "door");
+  expect(g.state()).toMatchObject({ twice: true, value: 8 * M });
+  const before = g.score();
+  g.hit("villageMade");
+  expect(g.score() - before).toBe(16 * M);
+});
+it("R-RUSH: a feat done again makes the castle worth more, and rushes add up", () => {
+  const g = game();
+  g.state().played = ["village", "dragon"];
+  g.hit("villageMade", "villageMade", "villageMade");
+  expect(g.state().rush).toBe(1);
+  g.hit("dragonMade", "dragonMade", "dragonMade");
+  expect(g.state().rush).toBe(2);
+  const before = g.score();
+  g.hit("bridge");
+  expect(g.score() - before).toBeGreaterThan(20 * M);
+  expect(g.state()).toMatchObject({ rush: 0, rushes: 1 });
+});
+it("R-CROCS: the launch button throws fish", () => {
+  const g = game();
+  g.hit("baitL", "baitR", "owl");
+  g.wait(2100);
+  expect(g.r.view().launchLabel).toBe("FISH × 1");
+  g.press("launch");
+  expect(g.state()).toMatchObject({ crocs: [1, 2], fish: 0 });
+  for (let i = 0; i < 6; i++) g.hit("baitL");
+  expect(g.state().fish).toBe(1);
+});
+it("R-GEESE: four words light it; the right button chases each goose", () => {
+  const g = game();
+  g.state().moats = 3;
+  g.hit("outL", "inL", "inR", "outR", "owl");
+  expect(g.r.holding).toBe(true);
+  for (let i = 0; i < 15; i++) {
+    g.wait(i ? 700 : 1300);
+    g.press(g.state().geese?.side === 0 ? "left" : "right");
+  }
+  expect(g.state()).toMatchObject({ geese: null, geeseLit: false });
+  expect(g.score()).toBeGreaterThan(35 * M);
+  g.wait(1300);
+  expect(g.coil("owl")).toBe("fire");
+});
+it("R-GEESE: three stolen pies end it, and the ball comes out", () => {
+  const g = game();
+  g.state().geeseLit = true;
+  g.hit("owl");
+  g.wait(9_000);
+  expect(g.state().geese).toBeNull();
+  g.wait(1300);
+  expect(g.coil("owl")).toBe("fire");
+});
+it("R-SKILL: a held left flipper lights all shots and starts a rush", () => {
+  const r = new RulesRuntime(rules, 3);
+  r.handle([], [{ key: "start", down: true }]);
+  r.handle([], [{ key: "left", down: true }]);
+  r.handle([{ t: "fire", part: "plunger", kind: "plunger" }], []);
+  r.handle([{ t: "switch", id: "dragonMade", closed: true }], []);
+  expect(r.state.players[0]?.state).toMatchObject({ rush: 1, bold: false, skill: null });
 });

@@ -81,7 +81,9 @@
 | 2 | Harbour Havoc | Complete, owner is playing it (Phase 12) |
 | 3 | Moat Mayhem | Complete with art and music, owner is playing it (Phase 12) |
 | 4 | Hotel Hullabaloo (working title) | Complete with art and music (Phase 12) |
-| Later | Eight more reference machines | The owner picks |
+| 5 | Turnip Trouble (working title) | Complete with art and music (Phase 12) |
+| 6 | Dino Daycare (working title) | Complete with art and music (Phase 12) |
+| Later | More reference machines | The owner picks |
 
 **Every table has its own art direction** (owner, 2026-12-27). Layout and rules follow the reference machine, but no two tables share drawing style, main colours, lettering or materials:
 
@@ -90,6 +92,8 @@
 | Saucer Siege | Comic drive-in poster: sunburst, halftone dots, star bursts | Orange, red, yellow | Slanted comic |
 | Harbour Havoc | Woodblock print: long waves, foam, fine rain, rolled clouds | Indigo, paper, one red | Brush |
 | Hotel Hullabaloo | Art deco, with thin gold lines, fans and tall shapes | Black, rose, jade and gold | Deco capitals |
+| Turnip Trouble | Old seed packets, with big vegetables and lined flowers | Cream, sky blue, tomato, leaf green | Round shop lettering |
+| Dino Daycare | Children's crayon drawings: wax strokes, wobbly outlines, hand prints | Sand, violet, coral, mint | Handwriting, every letter its own colour |
 | Moat Mayhem | Illuminated manuscript, with vines, gold leaf and margin animals | Parchment, moss green, purple, gold | Blackletter |
 
 The list of reference machines is in `docs/private/ROADMAP.md` on the owner's computer only.

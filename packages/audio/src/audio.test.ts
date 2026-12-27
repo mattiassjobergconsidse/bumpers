@@ -31,6 +31,11 @@ it.each([
   "hurdy",
   "clarinet",
   "piano",
+  "banjo",
+  "fiddle",
+  "musicBox",
+  "toyPiano",
+  "trumpet",
 ] as Instrument[])("%s is in tune", (instrument) => {
   for (const note of ["e2", "b3", "a4", "b5"]) {
     const f = frequency(note);

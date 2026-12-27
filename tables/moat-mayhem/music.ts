@@ -50,7 +50,6 @@ const patterns: Song["patterns"] = {
   soft: { tabor: "x.......o..o...." },
 };
 
-const WAIT: Chord[] = ["Dm", "C", "Dm", "Am"];
 const waiting: Song = {
   bpm: 104,
   gain: 1.6,

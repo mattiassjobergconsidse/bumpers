@@ -213,3 +213,44 @@ Append-only. Newest entry last. Each entry: date, phase, what was done, deviatio
 - **Engine:** balls can be locked in a hole for real and let out again (`lockBall`, `releaseBalls`), and a shield can lift a ball out of a side lane. Any table can use both.
 - **Checked:** every new rule has a test; balance measured with players who aim. **Not checked:** played by hand.
 - **Next:** the owner plays it.
+
+---
+
+## 2026-12-27 — Two new tables: Turnip Trouble and Toybox Turmoil
+
+- **Owner:** asked for two more tables from new reference photos.
+- **Done:** both playable with layout, main rules, display pictures, tests and docs. Names and themes are proposals. No art or music yet; figures are plain blocks.
+- **Engine:** a target that travels along a groove and ducks (`roamer`), a disc that spins when hit (`reel`), figures that turn by command, and hidden tunnels that bring back balls that fall behind something (`look: "tunnel"`).
+- **Fixed:** the name check no longer finds short names inside longer words.
+- **Checked:** every shot can be made from the flippers; whole simulated games; balance with players who aim. **Not checked:** played by hand.
+- **Next:** the owner tries both and says yes or no to the themes. Then art and music.
+
+---
+
+## 2026-12-27 — Table six becomes Dino Daycare
+
+- **Owner:** prefers dinosaurs to toys for table six.
+- **Done:** Toybox Turmoil is now Dino Daycare (`tables/dino-daycare`): same layout and rules, new names, eight baby dinosaurs and new display pictures. The theme keeps clear of any film: no park, island, fences with power, or known characters.
+- **Next:** approval of the art and music for both new tables.
+
+---
+
+## 2026-12-27 — Turnip Trouble and Dino Daycare: art and music
+
+- **Owner:** has played both tables, says they work well, and approved the art directions.
+- **Done:** three looks for each (seed packet, patchwork quilt, moonlit garden; crayon drawing, modelling clay, cave painting), own figures in 3D, eleven tunes each and own sounds. Loudness is measured against the older tables.
+- **Engine:** seven new figures any table can use (shed, scarecrow, bucket, rex, pedal car, building blocks, babies), five new instruments (banjo, fiddle, music box, toy piano, trumpet) and two new drum voices (washboard, spoons).
+- **Checked:** every look seen in the game; repo rules, tests and simulated games. **Not checked:** listened to, or tried on a phone.
+- **Next:** the owner plays both and says what to change.
+
+---
+
+## 2026-12-27 — All six tables checked against full rulesheets
+
+- **Owner:** asked for a double check that no rule of the original tables is missing.
+- **Found:** Saucer Siege was complete. The other five lacked whole features; the notes they were built from were too short.
+- **Done:** 8 new rules in Harbour Havoc, 5 in Moat Mayhem, 7 in Hotel Hullabaloo, 6 in Turnip Trouble and 6 in Dino Daycare, all in the docs of each table. Two small games on the display (geese, mole). What is left out on purpose is listed in the private notes.
+- **Fixed:** a closed pocket behind the right-hand targets of Saucer Siege and Moat Mayhem held a ball for good. A hidden tunnel brings it back. On every table, a ball that keeps falling back into the same place is now launched again after a few tries.
+- **Tests:** each new rule; and a test that plays every table at random and looks for text outside the display (it found two).
+- **Checked:** simulated games on all six tables, no problems. **Not checked:** played by hand; balance for good players is measured with a computer player only.
+- **Next:** the owner plays, and says which new rules feel right.

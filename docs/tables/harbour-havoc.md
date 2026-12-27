@@ -26,7 +26,14 @@ A giant crab defends its harbour against four rivals and an iron copy of itself.
 | R-TOWER | Ramps break one of eight windows, the tower two. Then the tower starts a three-ball multiball. Six jackpots light the super jackpot at the tower |
 | R-IRON | 15 spins (10 more each time) at the iron gate raise it. Hit all three targets, then shoot through it: three balls, jackpots on ramps and tower, super at the gate |
 | R-RIVALS | Any two ramp shots light the docks; after the first battle, one of each ramp. Choose a rival with the flippers and start with launch. Five of its shots in 60 s beat it; hits are kept for the next try |
-| R-ALLY | A rival that has taken three hits becomes an ally, once each. The launch button calls it: one more ball in a multiball, otherwise double points for 30 s |
+| R-ALLY | A rival that has taken three hits becomes an ally, once each. The launch button calls the first one that can help: the eel doubles points for 30 s, the mole readies the lifeboat, the squid brings one more ball, the walrus loads the claw |
+| R-CLAW | 40 turns in the fish market (20 more each time) load the claw. When something is lit, the launch button takes every lit shot at once |
+| R-SUBS | A trip through the iron gate brings a submarine to the whirlpool for 20 s. The third lights an extra ball, the sixth starts a two-ball multiball where every shot counts, once per game. After every third one they stay away longer |
+| R-GULLS | Six inlanes bring ten gulls for 35 s. Every shot scares three, a loop four. When all are gone, one more rival becomes an ally |
+| R-CHAINS | Four routes score 5M once each: tram, bridge, docks / bridge, tram, tower / fish market, bridge / quay, tram, bridge. All four light an extra ball |
+| R-WRECK | The wreck grows with every shot, rival and submarine, up to 80M. A hit on the tower opens it for 12 s; the breakwater collects |
+| R-SHELL | Good deeds give pearls. Three pearls make the shell thicker at the docks: points, bonus, a loaded claw, points, an extra ball |
+| R-WHALE | Both super jackpots wake a whale at the docks, once per game: three balls, twelve shots, 75M |
 | R-SMUGGLERS | Six shots light the docks for a smuggler run (12 for the next one). The boat hides behind one lit shot and moves every 7 s. Three catches in 50 s score up to 16M each plus 20M, light the lifeboat and raise the bonus multiplier |
 | R-ANCHOR | Three hits (one more each time) light a falling value on the bridge |
 | R-POWER | Three yellow targets light the magnet. It holds the next loop until the left flipper lets go, and shots then count three times for 7 s. Every second time also starts the storm: 1M per spin in the fish market |

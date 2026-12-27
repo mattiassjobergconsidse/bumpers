@@ -17,6 +17,15 @@
  },
  "parts": [
   {
+   "type": "kicker",
+   "id": "lostR",
+   "pos": [459, 489],
+   "captureRadius": 15,
+   "switch": "lostR",
+   "look": "tunnel",
+   "eject": { "velocity": [-0.4, -0.2, 0], "jitter": 0.03, "from": [392, 560] }
+  },
+  {
    "type": "wall",
    "id": "leftWall",
    "path": [

@@ -59,7 +59,26 @@ const NIGHTS: readonly Night[] = [
 ];
 const PIPES = ["lift", "loopL", "stairs"] as const;
 const LANES = ["outL", "inL", "inR", "outR"] as const;
-type Mode = "none" | "floors" | "soup" | "midnight" | "cup" | "room13" | "checkout";
+type Mode = "none" | "floors" | "soup" | "midnight" | "cup" | "room13" | "ball" | "checkout";
+/** R-GUESTS: each of them loves one thing in the house. */
+const GUESTS = [
+  { name: "LADY LOOPS", likes: "LOOPS PAY MORE" },
+  { name: "DOCTOR TWIST", likes: "SPIN THE CLOCK" },
+  { name: "MAJOR DINGDONG", likes: "RING THE GONG" },
+  { name: "MISS STEPS", likes: "CLIMB THE RAMPS" },
+] as const;
+/** R-TOUR: so many shots in combinations for each step. */
+const TOUR = [4, 10, 18, 28] as const;
+/** R-GRANDBALL: three dances, each with its own shots. */
+const DANCES = [
+  { name: "WALTZ", task: "FOUR LOOPS", need: 4, prize: 25 },
+  { name: "TANGO", task: "FOUR RAMPS", need: 4, prize: 50 },
+  { name: "POLKA", task: "30 SMALL HITS", need: 30, prize: 75 },
+] as const;
+const BALLS_FOR_DANCE = ["floors", "soup", "midnight", "cup"] as const;
+/** R-TREASURE: the seven lost things. */
+const TREASURE = ["floors", "soup", "midnight", "cup", "guests", "recipe", "match"] as const;
+const GIFTS = ["TOWELS", "PORTER", "BREAKFAST", "WAKE-UP"] as const;
 type Goal = "Nights" | "Floors" | "Soup" | "Waiter" | "Roof";
 const GOALS: readonly Goal[] = ["Nights", "Floors", "Soup", "Waiter", "Roof"];
 /** So many different nights make the goal. */
@@ -73,6 +92,7 @@ const TITLES: Record<Exclude<Mode, "none">, string> = {
   midnight: "MIDNIGHT",
   cup: "ROOFTOP CUP",
   room13: "ROOM 13",
+  ball: "THE GRAND BALL",
   checkout: "CHECKOUT",
 };
 /** Where the super jackpot of each multiball waits. */
@@ -82,6 +102,7 @@ const SUPER_AT: Record<Exclude<Mode, "none">, string> = {
   midnight: "THE COUNT",
   cup: "THE ROOF GOAL",
   room13: "",
+  ball: "",
   checkout: "THE LOBBY",
 };
 type Picture = {
@@ -134,6 +155,28 @@ interface State {
   room: number;
   roomDone: boolean;
   goalValue: number;
+  /** The guest who is out, who comes next, and those who have been out. */
+  guest: number | null;
+  nextGuest: number;
+  guestValue: number;
+  calls: number;
+  met: number[];
+  /** Shots in combinations, steps of the tour, and the step that waits at the desk. */
+  strolls: number;
+  tour: number;
+  tourLit: number;
+  /** All points are multiplied by this while the clock "times" runs. */
+  times: number;
+  words: number;
+  recipe: Shot[];
+  /** Multiballs that have been played, the ball itself, and the lost things. */
+  played: string[];
+  dance3: number;
+  danceHits: number;
+  ballDone: boolean;
+  treasure: string[];
+  gift: number;
+  skills: number;
   cupLit: boolean;
   visits: number;
   goals: Goal[];
@@ -151,8 +194,13 @@ interface State {
   show: Picture | null;
 }
 type C = Ctx<State>;
+/** All points go through here, since the tour can multiply them. */
+const pay = (c: C, points: number): number =>
+  c.score(points * (c.timeLeft("times") > 0 ? c.state.times : 1));
 const several = (s: State) => s.mode !== "none";
 const roomReady = (s: State) => s.goals.length >= ROOM_AT && !s.roomDone;
+const ballReady = (s: State) =>
+  BALLS_FOR_DANCE.every((m) => s.played.includes(m)) && !s.ballDone && !several(s);
 const finalReady = (s: State) => GOALS.every((g) => s.goals.includes(g));
 
 function goal(c: C, g: Goal): void {
@@ -174,6 +222,18 @@ function show(c: C, what: Picture["what"], title: string, line: string): void {
   c.state.show = { what, title, line };
   c.after("show", 2300);
   c.say("", "", 1);
+}
+/** R-TREASURE: one of the seven lost things has been found. */
+function find(c: C, thing: (typeof TREASURE)[number]): void {
+  const s = c.state;
+  if (s.treasure.includes(thing)) return;
+  s.treasure.push(thing);
+  s.bonusX++;
+  if (s.treasure.length < TREASURE.length) return;
+  s.treasure = [];
+  c.extraBall();
+  show(c, "points", "ALL TREASURES", short(pay(c, 150 * M)));
+  c.sound("knocker");
 }
 /** Puts stairs, tray and pot where the state says they belong. */
 function settle(c: C): void {
@@ -201,6 +261,8 @@ function startMode(c: C, mode: Exclude<Mode, "none">, more: number, value: numbe
   const s = c.state;
   endNight(c);
   s.mode = mode;
+  if (!s.played.includes(mode)) s.played.push(mode);
+  s.recipe = [];
   s.jackpots = [...SHOTS];
   s.superOn = false;
   s.value = value;
@@ -222,14 +284,20 @@ function jackpot(c: C, shot: Shot): boolean {
   const s = c.state;
   if (s.mode === "room13") {
     knock(c, 2);
-    c.say("KNOCK KNOCK", short(c.score(s.value)), 1200);
+    c.say("KNOCK KNOCK", short(pay(c, s.value)), 1200);
     c.sound("jackpot");
     s.value += M / 2;
     return true;
   }
+  if (s.mode === "ball") {
+    dancing(c, shot === "loopL" || shot === "loopR" ? 0 : 1);
+    c.say("ON THE FLOOR", short(pay(c, s.value)), 1300);
+    c.sound("jackpot");
+    return true;
+  }
   if (!several(s) || !s.jackpots.includes(shot)) return false;
   s.jackpots = s.jackpots.filter((x) => x !== shot);
-  c.say("JACKPOT", short(c.score(s.value)), 1800);
+  c.say("JACKPOT", short(pay(c, s.value)), 1800);
   c.sound("jackpot");
   // Three of the five are enough.
   if (s.jackpots.length > 2 || s.mode === "none") return true;
@@ -244,7 +312,7 @@ function superJackpot(c: C, mode: Mode): boolean {
   const s = c.state;
   if (!s.superOn || s.mode !== mode || mode === "none") return false;
   const last = mode === "checkout";
-  const value = c.score(last ? 200 * M : s.value * 4);
+  const value = pay(c, last ? 200 * M : s.value * 4);
   s.superOn = false;
   s.jackpots = [...SHOTS];
   s.value += 2 * M;
@@ -258,7 +326,12 @@ function superJackpot(c: C, mode: Mode): boolean {
     s.mine = HEAD_START;
     s.foes = 0;
     s.roomDone = false;
-  } else lightExtra(c, mode);
+    s.played = [];
+    s.ballDone = false;
+  } else {
+    lightExtra(c, mode);
+    find(c, mode as (typeof TREASURE)[number]);
+  }
   turnStairs(c);
   return true;
 }
@@ -326,7 +399,7 @@ function tonight(c: C, spot: Spot): boolean {
   // In a pillow fight a real shot counts for three.
   s.nightHits = Math.min(night.need, s.nightHits + (s.night === 0 && spot !== "knock" ? 3 : 1));
   const left = night.need - s.nightHits;
-  const value = c.score(spot === "knock" ? M / 2 : (3 + 2 * Math.min(4, s.nightHits)) * M);
+  const value = pay(c, spot === "knock" ? M / 2 : (3 + 2 * Math.min(4, s.nightHits)) * M);
   if (left === 0) {
     winNight(c, night, value);
     return true;
@@ -353,7 +426,7 @@ function winNight(c: C, night: Night, value: number): void {
   const n = s.night ?? 0;
   if (!s.nightsWon.includes(n)) s.nightsWon.push(n);
   endNight(c);
-  let points = value + c.score(20 * M);
+  let points = value + pay(c, 20 * M);
   // Every night leaves something behind.
   if (n === 0 || n === 3) lightLock(c, night.end);
   else if (n === 1) s.bonusX += 2;
@@ -361,7 +434,7 @@ function winNight(c: C, night: Night, value: number): void {
     s.saver = true;
     settle(c);
   } else if (n === 4) s.goalValue = Math.max(s.goalValue, 10 * M);
-  else points += c.score(15 * M);
+  else points += pay(c, 15 * M);
   s.next = nextNight(s, n + 1);
   show(c, "points", night.end, short(points));
   c.sound("super");
@@ -371,6 +444,8 @@ function winNight(c: C, night: Night, value: number): void {
 /** Small things: targets, bumper and slingshots. They only matter now and then. */
 function knock(c: C, count = 1): void {
   const s = c.state;
+  if (c.timeLeft("party") > 0) pay(c, 150_000);
+  if (s.mode === "ball") dancing(c, 2, count);
   if (s.mode !== "room13") {
     tonight(c, "knock");
     return;
@@ -379,15 +454,16 @@ function knock(c: C, count = 1): void {
   s.room = Math.max(0, s.room - count);
   if (s.room > 0) return;
   s.bonusX += 3;
-  show(c, "points", "THE DOOR OPENS", short(c.score(60 * M)));
+  show(c, "points", "THE DOOR OPENS", short(pay(c, 60 * M)));
   c.sound("super");
   lightExtra(c, "room13");
 }
 /** The clock lane: 25 turns light the next night. */
 function spin(c: C): void {
   const s = c.state;
-  c.score(50_000);
+  pay(c, 50_000);
   c.sound("spinner");
+  delight(c, 1);
   if (s.night !== null && s.night !== 5) {
     // Turning the clock back gives a little more time.
     c.after("night", Math.min(NIGHTS[s.night]?.ms ?? 0, c.timeLeft("night") + 400));
@@ -401,8 +477,12 @@ function spin(c: C): void {
 function desk(c: C): void {
   const s = c.state;
   c.after("deskOut", 1100);
-  c.score(500_000);
+  pay(c, 500_000);
   if (tonight(c, "desk")) return;
+  if (s.tourLit > 0) {
+    tourStep(c);
+    return;
+  }
   if (s.nightLit && !several(s) && s.night === null && s.duel === null) {
     startNight(c);
     return;
@@ -412,6 +492,103 @@ function desk(c: C): void {
   if (!several(s) && s.night === null) c.say("FRONT DESK", "SPIN THE CLOCK FIRST");
 }
 
+// ------------------------------------------------------------------ guests, tour and the ball
+
+/** R-GUESTS: three hits on the clock wake a guest who loves one part of the house. */
+function callGuest(c: C): void {
+  const s = c.state;
+  if (s.guest !== null || several(s) || ++s.calls < 3) return;
+  s.calls = 0;
+  s.guest = s.nextGuest;
+  s.nextGuest = (s.nextGuest + 1) % GUESTS.length;
+  s.guestValue = [3 * M, 250_000, 500_000, 3 * M][s.guest] ?? M;
+  c.after("guest", 30000);
+  show(c, "doors", GUESTS[s.guest]?.name ?? "", GUESTS[s.guest]?.likes ?? "");
+  c.sound("wave");
+}
+/** 0 loop, 1 turn of the clock, 2 gong, 3 ramp. */
+function delight(c: C, what: number): void {
+  const s = c.state;
+  if (s.guest !== what) return;
+  pay(c, s.guestValue);
+  if (what === 0 || what === 3) s.guestValue += M;
+  if (what === 2) s.guestValue += 50_000;
+}
+function guestLeaves(c: C): void {
+  const s = c.state;
+  if (s.guest !== null && !s.met.includes(s.guest)) s.met.push(s.guest);
+  s.guest = null;
+  c.cancel("guest");
+  if (s.met.length === GUESTS.length) find(c, "guests");
+}
+/** R-TOUR: shots in combinations take you round the house. The desk pays each step. */
+function stroll(c: C): void {
+  const s = c.state;
+  s.strolls++;
+  const need = TOUR[s.tour + s.tourLit] ?? 28 + 12 * (s.tour + s.tourLit - 3);
+  if (s.strolls >= need) s.tourLit++;
+}
+function tourStep(c: C): void {
+  const s = c.state;
+  s.tourLit--;
+  s.tour++;
+  let line = "";
+  if (s.tour === 2) {
+    c.extraBall();
+    line = "EXTRA BALL";
+  } else {
+    s.times = s.tour === 1 ? 2 : s.tour <= 4 ? 3 : 4;
+    c.after("times", 30000);
+    line = `ALL SCORES ${s.times}X`;
+  }
+  show(c, "doors", `GRAND TOUR ${s.tour}`, line);
+  c.sound(s.tour === 2 ? "knocker" : "super");
+}
+/** R-GRANDBALL: each dance that is finished brings one more ball. */
+function dancing(c: C, dance: number, count = 1): void {
+  const s = c.state;
+  const now = DANCES[s.dance3];
+  if (!now || dance !== s.dance3) return;
+  s.danceHits += count;
+  if (s.danceHits < now.need) return;
+  s.danceHits = 0;
+  s.dance3++;
+  const value = short(pay(c, now.prize * M));
+  const next = DANCES[s.dance3];
+  c.sound("super");
+  if (!next) {
+    s.value = 10 * M;
+    show(c, "points", "BEST DANCERS", value);
+    lightExtra(c, "ball");
+    return;
+  }
+  c.addBalls(1);
+  c.ballSave(10000);
+  show(c, "ball", `${now.name} ${value}`, `${next.name} ${next.task}`);
+}
+function startBall(c: C): void {
+  const s = c.state;
+  s.ballDone = true;
+  s.dance3 = 0;
+  s.danceHits = 0;
+  startMode(c, "ball", 1, 3 * M);
+  show(c, "ball", "THE GRAND BALL", `${DANCES[0].name} ${DANCES[0].task}`);
+}
+/** R-RECIPE: the cook needs two things from the house. */
+function cook(c: C, shot: Shot): void {
+  const s = c.state;
+  if (!s.recipe.includes(shot)) return;
+  s.recipe = s.recipe.filter((x) => x !== shot);
+  if (s.recipe.length > 0) {
+    c.say("ONE THING FOUND", "ONE MORE FOR THE COOK", 1800);
+    return;
+  }
+  c.cancel("recipe");
+  show(c, "pot", "SECRET RECIPE", short(pay(c, 15 * M)));
+  c.sound("super");
+  find(c, "recipe");
+}
+
 // ------------------------------------------------------------------ stairs (R-FLOORS)
 
 /** A floor has been seen. True when there was something to tell. */
@@ -419,7 +596,7 @@ function visit(c: C, floor: Floor): boolean {
   const s = c.state;
   if (s.seen.includes(floor) || s.floorsReady) return false;
   s.seen.push(floor);
-  c.score(4 * M);
+  pay(c, 4 * M);
   if (s.seen.length >= FLOORS_NEEDED) {
     s.floorsReady = true;
     show(c, "stairs", "THAT IS ENOUGH", "STAIRS START");
@@ -434,10 +611,10 @@ function visit(c: C, floor: Floor): boolean {
 function surprise(c: C): void {
   const s = c.state;
   const tricks: (() => [string, string])[] = [
-    () => ["PICTURE WINKS", short(c.score(5 * M))],
+    () => ["PICTURE WINKS", short(pay(c, 5 * M))],
     () => {
       const hidden = FLOORS.find((f) => !s.seen.includes(f));
-      if (!hidden || s.floorsReady) return ["A CREAKY STEP", short(c.score(4 * M))];
+      if (!hidden || s.floorsReady) return ["A CREAKY STEP", short(pay(c, 4 * M))];
       visit(c, hidden);
       return ["SECRET DOOR", s.floorsReady ? "STAIRS START" : FLOOR_NAMES[hidden]];
     },
@@ -486,7 +663,7 @@ function stairs(c: C): void {
 /** Keys, bells and lanes each light one ball for the pot. */
 function lightLock(c: C, what: string): void {
   const s = c.state;
-  c.score(3 * M);
+  pay(c, 3 * M);
   if (s.lockLit + s.locks >= 3 || several(s)) {
     c.say(what, "3M");
   } else {
@@ -498,7 +675,7 @@ function lightLock(c: C, what: string): void {
 }
 function key(c: C, i: number): void {
   const s = c.state;
-  c.score(250_000);
+  pay(c, 250_000);
   c.sound("target");
   knock(c);
   s.keys[i] = true;
@@ -508,7 +685,7 @@ function key(c: C, i: number): void {
 }
 function bell(c: C, i: number): void {
   const s = c.state;
-  c.score(250_000);
+  pay(c, 250_000);
   c.sound("target");
   knock(c);
   s.bells[i] = true;
@@ -522,14 +699,14 @@ function kettle(c: C): void {
   c.after("potHit", 900);
   if (superJackpot(c, "soup")) return;
   if (several(s)) {
-    c.score(M);
+    pay(c, M);
     c.sound("lock");
     return;
   }
   if (s.lockLit > 0) {
     s.lockLit--;
     s.locks++;
-    c.score(5 * M);
+    pay(c, 5 * M);
     c.sound("lock");
     if (s.locks >= 3) {
       s.locks = 0;
@@ -547,7 +724,7 @@ function kettle(c: C): void {
     return;
   }
   const soups: (() => [string, string])[] = [
-    () => ["TOMATO SOUP", short(c.score(5 * M))],
+    () => ["TOMATO SOUP", short(pay(c, 5 * M))],
     () => {
       s.bonusX++;
       return ["ONION SOUP", `BONUS ${s.bonusX}X`];
@@ -557,18 +734,22 @@ function kettle(c: C): void {
       settle(c);
       return ["CHICKEN SOUP", "LANES ARE SAFE"];
     },
-    () => ["EYEBALL SOUP", short(c.score(10 * M))],
+    () => ["EYEBALL SOUP", short(pay(c, 10 * M))],
   ];
   const [title, line] = soups[Math.floor(c.random() * soups.length)]?.() ?? ["", ""];
   show(c, "doors", title, line);
   c.sound("award");
+  if (s.night !== null || s.recipe.length > 0) return;
+  const from = Math.floor(c.random() * SHOTS.length);
+  s.recipe = [SHOTS[from] as Shot, SHOTS[(from + 2) % SHOTS.length] as Shot];
+  c.after("recipe", 45000);
 }
 
 // ------------------------------------------------------------------ the count (R-COUNT)
 
 function tray(c: C): void {
   const s = c.state;
-  c.score(M);
+  pay(c, M);
   c.sound("saucerHit");
   c.after("countHit", 700);
   s.tray = true;
@@ -588,7 +769,7 @@ function count(c: C): void {
   c.after("countOut", 1000);
   c.after("countHit", 900);
   if (superJackpot(c, "midnight")) return;
-  c.score(2 * M);
+  pay(c, 2 * M);
   c.sound("explosion");
   knock(c, 2);
   if (s.duel === null || several(s)) return;
@@ -606,7 +787,7 @@ function count(c: C): void {
     startMode(c, "midnight", 2, 10 * M);
     return;
   }
-  show(c, "points", "COUNT IS BEATEN", short(c.score(15 * M)));
+  show(c, "points", "COUNT IS BEATEN", short(pay(c, 15 * M)));
   c.sound("super");
 }
 function endDuel(c: C): void {
@@ -633,7 +814,7 @@ function roofGoal(c: C): void {
   c.after("goalOut", 900);
   if (superJackpot(c, "cup")) return;
   s.scored = true;
-  const value = c.score(s.goalValue);
+  const value = pay(c, s.goalValue);
   c.sound("jackpot");
   if (!matchOn(s)) {
     c.say("GOAL", short(value), 1800);
@@ -647,6 +828,7 @@ function roofGoal(c: C): void {
   s.mine = HEAD_START;
   s.foes = 0;
   s.cupLit = true;
+  find(c, "match");
   show(c, "points", "MATCH WON CUP IS LIT", "LIFT");
 }
 /** The ball leaves the roof. Without a goal the ghosts take over, unless the bats scared them. */
@@ -672,7 +854,7 @@ function leaveRoof(c: C): void {
 }
 function bat(c: C): void {
   const s = c.state;
-  c.score(200_000);
+  pay(c, 200_000);
   c.sound("target");
   s.batsHit++;
   s.goalValue = Math.min(15 * M, s.goalValue + M);
@@ -686,7 +868,7 @@ function lobby(c: C): void {
   const s = c.state;
   c.after("lobbyOut", 1200);
   if (superJackpot(c, "floors") || superJackpot(c, "checkout")) return;
-  c.score(M);
+  pay(c, M);
   if (tonight(c, "lobby")) return;
   if (s.extraLit > 0) {
     s.extraLit--;
@@ -704,6 +886,10 @@ function lobby(c: C): void {
     startMode(c, "checkout", 3, 20 * M);
     return;
   }
+  if (ballReady(s) && s.night === null && s.duel === null) {
+    startBall(c);
+    return;
+  }
   if (roomReady(s) && s.night === null && s.duel === null) {
     s.roomDone = true;
     s.room = ROOM_KNOCKS;
@@ -717,7 +903,7 @@ function lobby(c: C): void {
     return;
   }
   const gifts: (() => [string, string])[] = [
-    () => ["FRESH TOWELS", short(c.score(10 * M))],
+    () => ["FRESH TOWELS", short(pay(c, 10 * M))],
     () => {
       s.saver = true;
       settle(c);
@@ -732,9 +918,19 @@ function lobby(c: C): void {
       return ["WAKE-UP CALL", "NIGHT IS LIT"];
     },
   ];
-  const [title, line] = gifts[(s.visits / 3 - 1) % gifts.length]?.() ?? ["", ""];
+  const [title, line] = gifts[s.gift % gifts.length]?.() ?? ["", ""];
+  s.gift = (s.gift + 1) % gifts.length;
   show(c, "doors", title, line);
   c.sound("award");
+}
+/** The launch button chooses the present. */
+const choosing = (s: State) => s.launched && !several(s) && s.visits % 3 === 2;
+function otherGift(c: C): void {
+  const s = c.state;
+  if (!choosing(s)) return;
+  s.gift = (s.gift + 1) % GIFTS.length;
+  c.say("PRESENT", GIFTS[s.gift], 1200);
+  c.sound("lane");
 }
 
 // ------------------------------------------------------------------ shots
@@ -747,8 +943,16 @@ function shotMade(c: C, shot: Shot): void {
     s.skill = null;
     c.cancel("skill");
     if (hit) {
-      c.say("SKILL SHOT", short(c.score(10 * M)), 2500);
+      // Each one is worth more, and the second and third bring something along.
+      s.skills++;
+      const value = short(pay(c, (5 + 5 * Math.min(5, s.skills)) * M));
+      c.say("SKILL SHOT", value, 2500);
       c.sound("super");
+      if (s.skills === 2) {
+        s.saver = true;
+        settle(c);
+      }
+      if (s.skills === 3) lightLock(c, `SKILL SHOT ${value}`);
       return;
     }
   }
@@ -757,11 +961,15 @@ function shotMade(c: C, shot: Shot): void {
   s.comboBest = Math.max(s.comboBest, s.combo);
   s.lastShot = shot;
   c.after("combo", 5000);
+  if (chained) stroll(c);
+  delight(c, shot === "loopL" || shot === "loopR" ? 0 : 3);
+  if (c.timeLeft("party") > 0) pay(c, M / 2);
   if (jackpot(c, shot)) return;
+  cook(c, shot);
   const twice = c.timeLeft("back") > 0 && shot !== "stairs" ? 2 : 1;
   if (twice === 2) c.cancel("back");
   if (tonight(c, shot)) return;
-  const value = c.score((chained ? s.combo : 1) * M * twice);
+  const value = pay(c, (chained ? s.combo : 1) * M * twice);
   if (chained) {
     c.say(`${s.combo}-WAY COMBO`, short(value));
     c.sound(`combo+${s.combo - 2}`);
@@ -803,7 +1011,7 @@ function overTop(c: C): void {
 /** R-ROOM: the four letters light a lock and guard the side lanes once. */
 function lane(c: C, i: number): void {
   const s = c.state;
-  c.score(250_000);
+  pay(c, 250_000);
   c.sound("lane");
   s.lanes[i] = true;
   if (!s.lanes.every(Boolean)) return;
@@ -812,6 +1020,11 @@ function lane(c: C, i: number): void {
   s.saver = true;
   settle(c);
   lightLock(c, "R-O-O-M");
+  // R-PARTY: every third time the whole floor joins in.
+  if (++s.words % 3 !== 0) return;
+  c.after("party", 30000);
+  show(c, "ball", "HOUSE PARTY", "EVERY HIT COUNTS");
+  c.sound("wave");
 }
 /** The sign swung out and caught the ball: it hops over the rail to the flippers. */
 const shield = (side: "L" | "R") => (c: C) => {
@@ -832,16 +1045,17 @@ function turnLanes(c: C, by: number): void {
 }
 function gong(c: C): void {
   const s = c.state;
-  c.score(100_000);
+  pay(c, 100_000);
   c.sound("bumper");
+  delight(c, 2);
   knock(c);
   if (++s.gong % 20 !== 0) return;
-  c.say("DINNER IS READY", short(c.score(5 * M)));
+  c.say("DINNER IS READY", short(pay(c, 5 * M)));
 }
 /** The slingshots also choose which night comes next. */
 function sling(c: C): void {
   const s = c.state;
-  c.score(50_000);
+  pay(c, 50_000);
   c.sound("sling");
   knock(c);
   if (s.night === null) s.next = nextNight(s, s.next + 1);
@@ -886,6 +1100,24 @@ export default defineRules<State>({
     room: 0,
     roomDone: false,
     goalValue: 3 * M,
+    guest: null,
+    nextGuest: 0,
+    guestValue: 0,
+    calls: 0,
+    met: [],
+    strolls: 0,
+    tour: 0,
+    tourLit: 0,
+    times: 2,
+    words: 0,
+    recipe: [],
+    played: [],
+    dance3: 0,
+    danceHits: 0,
+    ballDone: false,
+    treasure: [],
+    gift: 0,
+    skills: 0,
     cupLit: false,
     visits: 0,
     goals: [],
@@ -909,6 +1141,8 @@ export default defineRules<State>({
     if (s.night !== null) s.nightLit = true;
     endNight(c);
     endDuel(c);
+    guestLeaves(c);
+    s.recipe = [];
     s.combo = 0;
     s.launched = false;
     s.show = null;
@@ -936,6 +1170,14 @@ export default defineRules<State>({
     },
     "input:left": (c) => turnLanes(c, -1),
     "input:right": (c) => turnLanes(c, 1),
+    "input:launch": otherGift,
+    "timer:guest": (c) => {
+      guestLeaves(c);
+      if (!c.state.show) c.say("THANK YOU", "SAYS THE GUEST", 1800);
+    },
+    "timer:recipe": (c) => {
+      c.state.recipe = [];
+    },
     "switch:loopLLow": arm("loopL"),
     "switch:loopRLow": arm("loopR"),
     "switch:loopTop": overTop,
@@ -949,9 +1191,10 @@ export default defineRules<State>({
     "switch:desk": desk,
     "switch:spinR": spin,
     "switch:clock": (c) => {
-      c.score(M);
+      pay(c, M);
       c.sound("target");
       for (let i = 0; i < 3; i++) spin(c);
+      callGuest(c);
     },
     "switch:key1": (c) => key(c, 0),
     "switch:key2": (c) => key(c, 1),
@@ -967,7 +1210,7 @@ export default defineRules<State>({
     "switch:bat1": bat,
     "switch:bat2": bat,
     "switch:vane": (c) => {
-      c.score(100_000);
+      pay(c, 100_000);
       c.sound("spinner");
     },
     "switch:gong": gong,
@@ -1015,6 +1258,7 @@ export default defineRules<State>({
       if (s.extraLit > 0) c.say("EXTRA BALL", "IS LIT IN THE LOBBY", 2200);
       else if (several(s)) return;
       else if (finalReady(s)) c.say("TIME TO CHECK OUT", "GO TO THE LOBBY", 2500);
+      else if (ballReady(s)) c.say("THE GRAND BALL", "GO TO THE LOBBY", 2500);
       else if (roomReady(s)) c.say("ROOM 13 IS OPEN", "GO TO THE LOBBY", 2500);
     },
   },
@@ -1022,12 +1266,14 @@ export default defineRules<State>({
     const s = c.state;
     if (!s.launched) return ["waiting", 0];
     if (s.mode === "room13") return ["room13", s.room <= ROOM_KNOCKS / 2 ? 1 : 0];
+    if (s.mode === "ball") return ["night", s.dance3 >= 1 ? 1 : 0];
     if (s.mode !== "none") return [s.mode, s.superOn ? 2 : s.jackpots.length <= 3 ? 1 : 0];
     if (s.duel !== null) return ["duel", s.duel === 1 ? 1 : 0];
     if (s.night !== null) return ["night", s.nightHits * 2 >= (NIGHTS[s.night]?.need ?? 0) ? 1 : 0];
     const progress = s.goals.length + s.nightsWon.length + s.seen.length / 2 + s.locks / 2;
     return ["main", progress >= 4 ? 2 : progress >= 1.5 ? 1 : 0];
   },
+  launchLabel: (c) => (choosing(c.state) ? (GIFTS[c.state.gift] ?? "") : ""),
   picture: (c) => {
     const s = c.state;
     if (s.show) {
@@ -1052,12 +1298,22 @@ export default defineRules<State>({
   status: (c) => {
     const s = c.state;
     if (!s.launched) return "SHOOT THE LIT ARROW";
+    if (s.mode === "ball") {
+      const dance = DANCES[s.dance3];
+      return dance ? `${dance.name}: ${dance.need - s.danceHits} MORE` : "DANCE ALL NIGHT";
+    }
     if (s.superOn && s.mode !== "none") return `SUPER AT ${SUPER_AT[s.mode]}`.slice(0, 21);
     if (s.mode !== "none") return TITLES[s.mode];
     if (finalReady(s)) return "CHECKOUT IN THE LOBBY";
+    if (ballReady(s)) return "BALL IN THE LOBBY";
     if (roomReady(s)) return "ROOM 13 IN THE LOBBY";
     if (s.floorsReady) return "STAIRS ARE READY";
     if (s.cupLit) return "CUP AT THE LIFT";
+    if (s.tourLit > 0) return "GRAND TOUR AT DESK";
+    if (s.guest !== null)
+      return `${GUESTS[s.guest]?.name} ${Math.ceil(c.timeLeft("guest") / 1000)}`;
+    if (s.recipe.length > 0) return "FIND FOOD: BLINKING";
+    if (c.timeLeft("times") > 0) return `ALL SCORES ${s.times}X`;
     if (s.nightLit) return `DESK: ${NIGHTS[s.next]?.name}`;
     if (s.lockLit > 0) return "STAIRS TO THE KITCHEN";
     return `STAIRS: ${FLOOR_NAMES[s.floor]}`;
@@ -1093,11 +1349,17 @@ export default defineRules<State>({
       arrow("lobby", "blink");
     }
     if (finalReady(s)) l["checkout"] = "fast";
-    else if (roomReady(s)) l["checkout"] = "blink";
+    else if (roomReady(s) || ballReady(s)) l["checkout"] = "blink";
     l["goalArrow"] = s.superOn && s.mode === "cup" ? "fast" : "on";
     l["batLamp"] = "on";
     l["vaneLamp"] = "on";
     if (s.mode === "room13") for (const shot of SHOTS) arrow(shot, "blink");
+    if (s.mode === "ball") {
+      for (const [i, shot] of SHOTS.entries()) {
+        if (s.dance3 > 2 || s.dance3 === (i === 1 || i === 4 ? 0 : 1)) arrow(shot, "blink");
+      }
+      return l;
+    }
     if (several(s)) {
       for (const shot of s.jackpots) arrow(shot, "blink");
       if (!s.superOn) return l;
@@ -1109,17 +1371,18 @@ export default defineRules<State>({
     }
     if (s.night !== null) {
       for (const spot of nightSpots(s)) if (spot !== "knock") arrow(spot, "blink");
-    } else for (const shot of SHOTS) arrow(shot, "on");
+    } else for (const shot of SHOTS) arrow(shot, s.recipe.includes(shot) ? "blink" : "on");
     if (s.duel !== null) arrow("waiter", "fast");
     else arrow("waiter", "on");
     if (s.cupLit) arrow("lift", "fast");
     if (s.floorsReady) arrow("stairs", "fast");
-    if (finalReady(s) || roomReady(s)) arrow("lobby", "fast");
+    if (finalReady(s) || roomReady(s) || ballReady(s)) arrow("lobby", "fast");
     else l["lobbyArrow"] ??= "on";
     if (s.nightLit && s.night === null) {
       l["nightLit"] = "blink";
       arrow("desk", "fast");
     } else if (s.night === null) arrow("clock", "on");
+    if (s.tourLit > 0) arrow("desk", "fast");
     if (s.skill) arrow(s.skill, "fast");
     return l;
   },

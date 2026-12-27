@@ -83,14 +83,27 @@ try {
     .split(/\r?\n/)
     .map((w) => w.trim().toLowerCase())
     .filter((w) => w && !w.startsWith("#"));
+  /** Short names can turn up inside other words, so they must stand at the start of one. */
+  const holds = (text, low, w) => {
+    if (w.length >= 8) return low.includes(w);
+    for (let i = low.indexOf(w); i >= 0; i = low.indexOf(w, i + 1)) {
+      const before = text[i - 1] ?? " ";
+      // In "someName" the capital starts a new word.
+      if (!/\p{L}/u.test(before) || /\p{Ll}\p{Lu}/u.test(before + text[i])) return true;
+    }
+    return false;
+  };
   for (const f of tracked) {
     if (!f || !existsSync(join(root, f))) continue;
-    const name = f.toLowerCase();
-    const text = readFileSync(join(root, f), "utf8").toLowerCase();
+    const text = readFileSync(join(root, f), "utf8");
+    // Lower case letter by letter keeps every position the same.
+    const low = text.replace(/\p{Lu}/gu, (c) =>
+      c.toLowerCase().length === 1 ? c.toLowerCase() : c,
+    );
     // Pixels can spell a short word by chance, so pictures are only searched for longer names.
-    const picture = /\.(webp|png|jpe?g|gif|ico|woff2?|glb|ktx2)$/.test(name);
+    const picture = /\.(webp|png|jpe?g|gif|ico|woff2?|glb|ktx2)$/i.test(f);
     for (const w of words)
-      if (name.includes(w) || (text.includes(w) && !(picture && w.length < 8)))
+      if (holds(f, f.toLowerCase(), w) || (!(picture && w.length < 8) && holds(text, low, w)))
         problems.push(`${f} contains the banned name "${w}"`);
   }
 } catch {

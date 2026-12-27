@@ -69,6 +69,8 @@ export class Game {
     number,
     { x: number; y: number; since: number; tries: number }
   >();
+  /** Where balls got stuck lately. One that falls back into the same place is not pushed for ever. */
+  private readonly traps: { x: number; y: number; tries: number; at: number }[] = [];
 
   constructor(module: TableModule, seed: string) {
     this.module = module;
@@ -127,16 +129,33 @@ export class Game {
         this.spots.set(b.id, { x: b.x, y: b.y, since: log.steps, tries: 0 });
       } else if (log.steps - spot.since > TRAPPED_AFTER) {
         this.searches++;
-        spot.tries++;
+        const trap = this.trapAt(b.x, b.y);
+        spot.tries = Math.max(spot.tries, trap.tries) + 1;
+        trap.tries = spot.tries;
+        trap.at = log.steps;
         spot.since = log.steps - TRAPPED_AFTER + 2 * STEPS_PER_SECOND;
         if (spot.tries <= TRIES) out.push({ t: "ballSearch", ball: b.id });
         else {
           this.rescues++;
+          trap.tries = 0;
           out.push({ t: "rescue", ball: b.id });
         }
       }
     }
     return out;
+  }
+  /** The place that made trouble here in the last half minute, or a new one. */
+  private trapAt(x: number, y: number) {
+    const fresh = this.traps.filter((t) => this.log.steps - t.at < 2 * TRAPPED_AFTER);
+    let trap = fresh.find(
+      (t) => Math.abs(t.x - x) < TRAPPED_WITHIN && Math.abs(t.y - y) < TRAPPED_WITHIN,
+    );
+    if (!trap) {
+      trap = { x, y, tries: 0, at: 0 };
+      fresh.push(trap);
+    }
+    this.traps.splice(0, this.traps.length, ...fresh);
+    return trap;
   }
 
   snapshot(): SimSnapshot {

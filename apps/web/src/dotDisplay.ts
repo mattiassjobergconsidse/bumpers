@@ -2,7 +2,7 @@ import type { DisplayView, DotDrawing } from "@bumpers/format";
 import { format } from "@bumpers/rules";
 
 /** 5 × 7 letters: five columns per character, lowest bit at the top. */
-const FONT: Record<string, string> = {
+export const FONT: Record<string, string> = {
   "0": "3E5149453E",
   "1": "00427F4000",
   "2": "4261514946",
@@ -51,6 +51,10 @@ const FONT: Record<string, string> = {
   "+": "08083E0808",
   "·": "0000080000",
   "!": "00005F0000",
+  "?": "0201510906",
+  "/": "2010080402",
+  "'": "0005030000",
+  "×": "2214081422",
 };
 const W = 128;
 const H = 32;

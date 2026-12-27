@@ -23,6 +23,8 @@ export function switchesOf(part: Part): string[] {
     case "rollover":
     case "spinner":
     case "captiveBall":
+    case "roamer":
+    case "reel":
     case "kicker":
       return [part.switch];
     case "plunger":
@@ -36,6 +38,7 @@ function pointsOf(part: Part): readonly (readonly number[])[] {
   switch (part.type) {
     case "wall":
     case "ramp":
+    case "roamer":
       return part.path;
     case "slingshot":
       return [part.a, part.b, part.c];

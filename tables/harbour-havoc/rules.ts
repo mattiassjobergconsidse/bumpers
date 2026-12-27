@@ -47,7 +47,19 @@ type Goal = (typeof GOALS)[number];
 const TOWER_JACKPOTS: readonly Shot[] = ["quay", "tram", "anchor", "market", "bridge", "break"];
 const IRON_JACKPOTS: readonly Shot[] = ["tram", "bridge", "tower"];
 
-type Mode = "none" | "tower" | "iron" | "final";
+type Mode = "none" | "tower" | "iron" | "subs" | "deep" | "final";
+/** R-CHAINS: shots in this order, without a long wait, score once each. */
+const CHAINS: readonly { name: string; shots: readonly Shot[] }[] = [
+  { name: "NIGHT SHIFT", shots: ["tram", "bridge", "docks"] },
+  { name: "ROUND TRIP", shots: ["bridge", "tram", "tower"] },
+  { name: "FRESH FISH", shots: ["market", "bridge"] },
+  { name: "SEA BREEZE", shots: ["quay", "tram", "bridge"] },
+];
+/** What each rival does for you as an ally. */
+const HELP = ["DOUBLE POINTS 30 S", "LIFEBOAT IS READY", "ONE MORE BALL", "CLAW IS READY"] as const;
+const SHORT_NAMES = ["EEL", "MOLE", "SQUID", "WALRUS"] as const;
+const WHALE_HITS = 12;
+const WRECK_START = 10 * M;
 interface State {
   mode: Mode;
   jackpots: Shot[];
@@ -91,8 +103,31 @@ interface State {
   skill: number;
   launched: boolean;
   /** Rivals that are on your side now, and those that have already joined once. */
-  allies: number;
+  allies: number[];
   joined: number[];
+  /** Turns that load the claw, and turns needed. */
+  claw: number;
+  clawNeed: number;
+  /** Submarines sunk, and whether their multiball has been played. */
+  subs: number;
+  subsDone: boolean;
+  /** Trips through the gate since the last one. */
+  dives: number;
+  /** Inlanes until the gulls come, and gulls that are left. */
+  feathers: number;
+  gulls: number;
+  raids: number;
+  /** Pearls that wait at the docks, and how thick the shell is. */
+  pearls: number;
+  shell: number;
+  /** The wreck gets richer all the time. */
+  wreck: number;
+  trail: Shot[];
+  chains: number[];
+  /** Super jackpots seen, for the whale; how much it still can take. */
+  supers: string[];
+  whale: number;
+  deepDone: boolean;
   /** Made shots until the docks can start a smuggler run. */
   toSmugglers: number;
   /** The shot where the smugglers are, and how many were caught. */
@@ -132,7 +167,8 @@ function lightExtra(c: C, why: string): void {
 /** Puts gate and magnet where the state says they should be. */
 function settle(c: C): void {
   const s = c.state;
-  c.coil("barrier", s.gate === "up" && s.mode !== "final" ? "raise" : "lower");
+  const free = s.mode === "final" || s.mode === "deep" || s.mode === "subs";
+  c.coil("barrier", s.gate === "up" && !free ? "raise" : "lower");
   c.coil("magnet", s.magnet && s.mode === "none" ? "enable" : "disable");
 }
 
@@ -153,23 +189,212 @@ function join(c: C, i: number): void {
   const s = c.state;
   if (s.joined.includes(i)) return;
   s.joined.push(i);
-  s.allies++;
+  s.allies.push(i);
 }
-/** The launch button calls an ally: one more ball in a multiball, else double points for 30 s. */
+/** An ally only comes when it can do something. */
+function canHelp(c: C, i: number): boolean {
+  const s = c.state;
+  if (i === 0) return c.timeLeft("double") <= 0;
+  if (i === 1) return !s.saver;
+  if (i === 2) return c.ballsInPlay < 5;
+  return s.claw < s.clawNeed;
+}
+/** The launch button calls the first ally that can help. Each one has its own trick. */
 function callAlly(c: C): void {
   const s = c.state;
-  if (s.choosing !== null || s.allies <= 0 || !s.launched) return;
-  if (s.mode === "none" && c.timeLeft("double") > 0) return;
-  s.allies--;
-  if (s.mode === "none") {
-    c.after("double", 30000);
-    c.say("ALLY IS HERE", "DOUBLE POINTS 30 S", 2500);
-  } else {
+  if (s.choosing !== null || !s.launched) return;
+  const i = s.allies.find((x) => canHelp(c, x));
+  if (i === undefined) return;
+  s.allies = s.allies.filter((x) => x !== i);
+  if (i === 0) c.after("double", 30000);
+  else if (i === 1) s.saver = true;
+  else if (i === 2) {
     c.addBalls(1);
     c.ballSave(6000);
-    c.say("ALLY IS HERE", "ONE MORE BALL", 2500);
-  }
+  } else s.claw = s.clawNeed;
+  c.say(`${SHORT_NAMES[i]} IS HERE`, HELP[i], 2500);
   c.sound("multiball");
+}
+
+// ------------------------------------------------------------------ claw (R-CLAW)
+
+/** Shots the claw would take right now. */
+function inReach(s: State): Shot[] {
+  if (s.mode === "tower" || s.mode === "iron") return [...s.jackpots];
+  if (s.mode !== "none") return s.jackpots.slice(0, 3);
+  if (s.battle !== null) return s.open.slice(0, 2);
+  return s.smuggler ? [s.smuggler] : [];
+}
+const clawReady = (s: State) => s.claw >= s.clawNeed && s.launched && inReach(s).length > 0;
+/** Turns in the fish market load it. Then the launch button takes everything that is lit. */
+function loadClaw(c: C): void {
+  const s = c.state;
+  if (s.claw >= s.clawNeed || ++s.claw < s.clawNeed) return;
+  c.say("THE CLAW IS READY", "LAUNCH TAKES ALL LIT", 2500);
+  c.sound("award");
+}
+function useClaw(c: C): void {
+  const s = c.state;
+  const shots = inReach(s);
+  s.claw = 0;
+  s.clawNeed += 20;
+  for (const shot of shots) {
+    if (!jackpot(c, shot, 1) && !battleShot(c, shot, 1)) smugglerShot(c, shot, 1);
+  }
+  pearl(c);
+  c.sound("explosion");
+}
+
+// ------------------------------------------------------------------ pearls (R-SHELL)
+
+/** Good deeds give pearls. Three of them make the shell thicker at the docks. */
+function pearl(c: C): void {
+  c.state.pearls++;
+}
+function growShell(c: C): void {
+  const s = c.state;
+  s.pearls -= 3;
+  s.shell++;
+  let line = "";
+  if (s.shell === 2) {
+    s.bonusX += 2;
+    line = `BONUS ${s.bonusX}X`;
+  } else if (s.shell === 3) {
+    s.claw = s.clawNeed;
+    line = "CLAW IS READY";
+  } else if (s.shell === 5) {
+    c.extraBall();
+    line = "EXTRA BALL";
+  } else line = short(points(c, (s.shell === 4 ? 30 : 10 * s.shell) * M));
+  c.say(`THICKER SHELL ${s.shell}`, line, 2800);
+  c.sound(s.shell === 5 ? "knocker" : "super");
+}
+
+// ------------------------------------------------------------------ gulls, chains and the wreck
+
+/** R-GULLS: six inlanes bring a flock. Every shot scares some of them away. */
+function inlane(c: C): void {
+  const s = c.state;
+  points(c, 250_000);
+  c.sound("lane");
+  if (s.mode !== "none" || s.battle !== null || s.gulls > 0 || ++s.feathers < 6) return;
+  s.feathers = 0;
+  s.gulls = 10;
+  s.raids++;
+  c.after("gulls", 35000);
+  c.say("SEAGULL ATTACK", "ANY SHOT SCARES THEM", 2500);
+  c.sound("alarm");
+}
+function scareGulls(c: C, shot: Shot): void {
+  const s = c.state;
+  if (s.gulls <= 0) return;
+  const gone = Math.min(s.gulls, LOOPS.includes(shot) ? 4 : 3);
+  s.gulls -= gone;
+  const value = points(c, gone * s.raids * M);
+  if (s.gulls > 0) {
+    c.say(`${s.gulls} GULLS LEFT`, short(value), 1500);
+    return;
+  }
+  c.cancel("gulls");
+  pearl(c);
+  // The rivals are impressed: one more wants to help.
+  const i = RIVALS.findIndex((_, n) => !s.joined.includes(n));
+  if (i >= 0) join(c, i);
+  const total = short(points(c, 15 * M));
+  c.say("NO MORE GULLS", i >= 0 ? `${total} AND AN ALLY` : total, 2500);
+  c.sound("super");
+}
+/** R-CHAINS: four routes through the harbour. */
+function followChain(c: C, shot: Shot): void {
+  const s = c.state;
+  if (c.timeLeft("trail") <= 0) s.trail = [];
+  s.trail = [...s.trail, shot].slice(-3);
+  c.after("trail", 7000);
+  const i = CHAINS.findIndex(
+    ({ shots }, n) =>
+      !s.chains.includes(n) &&
+      s.trail.length >= shots.length &&
+      shots.every((x, k) => s.trail[s.trail.length - shots.length + k] === x),
+  );
+  if (i < 0) return;
+  s.chains.push(i);
+  pearl(c);
+  c.say(CHAINS[i]?.name ?? "", `${short(points(c, 5 * M))} ROUTE ${s.chains.length} OF 4`, 2500);
+  c.sound("super");
+  if (s.chains.length === CHAINS.length) lightExtra(c, "chains");
+}
+/** R-WRECK: everything fills it. The tower shows the way, the breakwater collects. */
+function fillWreck(c: C, amount: number): void {
+  c.state.wreck = Math.min(80 * M, c.state.wreck + amount);
+}
+function openWreck(c: C): void {
+  if (c.state.battle !== null || c.state.smuggler) return;
+  c.after("wreck", 12000);
+}
+function takeWreck(c: C): void {
+  const s = c.state;
+  if (c.timeLeft("wreck") <= 0) return;
+  c.cancel("wreck");
+  show(c, "snap", "WRECK JACKPOT", short(points(c, s.wreck)));
+  s.wreck = WRECK_START;
+  c.sound("super");
+}
+
+// ------------------------------------------------------------------ submarines (R-SUBS)
+
+function sinkSub(c: C): boolean {
+  const s = c.state;
+  if (c.timeLeft("sub") <= 0) return false;
+  c.cancel("sub");
+  s.subs++;
+  pearl(c);
+  fillWreck(c, 2 * M);
+  const value = points(c, (2 + 2 * Math.min(6, s.subs)) * M);
+  c.sound("explosion");
+  if (s.subs === 3) lightExtra(c, "subs");
+  if (s.subs < 6 || s.subsDone || s.mode !== "none" || s.battle !== null) {
+    c.say(`SUBMARINE ${s.subs} DOWN`, short(value), 2200);
+    return true;
+  }
+  s.subsDone = true;
+  startBalls(c, "subs", 1, 4 * M);
+  c.say("SUBMARINE FLEET", "ALL SHOTS, TWO BALLS", 3000);
+  return true;
+}
+function startBalls(c: C, mode: "subs" | "deep", more: number, value: number): void {
+  const s = c.state;
+  s.mode = mode;
+  endSmugglers(c);
+  s.gulls = 0;
+  c.cancel("wreck");
+  s.jackpots = SHOTS.filter((x) => x !== "docks");
+  s.value = value;
+  s.pot = 0;
+  s.superOn = false;
+  c.addBalls(more);
+  c.ballSave(15000);
+  c.sound("multiball");
+  settle(c);
+}
+
+// ------------------------------------------------------------------ the whale (R-WHALE)
+
+/** Both super jackpots wake it, once in a game. */
+const whaleReady = (s: State) => s.supers.length >= 2 && !s.deepDone && s.mode === "none";
+function hitWhale(c: C): void {
+  const s = c.state;
+  if (s.whale <= 0) return;
+  s.whale--;
+  if (s.whale > 0) {
+    if (s.whale % 4 === 0) {
+      s.value += 3 * M;
+      c.say("THE WHALE DIVES", `${s.whale} HITS, NOW ${short(s.value)}`, 2200);
+    }
+    return;
+  }
+  s.bonusX += 3;
+  show(c, "snap", "WHALE GOES HOME", short(points(c, 75 * M)));
+  c.sound("super");
 }
 
 // ------------------------------------------------------------------ smugglers (R-SMUGGLERS)
@@ -202,6 +427,8 @@ function smugglerShot(c: C, shot: Shot, boost: number): boolean {
     return true;
   }
   endSmugglers(c);
+  pearl(c);
+  fillWreck(c, 5 * M);
   s.saver = true;
   s.bonusX++;
   show(c, "snap", "SMUGGLERS CAUGHT", short(value + points(c, 20 * M)));
@@ -218,6 +445,13 @@ function endSmugglers(c: C): void {
 
 /** Every made shot goes through here. */
 function shotMade(c: C, shot: Shot): void {
+  fillWreck(c, M / 2);
+  countShot(c, shot);
+  if (shot === "break") takeWreck(c);
+  scareGulls(c, shot);
+  followChain(c, shot);
+}
+function countShot(c: C, shot: Shot): void {
   const s = c.state;
   s.shotsMade++;
   if (s.toSmugglers > 0 && s.mode === "none") s.toSmugglers--;
@@ -267,6 +501,7 @@ function loop(c: C, shot: Shot): void {
   points(c, s.loops * M);
   if (s.loops === 4) {
     goal(c, "Loops");
+    pearl(c);
     c.say("LOOP MASTER", `${NAMES[shot]} ${short(points(c, 20 * M))}`, 2500);
     c.sound("super");
   }
@@ -315,6 +550,7 @@ function towerHole(c: C): void {
     show(c, "snap", "SUPER JACKPOT", short(value));
     c.sound("super");
     c.after("towerOut", 1800);
+    superSeen(c, "tower");
     lightExtra(c, "tower");
     return;
   }
@@ -336,12 +572,18 @@ function towerHole(c: C): void {
   }
   shotMade(c, "tower");
   if (s.mode !== "none" || s.battle !== null) return;
+  openWreck(c);
   points(c, 2 * M);
   damage(c, 2);
   if (s.damage < 8) c.say("TOWER HIT", `${8 - s.damage} WINDOWS LEFT`);
   c.sound("saucerHit");
 }
 
+function superSeen(c: C, which: string): void {
+  const s = c.state;
+  pearl(c);
+  if (!s.supers.includes(which)) s.supers.push(which);
+}
 /** Returns true when the shot was a jackpot of a running multiball. */
 function jackpot(c: C, shot: Shot, boost: number): boolean {
   const s = c.state;
@@ -350,7 +592,11 @@ function jackpot(c: C, shot: Shot, boost: number): boolean {
   s.pot += value;
   c.say("JACKPOT", `${NAMES[shot]} ${short(value)}`);
   c.sound("jackpot");
-  if (s.mode === "final") {
+  if (s.mode === "deep") {
+    hitWhale(c);
+    return true;
+  }
+  if (s.mode === "final" || s.mode === "subs") {
     s.value += M;
     return true;
   }
@@ -371,6 +617,8 @@ function endMode(c: C): void {
     s.ironNeed += 10;
   }
   if (s.mode === "final") {
+    s.supers = [];
+    s.deepDone = false;
     c.say("KING TIDE OVER", short(s.pot), 3500);
     s.goals = [];
     s.progress = RIVALS.map(() => 0);
@@ -417,6 +665,13 @@ function barrierHit(c: C, i: number): void {
 }
 function rivalLoop(c: C): void {
   const s = c.state;
+  // The way out runs past the whirlpool, and that is where submarines come up.
+  // After every third one they stay away for longer.
+  if (c.timeLeft("sub") <= 0 && ++s.dives > Math.floor(s.subs / 3)) {
+    s.dives = 0;
+    c.after("sub", 20000);
+    if (s.mode === "none" && s.gate !== "ready") c.say("SUBMARINE", "HIT THE WHIRLPOOL");
+  }
   if (s.mode === "iron" && s.superOn) {
     const value = points(c, s.pot * 2);
     s.superOn = false;
@@ -424,6 +679,7 @@ function rivalLoop(c: C): void {
     s.jackpots = [...IRON_JACKPOTS];
     show(c, "snap", "SUPER JACKPOT", short(value));
     c.sound("super");
+    superSeen(c, "iron");
     lightExtra(c, "iron");
     return;
   }
@@ -463,6 +719,8 @@ function startBattle(c: C): void {
   const rival = RIVALS[s.choosing];
   s.battle = s.choosing;
   endSmugglers(c);
+  s.gulls = 0;
+  c.cancel("wreck");
   s.choosing = null;
   s.battles++;
   s.rivalReady = false;
@@ -491,7 +749,7 @@ function battleShot(c: C, shot: Shot, boost: number): boolean {
       c.after("battle", c.timeLeft("battle") + 10000);
       if (!s.joined.includes(s.battle)) {
         join(c, s.battle);
-        c.say("NEW ALLY", "LAUNCH BUTTON CALLS", 2500);
+        c.say("NEW ALLY", HELP[s.battle] ?? "", 2500);
         c.sound("award");
       }
     }
@@ -501,6 +759,8 @@ function battleShot(c: C, shot: Shot, boost: number): boolean {
   const seconds = Math.ceil(c.timeLeft("battle") / 1000);
   c.cancel("battle");
   const win = points(c, (25 + seconds / 2) * M);
+  pearl(c);
+  fillWreck(c, 5 * M);
   show(c, "snap", `${rival?.name} BEATEN`, short(win));
   c.sound("super");
   if (beaten(s) === 2) lightExtra(c, "rivals");
@@ -525,6 +785,11 @@ function docks(c: C): void {
     c.extraBall();
     c.say("EXTRA BALL", "", 3000);
     c.sound("knocker");
+  } else if (whaleReady(s) && s.battle === null) {
+    s.deepDone = true;
+    s.whale = WHALE_HITS;
+    startBalls(c, "deep", 2, 6 * M);
+    show(c, "wave", "SOMETHING HUGE");
   } else if (s.rivalReady && s.mode === "none" && c.ballsInPlay === 1) {
     s.choosing = openRivals(s)[0] ?? 0;
     c.cancel("docksOut");
@@ -535,6 +800,10 @@ function docks(c: C): void {
   } else {
     shotMade(c, "docks");
     if (s.mode !== "none") return;
+    if (s.pearls >= 3 && s.battle === null) {
+      growShell(c);
+      return;
+    }
     if (s.toSmugglers <= 0 && s.smuggler === null && s.battle === null && !s.rivalReady) {
       startSmugglers(c);
       return;
@@ -614,6 +883,7 @@ function whirl(c: C): void {
   const s = c.state;
   points(c, 200_000);
   c.sound("bumper");
+  if (sinkSub(c)) return;
   if (++s.whirl % 12 !== 0) return;
   const awards = [
     () => c.say("WHIRLPOOL", short(points(c, 10 * M))),
@@ -692,8 +962,24 @@ export default defineRules<State>({
     shotsMade: 0,
     skill: 0,
     launched: false,
-    allies: 0,
+    allies: [],
     joined: [],
+    claw: 0,
+    clawNeed: 40,
+    subs: 0,
+    subsDone: false,
+    dives: 0,
+    feathers: 0,
+    gulls: 0,
+    raids: 0,
+    pearls: 0,
+    shell: 0,
+    wreck: WRECK_START,
+    trail: [],
+    chains: [],
+    supers: [],
+    whale: 0,
+    deepDone: false,
     toSmugglers: 6,
     smuggler: null,
     caught: 0,
@@ -709,6 +995,7 @@ export default defineRules<State>({
     s.skill = 0;
     s.launched = false;
     s.smuggler = null;
+    s.gulls = 0;
     s.show = null;
     s.combo = 0;
     s.loops = 0;
@@ -733,7 +1020,11 @@ export default defineRules<State>({
       magnetDrop(c);
     },
     "input:right": (c) => choose(c, 1),
-    "input:launch": (c) => (c.state.choosing === null ? callAlly(c) : startBattle(c)),
+    "input:launch": (c) => {
+      if (c.state.choosing !== null) startBattle(c);
+      else if (clawReady(c.state)) useClaw(c);
+      else callAlly(c);
+    },
     "switch:quayLow": (c) => {
       const s = c.state;
       if (s.skill === 1) {
@@ -764,6 +1055,7 @@ export default defineRules<State>({
       const storm = c.timeLeft("storm") > 0;
       points(c, storm ? M : 100_000);
       c.sound("spinner");
+      loadClaw(c);
       if (!storm || c.state.goals.includes("Power")) return;
       goal(c, "Power");
       c.say("ELECTRIC STORM", "1M FOR EACH SPIN", 2000);
@@ -779,14 +1071,8 @@ export default defineRules<State>({
     "switch:cannon": cannon,
     "switch:outL": sideLane,
     "switch:outR": sideLane,
-    "switch:inL": (c) => {
-      points(c, 250_000);
-      c.sound("lane");
-    },
-    "switch:inR": (c) => {
-      points(c, 250_000);
-      c.sound("lane");
-    },
+    "switch:inL": inlane,
+    "switch:inR": inlane,
     "switch:slingL": (c) => {
       points(c, 50_000);
       c.sound("sling");
@@ -804,8 +1090,13 @@ export default defineRules<State>({
       const what = s.show?.what;
       s.show = null;
       if (what === "fall") c.say("TOWER IS FALLING", "SHOOT THE TOWER", 2500);
+      else if (what === "wave" && s.mode === "deep") c.say("A WHALE", "12 SHOTS WAKE IT UP", 2500);
       else if (what === "wave") c.say("KING TIDE", "EVERY SHOT COUNTS", 2500);
       else if (s.extraLit > 0) c.say("EXTRA BALL", "IS LIT AT THE DOCKS", 2500);
+    },
+    "timer:gulls": (c) => {
+      c.state.gulls = 0;
+      c.say("THE GULLS TOOK IT ALL");
     },
     "timer:sail": moveSmugglers,
     "timer:smugglers": (c) => {
@@ -833,10 +1124,13 @@ export default defineRules<State>({
     if (s.mode === "final") return ["king", s.pot >= 200 * M ? 1 : 0];
     if (s.mode === "tower") return ["tower", s.superOn ? 2 : s.jackpots.length <= 3 ? 1 : 0];
     if (s.mode === "iron") return ["iron", s.superOn ? 2 : 1];
+    if (s.mode === "deep") return ["king", s.whale <= 4 ? 1 : 0];
+    if (s.mode === "subs") return ["tower", 1];
     if (s.battle !== null || s.choosing !== null) {
       return ["battle", (s.progress[s.battle ?? -1] ?? 0) >= 3 ? 1 : 0];
     }
     if (s.smuggler) return ["hurry", s.caught > 0 ? 1 : 0];
+    if (s.gulls > 0) return ["hurry", s.gulls <= 5 ? 1 : 0];
     if (c.timeLeft("hurry") > 0) return ["hurry", c.timeLeft("hurry") < 8000 ? 1 : 0];
     if (c.timeLeft("storm") > 0) return ["hurry", c.timeLeft("storm") < 8000 ? 1 : 0];
     if (s.gate !== "open") return ["iron", 0];
@@ -847,8 +1141,9 @@ export default defineRules<State>({
   launchLabel: (c) => {
     const s = c.state;
     if (s.choosing !== null) return "START";
-    const useful = s.mode !== "none" || c.timeLeft("double") <= 0;
-    return s.allies > 0 && s.launched && useful ? `ALLY × ${s.allies}` : "";
+    if (clawReady(s)) return "CLAW";
+    const i = s.launched ? s.allies.find((x) => canHelp(c, x)) : undefined;
+    return i === undefined ? "" : `CALL ${SHORT_NAMES[i]}`;
   },
   picture: (c) => {
     const s = c.state;
@@ -889,10 +1184,17 @@ export default defineRules<State>({
     if (s.mode === "tower") return "TOWER MULTIBALL";
     if (s.mode === "iron") return "IRON MULTIBALL";
     if (s.mode === "final") return "KING TIDE";
+    if (s.mode === "subs") return "SUBMARINE FLEET";
+    if (s.mode === "deep") return s.whale > 0 ? `WHALE: ${s.whale} HITS` : "SHOOT EVERYTHING";
+    if (s.gulls > 0) return `GULLS ${s.gulls}  TIME ${Math.ceil(c.timeLeft("gulls") / 1000)}`;
+    if (c.timeLeft("sub") > 0) return "SUB IN THE WHIRLPOOL";
+    if (c.timeLeft("wreck") > 0) return `WRECK ${short(s.wreck)}`;
     if (finalReady(s)) return "KING TIDE AT DOCKS";
+    if (whaleReady(s)) return "WHALE AT THE DOCKS";
     if (s.damage >= 8) return "TOWER IS READY";
     if (s.gate === "ready") return "IRON GATE IS READY";
     if (s.rivalReady) return "RIVAL AT THE DOCKS";
+    if (s.pearls >= 3) return "PEARLS FOR THE DOCKS";
     return "";
   },
   lamps: (c) => {
@@ -940,7 +1242,10 @@ export default defineRules<State>({
       l["towerLit"] = "blink";
       arrow("tower", "fast");
     }
-    if (s.rivalReady || s.extraLit > 0) arrow("docks", "blink");
+    if (s.rivalReady || s.extraLit > 0 || s.pearls >= 3) arrow("docks", "blink");
+    if (whaleReady(s)) arrow("docks", "fast");
+    if (c.timeLeft("wreck") > 0) arrow("break", "fast");
+    if (s.gulls > 0) for (const shot of LOOPS) arrow(shot, "blink");
     if (s.battle !== null) for (const shot of s.open) arrow(shot, "blink");
     else {
       if (!s.rivalReady && (s.battles === 0 || s.ramps.tram < 1)) arrow("tram", "on");

@@ -8,7 +8,16 @@
   "playfield": {"width": 514, "length": 1168},
   "theme": {"playfield": "#3b3f6b", "playfieldEdge": "#17182e", "accent": "#ffc145", "cabinet": "#6a43b8"},
   "parts": [
-    {"type": "wall", "id": "leftWall", "path": [[6, 970], [6, 800], [6, 214], [180, 92]], "material": "wood"},
+    {
+   "type": "kicker",
+   "id": "lostR",
+   "pos": [459, 483],
+   "captureRadius": 15,
+   "switch": "lostR",
+   "look": "tunnel",
+   "eject": { "velocity": [-0.4, -0.2, 0], "jitter": 0.03, "from": [384, 560] }
+  },
+  {"type": "wall", "id": "leftWall", "path": [[6, 970], [6, 800], [6, 214], [180, 92]], "material": "wood"},
     {"type": "wall", "id": "laneDivider", "path": [[474, 45], [474, 970]], "material": "wood"},
     {"type": "wall", "id": "rightApron", "path": [[474, 222], [288, 92]], "material": "wood"},
     {"type": "wall", "id": "rightWall", "path": [[511, 970], [511, 45], [474, 45]], "material": "wood"},

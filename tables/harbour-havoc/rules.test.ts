@@ -204,11 +204,13 @@ it("R-ALLY: a rival joins after three hits and doubles points, once per rival", 
   g.press("right");
   g.press("launch");
   g.hit("tramMade", "bridgeMade", "tramMade");
-  expect(g.state().allies).toBe(1);
-  expect(g.r.view().launchLabel).toBe("ALLY × 1");
+  expect(g.state().allies).toEqual([1]);
+  expect(g.r.view().launchLabel).toBe("CALL MOLE");
+  // Here the eel has joined instead.
+  g.state().allies = [0];
   g.wait(11_000);
   g.press("launch");
-  expect(g.state().allies).toBe(0);
+  expect(g.state().allies).toEqual([]);
   const before = g.score();
   g.hit("cannon");
   expect(g.score() - before).toBe(M);
@@ -217,9 +219,9 @@ it("R-ALLY: a rival joins after three hits and doubles points, once per rival", 
   g.hit("cannon");
   expect(g.score() - after).toBe(M / 2);
 });
-it("R-ALLY: in a multiball an ally brings one more ball", () => {
+it("R-ALLY: the squid brings one more ball", () => {
   const g = game();
-  Object.assign(g.state(), { damage: 8, allies: 1 });
+  Object.assign(g.state(), { damage: 8, allies: [2] });
   g.hit("towerHole");
   g.press("launch");
   expect(g.r.state.ballsInPlay).toBe(4);
@@ -248,4 +250,86 @@ it("R-SMUGGLERS: they get away after 50 seconds", () => {
   g.hit("docks");
   g.wait(50_100);
   expect(g.state().smuggler).toBeNull();
+});
+it("R-ALLY: an ally waits until it can do something", () => {
+  const g = game();
+  Object.assign(g.state(), { allies: [1, 3], saver: true });
+  g.hit("cannon");
+  expect(g.r.view().launchLabel).toBe("CALL WALRUS");
+  g.press("launch");
+  expect(g.state()).toMatchObject({ allies: [1], claw: 40 });
+});
+it("R-CLAW: 40 turns load it, and then it takes every lit shot", () => {
+  const g = game();
+  for (let i = 0; i < 40; i++) g.hit("spinC");
+  expect(g.r.view().launchLabel).toBe("");
+  g.state().damage = 8;
+  g.hit("towerHole");
+  expect(g.r.view().launchLabel).toBe("CLAW");
+  g.press("launch");
+  expect(g.state()).toMatchObject({ superOn: true, claw: 0, clawNeed: 60, pearls: 1 });
+});
+it("R-SUBS: the gate lane lights the whirlpool; six submarines start two balls", () => {
+  const g = game();
+  g.hit("spinR", "rivalBack", "whirl");
+  expect(g.state().subs).toBe(1);
+  g.hit("whirl");
+  expect(g.state().subs).toBe(1);
+  // Deeper ones take two trips.
+  g.state().subs = 5;
+  g.hit("spinR", "rivalBack");
+  g.hit("spinR", "rivalBack", "whirl");
+  expect(g.state()).toMatchObject({ mode: "subs", subsDone: true });
+  expect(g.r.state.ballsInPlay).toBe(2);
+  const before = g.score();
+  g.hit("tramMade", "tramMade");
+  expect(g.score() - before).toBe(9 * M);
+});
+it("R-GULLS: six inlanes bring them, shots scare them, and an ally joins", () => {
+  const g = game();
+  g.hit("inL", "inR", "inL", "inR", "inL", "inR");
+  expect(g.state().gulls).toBe(10);
+  g.hit("tramMade", "bridgeMade", "tramMade", "bridgeMade");
+  expect(g.state()).toMatchObject({ gulls: 0, allies: [0] });
+});
+it("R-CHAINS: a route counts once, and all four light an extra ball", () => {
+  const g = game();
+  g.hit("marketLow", "marketTop", "bridgeMade");
+  expect(g.state().chains).toEqual([2]);
+  g.hit("marketLow", "marketTop", "bridgeMade");
+  expect(g.state().chains).toEqual([2]);
+  g.state().chains = [0, 1, 3];
+  g.hit("marketLow", "marketTop", "bridgeMade");
+  expect(g.state().extraLit).toBe(1);
+});
+it("R-WRECK: the tower opens it and the breakwater collects", () => {
+  const g = game();
+  g.hit("towerHole");
+  g.state().wreck = 30 * M;
+  const before = g.score();
+  g.hit("breakLow", "breakTop");
+  expect(g.score() - before).toBeGreaterThan(30 * M);
+  expect(g.state().wreck).toBe(10 * M);
+});
+it("R-SHELL: three pearls make the shell thicker", () => {
+  const g = game();
+  Object.assign(g.state(), { pearls: 4, shell: 4 });
+  g.hit("docks");
+  expect(g.state()).toMatchObject({ pearls: 1, shell: 5 });
+  expect(g.r.state.players[0]?.extraBalls).toBe(1);
+});
+it("R-WHALE: both super jackpots wake it, and twelve shots send it home", () => {
+  const g = game();
+  g.state().supers = ["tower", "iron"];
+  g.hit("docks");
+  expect(g.state()).toMatchObject({ mode: "deep", whale: 12 });
+  expect(g.r.state.ballsInPlay).toBe(3);
+  for (let i = 0; i < 11; i++) g.hit("tramMade");
+  const before = g.score();
+  g.hit("tramMade");
+  expect(g.score() - before).toBeGreaterThan(75 * M);
+  g.wait(15_100);
+  g.drain(2);
+  g.hit("docks");
+  expect(g.state().mode).toBe("none");
 });

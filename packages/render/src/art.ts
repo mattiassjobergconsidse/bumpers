@@ -66,7 +66,13 @@ export function playfieldTexture(table: TableData): THREE.CanvasTexture {
     g.restore();
   }
   for (const part of table.parts) {
-    if (part.type !== "kicker" || !part.onPlayfield || part.look === "shield") continue;
+    if (
+      part.type !== "kicker" ||
+      !part.onPlayfield ||
+      part.look === "shield" ||
+      part.look === "tunnel"
+    )
+      continue;
     g.beginPath();
     g.arc(part.pos[0], part.pos[1], 16, 0, Math.PI * 2);
     g.fillStyle = "#050607";

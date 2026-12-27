@@ -15,7 +15,12 @@ export type Instrument =
   | "hurdy"
   | "clarinet"
   | "piano"
-  | "upright";
+  | "upright"
+  | "banjo"
+  | "fiddle"
+  | "musicBox"
+  | "toyPiano"
+  | "trumpet";
 export type DrumVoice =
   | "kick"
   | "snare"
@@ -28,7 +33,9 @@ export type DrumVoice =
   | "tabor"
   | "jingle"
   | "ride"
-  | "brush";
+  | "brush"
+  | "wash"
+  | "spoons";
 
 export interface Track {
   instrument: Instrument;

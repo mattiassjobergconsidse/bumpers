@@ -1,4 +1,5 @@
 import { type Ctx, defineRules, type Lamps, short } from "@bumpers/rules";
+import { drawGeese, type Geese, type GeeseEvent, newGeese, run, shoo } from "./geese";
 import { drawCastleFall, drawCrocs, drawFeast, drawThrow } from "./pictures";
 
 /**
@@ -44,6 +45,11 @@ const GATE = [1, 1, 2, 2, 3, 3] as const;
 /** This many castles count as the castle goal. */
 const CASTLES_NEEDED = 4;
 const LANES = ["outL", "inL", "inR", "outR"] as const;
+/** R-RUSH: what the castle is worth at first, by how many have been lit at once. */
+const RUSH = [10, 22, 36, 52, 70] as const;
+const RUSH_MS = 20000;
+/** R-FEAST: every shot and the catapult twice. */
+const COURSES = 2;
 type Mode = "none" | "cellar" | "mayhem" | "feast" | "crown";
 type Goal = Feat | "castle";
 const GOALS: readonly Goal[] = [...FEATS, "castle"];
@@ -89,6 +95,22 @@ interface State {
   /** The shot that pays extra after the launch, until something is hit. */
   skill: Shot | null;
   crownLeft: number;
+  /** Steps of the rush that runs, and how many have been collected. */
+  rush: number;
+  rushes: number;
+  /** Fish that the launch button throws to the crocodiles. */
+  fish: number;
+  baitHits: number;
+  /** Every second round in the cellar pays double. */
+  twice: boolean;
+  /** What is left of the feast. Null when everything simply pays. */
+  feast: Record<Shot | "catapult", number> | null;
+  /** Times M-O-A-T has been spelt; the game with the geese. */
+  moats: number;
+  geeseLit: boolean;
+  geese: Geese | null;
+  /** The left flipper was held at the launch: all four shots are lit. */
+  bold: boolean;
   show: Picture | null;
 }
 type C = Ctx<State>;
@@ -141,13 +163,38 @@ function settle(c: C): void {
 
 // ------------------------------------------------------------------ castles (R-CASTLE)
 
+/** R-RUSH: a feat that is finished again makes the castle worth a lot for a while. */
+function startRush(c: C): void {
+  const s = c.state;
+  s.rush = c.timeLeft("rush") > 0 ? Math.min(RUSH.length, s.rush + 1) : 1;
+  c.after("rush", RUSH_MS);
+  c.sound("alarm");
+}
+const rushValue = (c: C): number => {
+  const top = RUSH[c.state.rush - 1] ?? 10;
+  return Math.max(3, Math.round((top * c.timeLeft("rush")) / RUSH_MS)) * M;
+};
+function takeRush(c: C): boolean {
+  const s = c.state;
+  if (c.timeLeft("rush") <= 0) return false;
+  const value = c.score(rushValue(c));
+  c.cancel("rush");
+  s.rush = 0;
+  s.rushes++;
+  show(c, "feast", "CASTLE RUSH", short(value));
+  c.sound("jackpot");
+  if (s.rushes === 5) lightExtra(c, "rush");
+  return true;
+}
 function bridgeHit(c: C): void {
+  takeRush(c);
   c.score(300_000);
   c.sound("target");
   if (c.state.stage === "bridge") castleHit(c);
 }
 function gateHit(c: C): void {
   if (c.timeLeft("letOut") > 0) return;
+  takeRush(c);
   c.score(500_000);
   c.sound("saucerHit");
   if (c.state.stage === "gate") castleHit(c);
@@ -190,6 +237,7 @@ function castleHole(c: C): void {
     startCrown(c);
     return;
   }
+  takeRush(c);
   if (s.stage !== "open") return;
   const name = KNIGHTS[Math.min(s.castles, KNIGHTS.length - 1)] ?? "";
   s.castles++;
@@ -211,12 +259,19 @@ function door(c: C): void {
   c.after("doorOut", 1000);
   if (s.superOn) {
     s.superOn = false;
-    const value = c.score(s.value * 4);
-    show(c, "feast", "SUPER JACKPOT", short(value));
+    const value = c.score(s.value * (s.twice ? 8 : 4));
+    show(c, "feast", s.twice ? "DOUBLE SUPER" : "SUPER JACKPOT", short(value));
     c.sound("super");
     if (s.mode === "cellar") lightExtra(c, "cellar");
     s.jackpots = [...SHOTS];
-    s.value += 2 * M;
+    if (s.twice || s.mode !== "cellar") s.value += 2 * M;
+    s.twice = s.mode === "cellar" && !s.twice;
+    return;
+  }
+  if (s.mode === "feast" && s.feast) {
+    // The door serves one course of your choice, the first that is left.
+    const left = [...SHOTS, "catapult" as const].find((x) => (s.feast?.[x] ?? 0) > 0);
+    if (left) serve(c, left);
     return;
   }
   if (several(s)) {
@@ -242,6 +297,8 @@ function startMode(c: C, mode: Mode, more: number, jackpots: Shot[]): void {
   s.mode = mode;
   s.jackpots = jackpots;
   s.superOn = false;
+  s.twice = false;
+  s.feast = null;
   c.addBalls(more);
   c.ballSave(15000);
   c.sound("multiball");
@@ -252,11 +309,43 @@ function endMode(c: C): void {
   s.mode = "none";
   s.jackpots = [];
   s.superOn = false;
+  s.twice = false;
+  s.feast = null;
   settle(c);
+}
+/** R-FEAST: each course first 5M, then 15M. The clock starts again every time. */
+function serve(c: C, course: Shot | "catapult"): void {
+  const s = c.state;
+  if (!s.feast || s.feast[course] <= 0) {
+    c.score(M);
+    c.sound("shot");
+    return;
+  }
+  s.feast[course]--;
+  if (course !== "catapult" && s.feast[course] <= 0) {
+    s.jackpots = s.jackpots.filter((x) => x !== course);
+  }
+  c.after("feast", 25000);
+  const value = c.score((s.feast[course] > 0 ? 5 : 15) * M);
+  const left = Object.values(s.feast).reduce((a, b) => a + b, 0);
+  c.sound("jackpot");
+  if (left > 0) {
+    c.say("NEXT COURSE", `${short(value)}  ${left} LEFT`, 1800);
+    return;
+  }
+  c.cancel("feast");
+  endMode(c);
+  c.extraBall();
+  show(c, "feast", "EVERYBODY IS FULL", `${short(c.score(50 * M))} AND EXTRA BALL`);
+  c.sound("knocker");
 }
 function jackpot(c: C, shot: Shot): boolean {
   const s = c.state;
   if (!several(s)) return false;
+  if (s.mode === "feast" && s.feast) {
+    serve(c, shot);
+    return true;
+  }
   if (s.mode === "feast") {
     c.say("FEAST", short(c.score(5 * M)));
     c.sound("jackpot");
@@ -268,7 +357,8 @@ function jackpot(c: C, shot: Shot): boolean {
   }
   if (!s.jackpots.includes(shot)) return false;
   s.jackpots = s.jackpots.filter((x) => x !== shot);
-  c.say("JACKPOT", short(c.score(s.value)), 2000);
+  const value = c.score(s.value * (s.twice ? 2 : 1));
+  c.say(s.twice ? "DOUBLE JACKPOT" : "JACKPOT", short(value), 2000);
   c.sound("jackpot");
   if (s.jackpots.length === 0) {
     s.superOn = true;
@@ -295,17 +385,24 @@ function step(c: C, feat: Feat, title: string, base: number, picture = false): v
     s.lit.push(feat);
     if (!picture) c.say(title, `${FEAT_NAMES[feat]} LIT`, 2500);
     c.sound("award");
-  } else if (!picture) c.say(title, short(value));
+  } else {
+    startRush(c);
+    if (!picture) c.say(title, "CASTLE RUSH", 2200);
+  }
 }
 function shotMade(c: C, shot: Shot): void {
   const s = c.state;
   s.shotsMade++;
   if (s.skill) {
-    const hit = s.skill === shot;
+    const { bold } = s;
+    const hit = bold || s.skill === shot;
     s.skill = null;
+    s.bold = false;
     c.cancel("skill");
     if (hit) {
-      c.say("SKILL SHOT", short(c.score(10 * M)), 2500);
+      if (bold) startRush(c);
+      const value = short(c.score((bold ? 5 : 10) * M));
+      c.say(bold ? "BOLD SKILL SHOT" : "SKILL SHOT", bold ? `${value} CASTLE RUSH` : value, 2500);
       c.sound("super");
       return;
     }
@@ -334,6 +431,7 @@ function catapult(c: C): void {
   s.throws++;
   const value = c.score((2 + (s.throws % 4)) * M);
   c.sound("alarm");
+  if (s.mode === "feast" && s.feast) serve(c, "catapult");
   if (s.mode === "feast" || s.mode === "crown") return;
   step(c, "catapult", "", M, true);
   if (s.stage === "bridge" || s.stage === "gate") {
@@ -362,9 +460,16 @@ function owl(c: C): void {
   if (s.played.length === FEATS.length) {
     s.played = [];
     s.lit = [];
-    startMode(c, "feast", 3, [...SHOTS]);
-    c.after("feast", 45000);
-    show(c, "feast", "ROYAL FEAST", "ALL SHOTS 5M");
+    startMode(c, "feast", 0, [...SHOTS]);
+    s.feast = {
+      loopL: COURSES,
+      village: COURSES,
+      dragon: COURSES,
+      loopR: COURSES,
+      catapult: COURSES,
+    };
+    c.after("feast", 30000);
+    show(c, "feast", "ROYAL FEAST", "EVERY SHOT TWICE");
     return;
   }
   if (s.lit.length > 0 && !s.crocs) {
@@ -383,6 +488,10 @@ function owl(c: C): void {
     c.after("crocsUp", 2000);
     c.say("CROCODILES", "HIT BOTH OF THEM", 2500);
     c.sound("wave");
+    return;
+  }
+  if (s.geeseLit && !s.crocs && c.ballsInPlay === 1) {
+    startGeese(c);
     return;
   }
   advice(c);
@@ -405,6 +514,29 @@ function advice(c: C): void {
       return ["THE OWL SAYS", "BIGGER BUMPERS"];
     },
   ];
+  list.push(() => {
+    s.fish = Math.min(6, s.fish + 2);
+    return ["THE OWL SAYS", `${s.fish} FISH FOR CROCS`];
+  });
+  list.push(() => {
+    startRush(c);
+    return ["THE OWL SAYS", "RUSH TO THE CASTLE"];
+  });
+  if (s.stage === "gate") {
+    list.push(() => {
+      s.stage = "open";
+      s.hits = 0;
+      settle(c);
+      return ["THE OWL SAYS", "THE GATE IS OPEN"];
+    });
+  }
+  if (!s.extraGiven.includes("owl")) {
+    list.push(() => {
+      s.extraGiven.push("owl");
+      s.extraLit++;
+      return ["THE OWL SAYS", "EXTRA BALL IS LIT"];
+    });
+  }
   if (s.locks < 2) {
     list.push(() => {
       s.locks++;
@@ -422,12 +554,48 @@ function advice(c: C): void {
   c.sound("award");
 }
 
+// ------------------------------------------------------------------ geese (R-GEESE)
+
+function startGeese(c: C): void {
+  const s = c.state;
+  s.geeseLit = false;
+  s.geese = newGeese(c.time, c.random());
+  c.cancel("owlOut");
+  c.flippers(false);
+  c.after("goose", 50);
+  c.say("SAVE THE PIES", "FLIPPERS CHASE GEESE", 1200);
+  c.sound("wave");
+}
+function goose(c: C, what: GeeseEvent): void {
+  const s = c.state;
+  if (what === "none" || !s.geese) return;
+  if (what === "chased" || what === "won") c.score(M);
+  if (what === "chased" || what === "stolen") {
+    if (what === "chased") c.sound("combo");
+    else c.sound("drain");
+    return;
+  }
+  const { chased } = s.geese;
+  s.geese = null;
+  c.cancel("goose");
+  c.flippers(true);
+  c.after("owlOut", 1200);
+  if (what === "won") {
+    show(c, "feast", "THE PIES ARE SAFE", short(c.score(25 * M)));
+    c.sound("super");
+  } else c.say("GEESE LOVE PIE", `${chased} CHASED AWAY`, 2500);
+}
+
 // ------------------------------------------------------------------ crocodiles (R-CROCS)
 
 function bait(c: C, i: 0 | 1): void {
   const s = c.state;
   c.score(300_000);
   c.sound("target");
+  if (++s.baitHits % 8 === 0 && s.fish < 6) {
+    s.fish++;
+    c.say("FISH FOR THE CROCS", "LAUNCH THROWS IT", 2000);
+  }
   if (s.baits[i] || s.crocs || s.crocsReady) return;
   s.baits[i] = true;
   if (!s.baits[1 - i]) {
@@ -460,6 +628,14 @@ function crocHit(c: C, i: 0 | 1): void {
     c.sound("super");
   }
   settle(c);
+}
+/** The launch button throws a fish to the crocodile that needs the fewest hits. */
+function throwFish(c: C): void {
+  const s = c.state;
+  if (!s.crocs || s.fish <= 0) return;
+  s.fish--;
+  const [a, b] = s.crocs;
+  crocHit(c, a > 0 && (b <= 0 || a <= b) ? 0 : 1);
 }
 function endCrocs(c: C): void {
   c.state.crocs = null;
@@ -512,6 +688,7 @@ function crownHit(c: C): void {
   s.lit = [];
   s.played = [];
   s.mode = "feast";
+  s.feast = null;
   s.jackpots = [...SHOTS];
   c.after("feast", 45000);
   show(c, "castle", "THE CROWN IS YOURS", short(value));
@@ -537,7 +714,9 @@ function lane(c: C, i: number): void {
   s.lanes = [false, false, false, false];
   s.bonusX++;
   s.saver = true;
-  c.say("M-O-A-T", `BONUS ${s.bonusX}X`, 2000);
+  // R-GEESE: every fourth word lights the game at the owl.
+  if (++s.moats % 4 === 0) s.geeseLit = true;
+  c.say("M-O-A-T", s.geeseLit ? "GEESE AT THE OWL" : `BONUS ${s.bonusX}X`, 2000);
   c.sound("award");
 }
 function turnLanes(c: C, by: number): void {
@@ -591,6 +770,16 @@ export default defineRules<State>({
     launched: false,
     skill: null,
     crownLeft: 0,
+    rush: 0,
+    rushes: 0,
+    fish: 1,
+    baitHits: 0,
+    twice: false,
+    feast: null,
+    moats: 0,
+    geeseLit: false,
+    geese: null,
+    bold: false,
     show: null,
   }),
   onBallStart: (c) => {
@@ -600,6 +789,10 @@ export default defineRules<State>({
     if (s.stage === "fallen") s.stage = "bridge";
     s.combo = 0;
     s.launched = false;
+    s.bold = false;
+    s.rush = 0;
+    if (s.geese) s.geeseLit = true;
+    s.geese = null;
     s.show = null;
     s.skill = SHOTS[Math.floor(c.random() * SHOTS.length)] ?? "village";
     settle(c);
@@ -618,10 +811,28 @@ export default defineRules<State>({
       const s = c.state;
       if (s.launched) return;
       s.launched = true;
-      c.after("skill", 15000);
+      s.bold = c.held("left");
+      if (s.bold) c.say("BOLD SKILL SHOT", "ANY LIT SHOT", 2000);
+      c.after("skill", s.bold ? 9000 : 15000);
     },
-    "input:left": (c) => turnLanes(c, -1),
-    "input:right": (c) => turnLanes(c, 1),
+    "input:left": (c) => {
+      if (c.state.geese) goose(c, shoo(c.state.geese, 0, c.time, c.random()));
+      else turnLanes(c, -1);
+    },
+    "input:right": (c) => {
+      if (c.state.geese) goose(c, shoo(c.state.geese, 1, c.time, c.random()));
+      else turnLanes(c, 1);
+    },
+    "input:launch": throwFish,
+    "timer:goose": (c) => {
+      if (!c.state.geese) return;
+      c.after("goose", 50);
+      goose(c, run(c.state.geese, c.time, c.random()));
+    },
+    "timer:rush": (c) => {
+      c.state.rush = 0;
+      c.say("THE RUSH IS OVER");
+    },
     // A loop counts when the ball goes up one side and gets over the top.
     "switch:loopLLow": armed("arm-loopL"),
     "switch:loopRLow": armed("arm-loopR"),
@@ -665,6 +876,7 @@ export default defineRules<State>({
     },
     "timer:skill": (c) => {
       c.state.skill = null;
+      c.state.bold = false;
     },
     "timer:castleOut": (c) => c.coil("castle", "fire"),
     "timer:letOut": settle,
@@ -708,18 +920,22 @@ export default defineRules<State>({
   music: (c) => {
     const s = c.state;
     if (!s.launched) return ["waiting", 0];
+    if (s.geese) return ["crocs", s.geese.chased >= 8 ? 1 : 0];
     if (s.mode === "crown") return ["crown", s.crownLeft > 0 ? 1 : 0];
-    if (s.mode === "feast") return ["feast", c.timeLeft("feast") < 15000 ? 1 : 0];
+    if (s.mode === "feast") return ["feast", c.timeLeft("feast") < 12000 ? 1 : 0];
     if (s.mode === "cellar") return ["cellar", s.superOn ? 2 : s.jackpots.length <= 2 ? 1 : 0];
     if (s.mode === "mayhem") return ["mayhem", s.superOn ? 2 : s.jackpots.length <= 2 ? 1 : 0];
     if (s.crocs || c.timeLeft("crocsUp") > 0) return ["crocs", c.timeLeft("crocs") > 15000 ? 0 : 1];
-    if (s.stage === "open" || finalReady(s)) return ["siege", 1];
+    if (s.stage === "open" || finalReady(s) || c.timeLeft("rush") > 0) return ["siege", 1];
     if (s.stage === "gate") return ["siege", 0];
     const progress = s.goals.length + s.castles + s.lit.length;
     return ["main", progress >= 4 ? 2 : progress >= 1 ? 1 : 0];
   },
+  holding: (c) => c.state.geese !== null,
+  launchLabel: (c) => (c.state.crocs && c.state.fish > 0 ? `FISH × ${c.state.fish}` : ""),
   picture: (c) => {
     const s = c.state;
+    if (s.geese) return drawGeese(s.geese, c.time);
     if (s.show) {
       const t = 1 - c.timeLeft("show") / SHOW_MS[s.show.what];
       const { title, line, n } = s.show;
@@ -734,7 +950,11 @@ export default defineRules<State>({
     const s = c.state;
     if (!s.launched) return "SHOOT THE LIT ARROW";
     if (s.mode === "crown") return s.crownLeft > 0 ? "SHOOT THE CASTLE" : "STORM THE CROWN";
-    if (s.mode === "feast") return "ROYAL FEAST";
+    if (s.bold) return "ANY LIT SHOT";
+    if (s.mode === "feast") {
+      return s.feast ? `ROYAL FEAST ${Math.ceil(c.timeLeft("feast") / 1000)}` : "ROYAL FEAST";
+    }
+    if (c.timeLeft("rush") > 0) return `CASTLE RUSH ${short(rushValue(c))}`;
     if (s.superOn) return "SUPER AT THE DOOR";
     if (s.mode === "cellar") return "CELLAR MULTIBALL";
     if (s.mode === "mayhem") return "MAYHEM MULTIBALL";
@@ -743,6 +963,7 @@ export default defineRules<State>({
     if (s.played.length === FEATS.length) return "FEAST AT THE OWL";
     if (s.lit.length > 0) return "MAYHEM AT THE OWL";
     if (s.crocsReady) return "CROCS AT THE OWL";
+    if (s.geeseLit) return "GEESE AT THE OWL";
     return KNIGHTS[Math.min(s.castles, KNIGHTS.length - 1)] ?? "";
   },
   lamps: (c) => {
@@ -775,6 +996,8 @@ export default defineRules<State>({
     else if (s.mode === "crown") l["crown"] = "on";
     if (several(s)) {
       for (const shot of s.jackpots) arrow(shot, "blink");
+      if (s.feast && s.feast.catapult > 0) arrow("catapult", "blink");
+      if (c.timeLeft("rush") > 0) arrow("castle", "fast");
       if (s.superOn) arrow("door", "fast");
       if (s.mode === "crown" ? s.crownLeft > 0 : s.stage === "open") arrow("castle", "fast");
       if (s.extraLit > 0) arrow("owl", "blink");
@@ -786,8 +1009,10 @@ export default defineRules<State>({
     arrow("door", s.locks === 2 ? "blink" : "on");
     arrow("castle", s.stage === "open" || finalReady(s) ? "fast" : "on");
     if (s.lit.length > 0 || s.played.length === FEATS.length) l["carnival"] = "blink";
-    if (s.lit.length > 0 || s.crocsReady || s.extraLit > 0) arrow("owl", "blink");
-    if (s.skill) arrow(s.skill, "fast");
+    if (s.lit.length > 0 || s.crocsReady || s.extraLit > 0 || s.geeseLit) arrow("owl", "blink");
+    if (c.timeLeft("rush") > 0) arrow("castle", "fast");
+    if (s.bold) for (const shot of SHOTS) arrow(shot, "fast");
+    else if (s.skill) arrow(s.skill, "fast");
     return l;
   },
 });

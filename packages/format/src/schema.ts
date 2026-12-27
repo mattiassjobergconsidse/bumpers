@@ -170,6 +170,27 @@ const spinner = z.object({
   b: vec2,
   switch: id,
 });
+/** A target that travels to and fro along a groove. It ducks when it is hit; "raise" and "lower" move it. */
+const roamer = z.object({
+  type: z.literal("roamer"),
+  id,
+  path: z.array(vec2).min(2),
+  radius: z.number().default(13),
+  /** Millimetres per second. */
+  speed: z.number().default(90),
+  switch: id,
+  color: z.string().optional(),
+});
+/** A disc that spins when it is hit: the harder, the longer. It reports every quarter of a turn. */
+const reel = z.object({
+  type: z.literal("reel"),
+  ...onDeck,
+  id,
+  pos: vec2,
+  radius: z.number().default(30),
+  switch: id,
+  color: z.string().optional(),
+});
 /** A ball that can only move a little. Hitting it passes the blow on to whatever is behind it. */
 const captiveBall = z.object({
   type: z.literal("captiveBall"),
@@ -192,8 +213,9 @@ const kicker = z.object({
   /** False for a kicker that only gets balls from a ramp diverter. */
   onPlayfield: z.boolean().default(true),
   /** A magnet holds the ball in sight; a hole hides it. A shield is a sign that swings out over a lane
-   * while the kicker is enabled, and throws the ball back. */
-  look: z.enum(["hole", "magnet", "shield"]).default("hole"),
+   * while the kicker is enabled, and throws the ball back. A tunnel is out of sight behind something,
+   * and brings back balls that fell in there by itself. */
+  look: z.enum(["hole", "magnet", "shield", "tunnel"]).default("hole"),
   color: z.string().optional(),
   eject: z.union([
     /** Metres per second. */
@@ -269,6 +291,13 @@ const decor = z.object({
     "stairs",
     "kettle",
     "butler",
+    "shed",
+    "scarecrow",
+    "bucket",
+    "rex",
+    "pedalCar",
+    "blocks",
+    "babies",
   ]),
   pos: vec3,
   size: vec3,
@@ -281,7 +310,8 @@ const decor = z.object({
   floors: z.array(id).default([]),
   /** Degrees; 0 looks at the player. */
   turn: z.number().default(0),
-  /** Turns with these exits of a ramp: one angle for each. */
+  /** Turns with these exits of a ramp, or by itself with the coils "<id>.0", "<id>.1" and so on:
+   * one angle for each. */
   follows: z.object({ id, angles: z.array(z.number()).min(1) }).optional(),
 });
 
@@ -298,6 +328,8 @@ export const partSchema = z.discriminatedUnion("type", [
   rollover,
   gate,
   spinner,
+  roamer,
+  reel,
   captiveBall,
   kicker,
   ramp,

@@ -488,6 +488,41 @@ export class TableView {
       case "ramp":
         this.buildRamp(part);
         return;
+      case "roamer":
+        this.mole(part);
+        return;
+      case "reel": {
+        const color = this.look?.parts?.[part.id] ?? part.color ?? theme.accent;
+        const disc = new THREE.Group();
+        const steel = this.material("#c8d0d4", 0.9, 0.3);
+        disc.add(this.cylinder(part.radius, 4, this.material(color, 0.1, 0.4)));
+        for (let k = 0; k < 4; k++) {
+          const coil = new THREE.Mesh(
+            new THREE.TorusGeometry(part.radius * (0.42 + k * 0.15), 3, 8, 40),
+            this.material(k % 2 ? "#3f9a4c" : "#57b862", 0, 0.5),
+          );
+          coil.position.z = 8;
+          disc.add(coil);
+        }
+        for (let k = 0; k < 6; k++) {
+          const a = (k / 6) * Math.PI * 2;
+          const r = part.radius - 2;
+          const spoke = this.bar([0, 0], [Math.cos(a) * r, Math.sin(a) * r], 1.6, 3, steel);
+          spoke.position.z += 12;
+          disc.add(spoke);
+        }
+        const hub = this.cylinder(6, 20, steel);
+        disc.add(hub);
+        const knob = this.cylinder(3, 12, this.material("#e0483c", 0.1, 0.4));
+        knob.position.set(part.radius * 0.7, 0, 14);
+        disc.add(knob);
+        disc.position.set(part.pos[0], part.pos[1], 6);
+        this.add(moving(disc));
+        this.updaters.push((s) => {
+          disc.rotation.z = -(s[part.id] ?? 0) * Math.PI * 2;
+        });
+        return;
+      }
       case "captiveBall": {
         const [dx, dy] = part.direction;
         const l = Math.hypot(dx, dy) || 1;
@@ -557,6 +592,408 @@ export class TableView {
         const bob = Math.sin(time * 1.7 + i * 2);
         ball.position.set(at[0] + side * 9, at[1] - 4 + i * 5, top + 3 + bob * 1.2);
       });
+    });
+  }
+  /** Small helper for figures: a rounded lump. */
+  private lump(
+    group: THREE.Object3D,
+    material: THREE.Material,
+    r: number,
+    at: readonly [number, number, number],
+    stretch: readonly [number, number, number] = [1, 1, 1],
+  ): THREE.Mesh {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 14), material);
+    m.position.set(...at);
+    m.scale.set(...stretch);
+    m.castShadow = true;
+    group.add(m);
+    return m;
+  }
+  private block(
+    group: THREE.Object3D,
+    material: THREE.Material,
+    size: readonly [number, number, number],
+    at: readonly [number, number, number],
+  ): THREE.Mesh {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(...size), material);
+    m.position.set(...at);
+    m.castShadow = true;
+    group.add(m);
+    return m;
+  }
+  /** Eyes that look at the player. */
+  private eyes(group: THREE.Object3D, r: number, gap: number, y: number, z: number): void {
+    const white = this.material("#ffffff", 0, 0.25);
+    const black = this.material("#17121a", 0, 0.2);
+    for (const side of [-1, 1]) {
+      this.lump(group, white, r, [side * gap, y, z]);
+      this.lump(group, black, r * 0.52, [side * gap * 0.94, y - r * 0.66, z + r * 0.05]);
+    }
+  }
+
+  /** A garden shed: boards, a pitched roof and a door with a heart. */
+  private shed(
+    group: THREE.Group,
+    boards: THREE.MeshStandardMaterial,
+    w: number,
+    l: number,
+    h: number,
+  ): void {
+    const trim = this.material("#fff4dc", 0, 0.5);
+    const roof = this.material(this.look?.colors.wood ?? "#7a4a2c", 0, 0.7);
+    const wall = h * 0.62;
+    this.block(group, boards, [w, l, wall], [0, 0, wall / 2]);
+    for (let i = 0; i < 8; i++) {
+      this.block(group, trim, [0.8, 0.8, wall], [-w / 2 + ((i + 0.5) * w) / 8, -l / 2, wall / 2]);
+    }
+    for (const x of [-w / 2, w / 2]) {
+      this.block(group, trim, [3, 3, wall], [x, -l / 2, wall / 2]);
+    }
+    // The gable, and two halves of the roof.
+    const gable = new THREE.Shape();
+    gable.moveTo(-w / 2, 0);
+    gable.lineTo(w / 2, 0);
+    gable.lineTo(0, h * 0.36);
+    gable.closePath();
+    const g = new THREE.ExtrudeGeometry(gable, { depth: l, bevelEnabled: false });
+    g.rotateX(Math.PI / 2);
+    const top = new THREE.Mesh(g, boards);
+    top.position.set(0, l / 2, wall);
+    group.add(top);
+    const slope = Math.atan2(h * 0.36, w / 2);
+    const long = Math.hypot(h * 0.36, w / 2) + 6;
+    for (const side of [-1, 1]) {
+      const half = this.block(
+        group,
+        roof,
+        [long, l + 8, 3],
+        [(side * w) / 4 + side * 1.4, 0, wall + h * 0.18 + 1],
+      );
+      half.rotation.y = side * slope;
+    }
+    const door = this.block(
+      group,
+      trim,
+      [w * 0.34, 1.6, wall * 0.74],
+      [0, -l / 2 - 1, wall * 0.37],
+    );
+    door.castShadow = false;
+    this.block(group, roof, [w * 0.27, 1.6, wall * 0.66], [0, -l / 2 - 2, wall * 0.36]);
+    this.lump(group, this.material("#ffd24a", 0.6, 0.3), 1.6, [
+      w * 0.09,
+      -l / 2 - 3.2,
+      wall * 0.36,
+    ]);
+  }
+  /** Straw, a checked shirt and a hat that is too big. */
+  private scarecrow(group: THREE.Group, straw: THREE.MeshStandardMaterial, h: number): void {
+    const z = h / 100;
+    const figure = new THREE.Group();
+    const shirt = this.material(this.look?.colors.flipperBand ?? "#d8432e", 0, 0.8);
+    const hat = this.material("#7a5230", 0, 0.8);
+    const red = this.material("#d8432e", 0, 0.6);
+    const pole = this.cylinder(2.6, 40, hat);
+    figure.add(pole);
+    this.block(figure, shirt, [26, 13, 30], [0, 0, 42]);
+    for (const side of [-1, 1]) {
+      this.block(figure, shirt, [24, 9, 9], [side * 23, 0, 51]);
+      for (let k = 0; k < 5; k++) {
+        const s = this.block(figure, straw, [12, 1.2, 1.2], [side * 38, 0, 51]);
+        s.rotation.set(0, side * (k - 2) * 0.3, side * (k - 2) * 0.24);
+      }
+    }
+    for (let k = 0; k < 7; k++) {
+      const s = this.block(figure, straw, [1.3, 1.3, 13], [-10 + k * 3.3, 0, 24]);
+      s.rotation.y = (k - 3) * 0.09;
+    }
+    this.block(figure, straw, [9, 0.8, 9], [6, -7, 38]);
+    this.lump(figure, straw, 13, [0, -1, 70], [1, 0.95, 1]);
+    this.eyes(figure, 2.7, 5, -12.4, 73);
+    this.lump(figure, red, 2.6, [0, -14, 68]);
+    const smile = new THREE.Mesh(
+      new THREE.TorusGeometry(5.4, 0.7, 6, 14, Math.PI),
+      this.material("#3a2418", 0, 0.7),
+    );
+    smile.rotation.set(-Math.PI / 2, 0, Math.PI);
+    smile.position.set(0, -12.6, 66);
+    figure.add(smile);
+    const brim = this.cylinder(22, 2.4, hat);
+    brim.position.set(0, 4, 81);
+    brim.rotation.x = -0.3;
+    const crown = this.cylinder(12, 16, hat, 9.5);
+    crown.position.set(0, 4, 82);
+    crown.rotation.x = -0.3;
+    const band = this.cylinder(12.4, 4, red);
+    band.position.set(0, 4, 83);
+    band.rotation.x = -0.3;
+    figure.add(brim, crown, band);
+    const flower = this.lump(figure, this.material("#ffd24a", 0, 0.5), 3, [9, -7, 88]);
+    flower.scale.setScalar(0.9);
+    // He leans back to look up at the player.
+    figure.rotation.x = -0.34;
+    figure.scale.setScalar(z);
+    group.add(figure);
+  }
+  /** A tin bucket full of soil and curious worms. */
+  private bucket(group: THREE.Group, tin: THREE.MeshStandardMaterial, w: number, h: number): void {
+    tin.metalness = 0.6;
+    const r = w / 2;
+    const body = this.cylinder(r * 0.74, h, tin, r);
+    group.add(body);
+    for (const [z, q] of [
+      [h, 1],
+      [h * 0.3, 0.82],
+      [h * 0.68, 0.92],
+    ] as const) {
+      const hoop = new THREE.Mesh(new THREE.TorusGeometry(r * q, 1.1, 8, 32), tin);
+      hoop.position.z = z;
+      group.add(hoop);
+    }
+    const soil = this.cylinder(r * 0.94, 1.6, this.material("#5a3a24", 0, 1));
+    soil.position.z = h - 2.4;
+    group.add(soil);
+    const pink = this.material("#f09a94", 0, 0.45);
+    for (const [x, y, lean, tall] of [
+      [-r * 0.42, 0, -0.4, 13],
+      [r * 0.3, -r * 0.25, 0.35, 16],
+      [r * 0.05, r * 0.36, 0.05, 11],
+    ] as const) {
+      const curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(x, y, h - 3),
+        new THREE.Vector3(x + lean * 5, y, h + tall * 0.4),
+        new THREE.Vector3(x + lean * 1, y - 2, h + tall * 0.75),
+        new THREE.Vector3(x + lean * 12, y - 4, h + tall),
+      ]);
+      const worm = new THREE.Mesh(new THREE.TubeGeometry(curve, 14, 2.3, 8), pink);
+      worm.castShadow = true;
+      group.add(worm);
+      const head = new THREE.Group();
+      head.position.set(x + lean * 12, y - 4, h + tall);
+      this.lump(head, pink, 3.2, [0, 0, 0]);
+      this.eyes(head, 1.2, 1.3, -2.4, 1.4);
+      group.add(head);
+    }
+    const grip = new THREE.Mesh(new THREE.TorusGeometry(r, 0.9, 6, 24, Math.PI), tin);
+    grip.rotation.set(Math.PI / 2 - 1.15, 0, 0);
+    grip.position.z = h;
+    group.add(grip);
+  }
+
+  /** A big dinosaur mother with an apron. Her mouth opens while the lamp is on. */
+  private rex(
+    group: THREE.Group,
+    skin: THREE.MeshStandardMaterial,
+    h: number,
+    lamp: string | undefined,
+  ): void {
+    const z = h / 120;
+    const f = new THREE.Group();
+    const belly = this.material("#ffe9c4", 0, 0.6);
+    const spot = this.material(this.look?.colors.accent ?? "#ff7a59", 0, 0.6);
+    const white = this.material("#fffdf4", 0, 0.3);
+    this.lump(f, skin, 27, [0, 4, 34], [1, 0.85, 1.15]);
+    this.lump(f, belly, 21, [0, -7, 32], [0.9, 0.75, 1.1]);
+    this.lump(f, skin, 17, [0, 0, 66], [1, 0.9, 1.3]);
+    // An apron with a pocket, tied round the neck.
+    this.block(f, white, [30, 1.6, 30], [0, -24, 32]);
+    this.block(f, spot, [14, 1.8, 10], [0, -25, 28]);
+    for (const side of [-1, 1]) {
+      this.lump(f, skin, 11, [side * 20, -4, 10], [0.9, 1.5, 0.8]);
+      const arm = this.lump(f, skin, 6, [side * 20, -18, 48], [0.8, 1.6, 0.8]);
+      arm.rotation.x = 0.4;
+      for (const k of [-1, 0, 1]) this.lump(f, white, 1.8, [side * 20 + k * 5, -20, 6]);
+    }
+    const head = new THREE.Group();
+    head.position.set(0, -2, 84);
+    this.lump(head, skin, 19, [0, 4, 10], [1, 1, 0.86]);
+    this.lump(head, skin, 16, [0, -17, 8], [1, 1.15, 0.66]);
+    for (const side of [-1, 1]) {
+      this.lump(head, this.material("#5a3540", 0, 0.6), 1.7, [side * 5, -34, 11]);
+      this.lump(head, skin, 7.4, [side * 9, -6, 22]);
+    }
+    this.eyes(head, 5.6, 9, -10.6, 24);
+    // Curlers and a bow: she was on her way to bed.
+    for (const x of [-10, 0, 10]) {
+      const curler = this.cylinder(4, 13, this.material("#e88ab8", 0, 0.5));
+      curler.rotation.y = Math.PI / 2;
+      curler.position.set(x - 6.5, 9, 28 - Math.abs(x) * 0.3);
+      head.add(curler);
+    }
+    for (let k = 0; k < 6; k++) {
+      this.lump(
+        head,
+        white,
+        2.2,
+        [-11 + k * 4.4, -29 + Math.abs(k - 2.5) * 2.2, 0],
+        [0.8, 0.8, 1.5],
+      );
+    }
+    const jaw = new THREE.Group();
+    jaw.position.set(0, 0, 2);
+    this.lump(jaw, skin, 14, [0, -15, -5], [1, 1.2, 0.42]);
+    this.lump(jaw, this.material("#c0405a", 0, 0.5), 9, [0, -15, -1.6], [1, 1.3, 0.3]);
+    for (let k = 0; k < 5; k++) {
+      this.lump(jaw, white, 1.9, [-9 + k * 4.5, -27 + Math.abs(k - 2) * 2.4, 0], [0.8, 0.8, 1.4]);
+    }
+    head.add(moving(jaw));
+    f.add(head);
+    const tail = this.lump(f, skin, 12, [16, 26, 14], [1.6, 1, 0.7]);
+    tail.rotation.z = 0.5;
+    for (const [x, y, s] of [
+      [-16, 14, 58],
+      [14, 14, 74],
+      [-20, 8, 36],
+    ] as const) {
+      this.lump(f, spot, 5, [x, y, s], [1, 1, 1]);
+    }
+    f.scale.setScalar(z);
+    group.add(f);
+    let open = 0;
+    this.updaters.push((_, time) => {
+      const eats = lamp !== undefined && (this.modes.get(lamp) ?? "off") !== "off";
+      const goal = eats ? 0.32 + 0.3 * Math.sin(time * 13) : 0.12;
+      open += (goal - open) * 0.3;
+      jaw.rotation.x = open;
+    });
+  }
+  /** A pedal car with a horn and a small driver. */
+  private pedalCar(
+    group: THREE.Group,
+    paint: THREE.MeshStandardMaterial,
+    w: number,
+    l: number,
+    h: number,
+  ): void {
+    const dark = this.material("#2a2630", 0, 0.6);
+    const chrome = this.material("#e8edf0", 0.9, 0.2);
+    const cream = this.material("#fff2d4", 0, 0.5);
+    this.block(group, paint, [w * 0.72, l * 0.92, h * 0.42], [0, 0, h * 0.42]);
+    this.lump(group, paint, w * 0.36, [0, -l * 0.42, h * 0.42], [1, 0.7, h * 0.0165]);
+    this.block(group, dark, [w * 0.5, l * 0.36, 2], [0, l * 0.12, h * 0.64]);
+    for (const x of [-1, 1]) {
+      for (const y of [-0.3, 0.32]) {
+        const wheel = this.cylinder(h * 0.32, 6, dark);
+        wheel.rotation.y = Math.PI / 2;
+        wheel.position.set(x * w * 0.4 - 3, y * l, h * 0.3);
+        const hub = this.cylinder(h * 0.15, 7, chrome);
+        hub.rotation.y = Math.PI / 2;
+        hub.position.set(x * w * 0.4 - 3.5, y * l, h * 0.3);
+        group.add(wheel, hub);
+      }
+      this.lump(group, this.material("#ffe9a0", 0, 0.2), 3.6, [x * w * 0.22, -l * 0.6, h * 0.55]);
+    }
+    this.block(group, chrome, [w * 0.78, 3, 3.4], [0, -l * 0.66, h * 0.26]);
+    this.block(group, cream, [w * 0.1, l * 0.5, 0.8], [0, -l * 0.24, h * 0.64]);
+    const baby = this.material("#7cc27a", 0, 0.6);
+    this.lump(group, baby, 10, [0, l * 0.14, h * 0.85]);
+    this.lump(group, baby, 8.4, [0, l * 0.04, h * 1.22], [1, 1.1, 0.9]);
+    this.eyes(group, 2.5, 4, -l * 0.06, h * 1.36);
+    const wheel = new THREE.Mesh(new THREE.TorusGeometry(6, 1.1, 8, 20), dark);
+    wheel.position.set(0, -l * 0.1, h * 0.82);
+    wheel.rotation.x = 1.1;
+    group.add(wheel);
+  }
+  /** Four big wooden blocks, not very straight. */
+  private toyBlocks(
+    group: THREE.Group,
+    first: THREE.MeshStandardMaterial,
+    w: number,
+    h: number,
+  ): void {
+    const paints = [
+      first,
+      ...["#4fb0a0", "#ff7a59", "#8f6cc8"].map((c) => this.material(c, 0, 0.5)),
+    ];
+    const face = this.material("#fff6e0", 0, 0.5);
+    const size = h / 4;
+    const s = Math.min(size, w * 0.62);
+    paints.forEach((paint, i) => {
+      const cube = new THREE.Group();
+      this.block(cube, paint, [s, s, size * 0.97], [0, 0, 0]);
+      this.block(cube, face, [s * 0.7, 1, size * 0.68], [0, -s / 2, 0]);
+      this.block(cube, face, [1, s * 0.7, size * 0.68], [s / 2, 0, 0]);
+      const mark =
+        i % 2 === 0
+          ? this.lump(cube, paint, s * 0.2, [0, -s / 2 - 0.4, 0], [1, 0.2, 1])
+          : this.block(cube, paint, [s * 0.34, 1.4, s * 0.34], [0, -s / 2 - 0.3, 0]);
+      if (i === 1) mark.rotation.y = Math.PI / 4;
+      cube.position.set([0, 3, -2, 2][i] ?? 0, 0, size * (i + 0.5));
+      cube.rotation.z = [0.1, -0.22, 0.3, -0.1][i] ?? 0;
+      group.add(cube);
+    });
+  }
+  /** Three small dinosaurs side by side, looking over the edge. */
+  private babies(group: THREE.Group, first: THREE.MeshStandardMaterial, h: number): void {
+    const paints = [first, this.material("#ffb84a", 0, 0.6), this.material("#8f9ae0", 0, 0.6)];
+    const belly = this.material("#fff0d0", 0, 0.6);
+    paints.forEach((paint, i) => {
+      const f = new THREE.Group();
+      this.lump(f, paint, 11, [0, 0, 11], [0.9, 0.85, 1.1]);
+      this.lump(f, belly, 8, [0, -4, 10], [0.85, 0.8, 1]);
+      this.lump(f, paint, 9.4, [0, -1, 27], [1, 1, 0.92]);
+      this.lump(f, paint, 6.4, [0, -9, 25], [1, 0.9, 0.7]);
+      this.eyes(f, 2.8, 4, -8.4, 31);
+      for (let k = 0; k < 3; k++)
+        this.lump(f, belly, 2.4, [0, 4 + k * 2, 35 - k * 7], [0.6, 1, 1.2]);
+      for (const side of [-1, 1]) this.lump(f, paint, 3.4, [side * 9, -6, 15], [0.8, 1.4, 0.8]);
+      f.position.x = (i - 1) * 21;
+      f.position.z = i === 1 ? 4 : 0;
+      f.rotation.z = (1 - i) * 0.24;
+      f.scale.setScalar(h / 38);
+      group.add(f);
+    });
+  }
+
+  /** A mole that pushes a heap of soil along its groove and peeps out of it. */
+  private mole(part: PartOf<"roamer">): void {
+    const soil = this.material("#6a452c", 0, 0.95);
+    for (let i = 1; i < part.path.length; i++) {
+      const a = part.path[i - 1];
+      const b = part.path[i];
+      if (a && b) this.add(this.bar(a, b, 5, 0.6, this.material("#3a2618", 0, 1)));
+    }
+    const heap = new THREE.Group();
+    const r = part.radius;
+    const mound = new THREE.Mesh(new THREE.SphereGeometry(r * 1.45, 20, 12), soil);
+    mound.scale.z = 0.42;
+    heap.add(mound);
+    for (let k = 0; k < 9; k++) {
+      const crumb = new THREE.Mesh(new THREE.IcosahedronGeometry(2 + (k % 3), 0), soil);
+      const a = (k / 9) * Math.PI * 2;
+      crumb.position.set(Math.cos(a) * r * 1.4, Math.sin(a) * r * 1.4, 1.5);
+      heap.add(crumb);
+    }
+    const mole = new THREE.Group();
+    const fur = this.material(this.look?.parts?.[part.id] ?? part.color ?? "#4a4058", 0, 0.8);
+    const pink = this.material("#f0a0a0", 0, 0.5);
+    const ball = (size: number, x: number, y: number, z: number, m: THREE.Material, flat = 1) => {
+      const s = new THREE.Mesh(new THREE.SphereGeometry(size, 18, 14), m);
+      s.position.set(x, y, z);
+      s.scale.y = flat;
+      s.castShadow = true;
+      mole.add(s);
+      return s;
+    };
+    ball(r, 0, 0, 14, fur);
+    ball(r * 0.94, 0, 0, 24, fur);
+    ball(r * 0.5, 0, -r * 0.78, 24, fur);
+    ball(3.2, 0, -r * 1.24, 25, pink);
+    for (const side of [-1, 1]) {
+      ball(4.4, side * 5, -r * 0.7, 30, this.material("#ffffff", 0, 0.3));
+      ball(2.2, side * 5, -r * 0.98, 30, this.material("#141018", 0, 0.2));
+      const paw = ball(5, side * (r + 1), -5, 12, pink, 0.6);
+      paw.scale.x = 0.8;
+    }
+    ball(2.6, 0, -r * 0.98, 18.5, this.material("#fff8e8", 0, 0.3), 0.6);
+    heap.add(mole);
+    this.add(moving(heap));
+    let duck = 1;
+    this.updaters.push((s, time) => {
+      duck += ((s[part.id] ?? 1) - duck) * 0.3;
+      heap.position.set(s[`${part.id}.x`] ?? 0, s[`${part.id}.y`] ?? 0, 0);
+      mole.position.z = -40 * duck;
+      mole.visible = duck < 0.97;
+      mole.rotation.z = Math.sin(time * 3.1) * 0.22;
     });
   }
   /** A door sign that swings out across a lane. */
@@ -997,6 +1434,13 @@ export class TableView {
     else if (part.shape === "stairs") this.stairs(group, main, w, l, h);
     else if (part.shape === "kettle") this.kettle(group, main, w, h);
     else if (part.shape === "butler") this.butler(group, main, h);
+    else if (part.shape === "shed") this.shed(group, main, w, l, h);
+    else if (part.shape === "scarecrow") this.scarecrow(group, main, h);
+    else if (part.shape === "bucket") this.bucket(group, main, w, h);
+    else if (part.shape === "rex") this.rex(group, main, h, part.shakeWith);
+    else if (part.shape === "pedalCar") this.pedalCar(group, main, w, l, h);
+    else if (part.shape === "blocks") this.toyBlocks(group, main, w, h);
+    else if (part.shape === "babies") this.babies(group, main, h);
     else this.figure(group, main, w, h);
     group.position.set(...part.pos);
     group.rotation.z = (part.turn * Math.PI) / 180;
