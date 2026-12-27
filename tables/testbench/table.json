@@ -3,6 +3,7 @@
   "id": "testbench",
   "title": "Test Bench",
   "description": "Our own small table for tuning the physics.",
+  "descriptionSv": "Vårt eget lilla bord för att justera fysiken.",
   "era": "solidState",
   "playfield": { "width": 514, "length": 1067 },
   "theme": { "playfield": "#27424a", "playfieldEdge": "#13242b", "accent": "#ffb347", "cabinet": "#a5522d" },

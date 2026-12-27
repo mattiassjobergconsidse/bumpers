@@ -157,24 +157,39 @@ export class Sound {
   /** Silence while the game is paused; everything goes on where it stopped. */
   sleep(asleep: boolean): void {
     this.asleep = asleep;
+    this.applyVolumes();
     if (!this.context) return;
     if (asleep) void this.context.suspend();
     else void this.context.resume();
   }
   /** A short taste of the volumes while the game is paused. */
   preview(): void {
+    this.wake(1600, () => {
+      this.noise("bumper", 0.6, 0);
+      this.play("shot");
+    });
+  }
+  /** One machine noise for the menus, without waking the music. */
+  tick(noise: "flipper" | "target"): void {
+    this.wake(350, () => {
+      if (this.music) this.music.gain.value = 0;
+      this.noise(noise, noise === "flipper" ? 0.5 : 0.35, 0);
+    });
+  }
+  private wake(ms: number, run: () => void): void {
     this.unlock();
     if (!this.context || !this.asleep) return;
     void this.context.resume().then(() => {
+      if (!this.asleep) return;
+      this.applyVolumes();
       this.asleep = false;
-      this.noise("bumper", 0.6, 0);
-      this.play("shot");
+      run();
       this.asleep = true;
     });
     clearTimeout(this.tasting);
     this.tasting = setTimeout(() => {
       if (this.asleep) void this.context?.suspend();
-    }, 1600);
+    }, ms);
   }
   setVolumes(effects: number, music: number, muted: boolean): void {
     this.volumes = { effects, music, muted };

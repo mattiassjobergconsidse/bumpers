@@ -3,6 +3,7 @@
   "id": "saucer-siege",
   "title": "Saucer Siege",
   "description": "Saucers over the city. Hold them off.",
+  "descriptionSv": "Tefat över staden. Håll dem borta.",
   "era": "dmd",
   "playfield": {"width": 514, "length": 1168},
   "theme": {"playfield": "#3b3f6b", "playfieldEdge": "#17182e", "accent": "#ffc145", "cabinet": "#6a43b8"},

@@ -43,6 +43,7 @@ body {
   border-radius: 6px;
   background: #0d0603;
   pointer-events: none;
+  z-index: 2;
 }
 button,
 select,
@@ -93,132 +94,523 @@ button:hover {
     bottom: calc(max(14px, env(safe-area-inset-bottom)) + 56px);
   }
 }
+/* ---------------------------------------------------------------- menus */
 #menu {
+  --steel: linear-gradient(#f4f6f7, #b9c0c6 18%, #7b848c 52%, #a9b1b8 60%, #596169);
+  --card: #f3ead3;
+  --card-ink: #2a2118;
   position: fixed;
   inset: 0;
-  overflow: auto;
+  overflow: hidden auto;
+  padding-top: calc(max(10px, env(safe-area-inset-top)) + min(115px, 25vw - 5px) + 14px);
+}
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.alert {
+  margin: 0;
+  color: #ffb4a0;
+}
+/* The start menu: a dark arcade with one machine switched on. */
+.start {
+  display: grid;
+  grid-template-rows: minmax(230px, 1fr) auto auto auto;
+  justify-items: center;
+  gap: 10px;
+  padding-inline: 12px;
+  padding-bottom: max(14px, env(safe-area-inset-bottom));
+  background: #07090c;
+}
+.glow {
+  position: fixed;
+  inset: -12%;
+  z-index: -1;
+  background: center / cover;
+  filter: blur(70px) saturate(1.3) brightness(0.42);
+}
+.hall {
+  /* Size of the machine in the middle; everything else follows. */
+  --w: min(70vw, (100dvh - 385px) / 1.25, 620px);
+  align-self: center;
+  position: relative;
   display: grid;
   place-items: center;
-  padding: 24px 16px;
-  background: #07090cb8;
+  width: 100%;
+  height: calc(var(--w) * 1.25);
+  perspective: calc(var(--w) * 2.6);
 }
-.panel {
-  width: min(620px, 100%);
-  padding: 24px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--panel);
+.machine {
+  position: absolute;
+  top: 0;
+  width: var(--w);
+  cursor: pointer;
 }
-.panel h1 {
-  margin: 0 0 4px;
-  font-size: 2rem;
-  letter-spacing: -0.02em;
+.glass {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 25 / 14;
+  border: calc(var(--w) * 0.014) solid #14171b;
+  border-radius: 6px 6px 0 0;
+  outline: 2px solid #8b949c;
+  background: #101720;
 }
-.panel h2 {
-  margin: 22px 0 8px;
-  font-size: 1rem;
+.glass img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
-.panel p {
+.glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, #ffffff30, #ffffff08 32%, transparent 33%);
+}
+.plain {
+  padding: 12px;
+  color: #9fb4c6;
+  font-size: calc(var(--w) * 0.09);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.middle .glass {
+  box-shadow: 0 0 50px #ffd9a03d;
+}
+.left,
+.right {
+  top: calc(var(--w) * 0.06);
+  filter: brightness(0.34) saturate(0.7);
+  transition: filter 0.2s;
+}
+.left {
+  transform: translateX(-88%) rotateY(32deg) scale(0.82);
+}
+.right {
+  transform: translateX(88%) rotateY(-32deg) scale(0.82);
+}
+.left:hover,
+.right:hover {
+  filter: brightness(0.6);
+}
+.bed {
+  width: 100%;
+  height: calc(var(--w) * 0.68);
+  perspective: calc(var(--w) * 6.4);
+  perspective-origin: 50% -30%;
+}
+.field {
+  width: 100%;
+  aspect-ratio: 514 / 930;
+  overflow: hidden;
+  border: solid #20252b;
+  border-width: 0 calc(var(--w) * 0.022);
+  background: linear-gradient(#27423a, #1b2f2a);
+  box-shadow: 0 0 0 2px #8b949c;
+  transform: rotateX(75deg);
+  transform-origin: top;
+}
+.field img {
+  width: 100%;
+}
+.fromLeft .middle {
+  animation: fromLeft 0.22s ease-out;
+}
+.fromRight .middle {
+  animation: fromRight 0.22s ease-out;
+}
+@keyframes fromLeft {
+  from {
+    transform: translateX(-40%) scale(0.86);
+    filter: brightness(0.4);
+  }
+}
+@keyframes fromRight {
+  from {
+    transform: translateX(40%) scale(0.86);
+    filter: brightness(0.4);
+  }
+}
+.info {
+  min-height: 58px;
+  text-align: center;
+}
+.info h2 {
   margin: 0;
+  font-size: 1.45rem;
+  line-height: 1.2;
+}
+.info p {
+  margin: 2px 0 0;
+  color: #c3cbd3;
+}
+/* The metal bar in front, with the flipper buttons and the start button. */
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(560px, 100%);
+  padding: 10px 18px;
+  border-radius: 14px;
+  background: var(--steel);
+  box-shadow:
+    inset 0 1px #fff,
+    0 8px 22px #000a;
+}
+.flip,
+.go {
+  border: 0;
+  border-radius: 50%;
+  touch-action: manipulation;
+}
+.flip {
+  color: #fff;
+  font-size: 1.7rem;
+  line-height: 1;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  background: radial-gradient(circle at 38% 30%, #ff8d7a, #d5281d 45%, #8a0f0b);
+  box-shadow:
+    0 0 0 5px #30353a,
+    0 0 0 7px #d5dbe0,
+    0 5px 8px #0008;
+}
+.flip:hover {
+  background: radial-gradient(circle at 38% 30%, #ffb0a2, #ea3a2d 45%, #9c1410);
+}
+.flip:active {
+  transform: scale(0.92);
+}
+.go {
+  min-width: 170px;
+  min-height: 62px;
+  padding: 0 26px;
+  border-radius: 31px;
+  background: radial-gradient(ellipse at 50% 20%, #fff3b8, #ffc928 55%, #e08d00);
+  color: #2b1800;
+  font-size: 1.3rem;
+  font-weight: 800;
+  box-shadow:
+    0 0 0 5px #30353a,
+    0 0 0 7px #d5dbe0,
+    0 0 26px #ffcf40b0;
+  animation: lit 1.8s ease-in-out infinite;
+}
+.go:hover {
+  background: radial-gradient(ellipse at 50% 20%, #fffbe2, #ffd84f 55%, #f0a012);
+}
+@keyframes lit {
+  50% {
+    box-shadow:
+      0 0 0 5px #30353a,
+      0 0 0 7px #d5dbe0,
+      0 0 8px #ffcf4050;
+    filter: brightness(0.86);
+  }
+}
+.bar :focus-visible,
+.card :focus-visible {
+  outline-color: #1457c8;
+  outline-offset: 8px;
+}
+.card :focus-visible {
+  outline-offset: 2px;
+}
+.deck {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.deck button {
+  border-color: #ffffff38;
+  background: #0b0e12b8;
+}
+.deck button:hover {
+  background: #232b33;
+}
+/* The pause menu: lamps on the apron. */
+.paused {
+  display: grid;
+  place-items: center;
+  padding-inline: 16px;
+  padding-bottom: 20px;
+  background: #05070ab0;
+}
+.plate {
+  width: min(400px, 100%);
+  padding: 20px 22px 22px;
+  border: 3px solid #0b0d10;
+  border-radius: 18px;
+  outline: 2px solid #aab3ba;
+  background:
+    radial-gradient(circle at 14px 14px, #dfe5ea 0 3px, #555d65 3.5px 5px, transparent 5.5px),
+    radial-gradient(
+      circle at calc(100% - 14px) 14px,
+      #dfe5ea 0 3px,
+      #555d65 3.5px 5px,
+      transparent 5.5px
+    ),
+    linear-gradient(#262c33, #14181c);
+  box-shadow: 0 18px 50px #000c;
+}
+.plate h1 {
+  margin: 0;
+  text-align: center;
+  font-size: 1.7rem;
+  line-height: 1.15;
+}
+.where {
+  margin: 2px 0 0;
+  text-align: center;
   color: var(--muted);
 }
-.tables {
+.inserts {
   display: grid;
-  gap: 10px;
-  margin-top: 18px;
+  gap: 8px;
+  margin-top: 16px;
 }
-.tables button {
+.inserts button {
   display: flex;
-  justify-content: space-between;
   align-items: center;
   gap: 16px;
-  padding: 14px 16px;
+  min-height: 50px;
+  padding: 6px 16px 6px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: #0c0f13;
   text-align: left;
+  font-weight: 600;
 }
-.tables strong {
+/* An arrow-shaped lamp, dark until the row is chosen. */
+.inserts button::before {
+  content: "";
+  flex: none;
+  width: 24px;
+  height: 26px;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  background: radial-gradient(circle at 34% 50%, #7a3a16, #4a210c);
+}
+.inserts button:hover,
+.inserts button:focus-visible,
+.inserts [aria-expanded="true"] {
+  background: #1f262d;
+  outline: 2px solid var(--amber);
+  outline-offset: 0;
+}
+.inserts button:hover::before,
+.inserts button:focus-visible::before,
+.inserts [aria-expanded="true"]::before {
+  background: radial-gradient(circle at 34% 50%, #fff6cf, #ffb52e 55%, #ff8a1f);
+}
+.inserts .main {
+  min-height: 58px;
+  font-size: 1.15rem;
+}
+.inserts .sure {
+  background: #5a1510;
+}
+/* Cards, printed like the instructions on a machine. */
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: 16px;
+  background: #05070ab8;
+}
+.card {
+  width: min(520px, 100%);
+  padding: 22px 24px 20px;
+  border-radius: 6px;
+  outline: 2px solid #b3271c;
+  outline-offset: -9px;
+  background: var(--card);
+  color: var(--card-ink);
+  color-scheme: light;
+  box-shadow: 0 18px 50px #000c;
+}
+.card h2 {
+  margin: 4px 0 12px;
+  text-align: center;
+  color: #a31f15;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+.card p {
+  margin: 12px 4px 0;
+}
+.card .where {
+  margin: -10px 0 10px;
+  color: #6a5a45;
+}
+.card button,
+.card select {
+  border-color: #9c8a6a;
+  background: #fffaf0;
+  color: inherit;
+}
+.card button:hover {
+  background: #ffefc9;
+}
+.card .done {
   display: block;
+  min-width: 140px;
+  margin: 18px auto 0;
+  border-color: #7c150d;
+  background: #a31f15;
+  color: #fff;
+  font-weight: 700;
+}
+.card .done:hover {
+  background: #c02c20;
+}
+.ranking {
+  margin: 0 auto;
+  width: fit-content;
+  padding-left: 2.2em;
   font-size: 1.1rem;
-}
-.tables span {
-  color: var(--muted);
-}
-.tables .best {
-  color: var(--amber);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+}
+.ranking li {
+  padding: 3px 0 3px 10px;
+}
+.ranking li:first-child {
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+.ranking li::marker {
+  color: #a31f15;
+  font-weight: 700;
+}
+.keys {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 16px;
+  align-items: center;
+  margin: 0 4px;
+}
+.keys dt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: 190px;
+}
+.keys dd {
+  margin: 0;
+}
+kbd {
+  min-width: 28px;
+  padding: 2px 7px;
+  border: 1px solid #9c8a6a;
+  border-bottom-width: 3px;
+  border-radius: 5px;
+  background: #fffaf0;
+  text-align: center;
+  font:
+    600 0.9rem system-ui,
+    sans-serif;
 }
 .looks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
   gap: 10px;
 }
 .looks button {
   display: grid;
   gap: 8px;
-  padding: 8px;
-  text-align: left;
+  padding: 7px;
+  text-align: center;
+  font-weight: 600;
 }
 .looks button[aria-checked="true"] {
-  border-color: var(--amber);
-  box-shadow: 0 0 0 1px var(--amber);
+  border-color: #a31f15;
+  box-shadow: 0 0 0 2px #a31f15;
 }
 .looks img {
   width: 100%;
   aspect-ratio: 25 / 14;
-  border-radius: 5px;
-}
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 18px;
-}
-.primary {
-  border-color: transparent;
-  background: var(--amber);
-  color: #1b0d02;
-  font-weight: 700;
-}
-.primary:hover {
-  background: #ffb066;
-}
-.keys {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 5px 16px;
-  margin: 0;
-}
-.keys dt {
-  color: var(--ink);
-  font-weight: 600;
-}
-.keys dd {
-  margin: 0;
-  color: var(--muted);
+  border-radius: 4px;
 }
 .settings {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 24px;
-  align-items: center;
+  accent-color: #a31f15;
 }
 .loudness {
-  display: flex;
+  display: grid;
+  grid-template-columns: 170px 1fr;
   align-items: center;
   gap: 12px;
-  width: 100%;
-}
-.loudness label {
-  min-width: 130px;
 }
 .loudness input:disabled {
   opacity: 0.35;
 }
-.settings label {
+.switch,
+.language {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   min-height: 44px;
+  margin: 0 4px;
+}
+.switch input {
+  width: 20px;
+  height: 20px;
+}
+.language {
+  justify-content: space-between;
+}
+.language select {
+  min-height: 40px;
+  padding: 4px 10px;
+  border: 1px solid #9c8a6a;
+  border-radius: 8px;
+}
+@media (max-width: 480px) {
+  .loudness {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .loudness > input {
+    margin: 0 4px 6px;
+  }
+  .go {
+    min-width: 140px;
+  }
+}
+/* Low windows, such as a phone lying down: machine left, buttons right. */
+@media (max-height: 560px) and (min-width: 600px) {
+  .start {
+    grid-template: 1fr auto auto 1fr / 1fr 1fr;
+    column-gap: 20px;
+  }
+  .hall {
+    --w: min(34vw, (100dvh - 150px) / 1.25);
+    grid-area: 1 / 1 / 5 / 2;
+  }
+  .left,
+  .right {
+    display: none;
+  }
+  .info {
+    align-self: end;
+  }
+}
+.calm .bar .go,
+.calm .hall .middle {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .go,
+  .hall .middle {
+    animation: none;
+  }
 }
 #tuning {
   position: fixed;

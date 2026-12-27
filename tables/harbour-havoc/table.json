@@ -3,6 +3,7 @@
  "id": "harbour-havoc",
  "title": "Harbour Havoc",
  "description": "A giant crab defends its harbour.",
+ "descriptionSv": "En jättekrabba försvarar sin hamn.",
  "era": "video",
  "playfield": {
   "width": 514,

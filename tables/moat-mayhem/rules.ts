@@ -30,13 +30,13 @@ const STEPS: Record<Shot, readonly [string, string, string]> = {
   loopR: ["SNAIL RACE", "NECK AND NECK", "YOUR SNAIL WINS"],
 };
 const THROWS = ["CABBAGE", "CHEESE", "BEEHIVE", "BATHTUB"] as const;
-const BARONS = [
-  "BARON BOAR",
-  "COUNT WEASEL",
-  "DUKE BADGER",
-  "LADY STOAT",
-  "EARL HAMSTER",
-  "KING HOG",
+const KNIGHTS = [
+  "SIR TUSK",
+  "SIR WEASEL",
+  "SIR BADGER",
+  "DAME STOAT",
+  "SIR HAMSTER",
+  "LORD HOG",
 ] as const;
 /** Hits for the drawbridge and for the portcullis, castle by castle. */
 const BRIDGE = [2, 3, 3, 4, 4, 5] as const;
@@ -155,7 +155,7 @@ function gateHit(c: C): void {
 /** One blow against the castle, by ball or by flying food. */
 function castleHit(c: C): void {
   const s = c.state;
-  const i = Math.min(s.castles, BARONS.length - 1);
+  const i = Math.min(s.castles, KNIGHTS.length - 1);
   const need = (s.stage === "bridge" ? BRIDGE : GATE)[i] ?? 1;
   c.after("castleHit", 700);
   s.hits++;
@@ -191,7 +191,7 @@ function castleHole(c: C): void {
     return;
   }
   if (s.stage !== "open") return;
-  const name = BARONS[Math.min(s.castles, BARONS.length - 1)] ?? "";
+  const name = KNIGHTS[Math.min(s.castles, KNIGHTS.length - 1)] ?? "";
   s.castles++;
   s.stage = "fallen";
   s.hits = 0;
@@ -401,7 +401,7 @@ function advice(c: C): void {
       return ["THE OWL SAYS", "SIDE LANES ARE SAFE"];
     },
     () => {
-      s.jetValue += 100_000;
+      s.jetValue = 200_000;
       return ["THE OWL SAYS", "BIGGER BUMPERS"];
     },
   ];
@@ -500,7 +500,7 @@ function crownHit(c: C): void {
   s.crownLeft--;
   c.after("castleHit", 700);
   if (s.crownLeft > 0) {
-    c.say("KING HOG WOBBLES", `${short(c.score(30 * M))}  ${s.crownLeft} MORE`, 2500);
+    c.say("LORD HOG WOBBLES", `${short(c.score(30 * M))}  ${s.crownLeft} MORE`, 2500);
     c.sound("explosion");
     return;
   }
@@ -544,13 +544,13 @@ function turnLanes(c: C, by: number): void {
   const old = c.state.lanes;
   c.state.lanes = old.map((_, i) => old[(i - by + 4) % 4] ?? false);
 }
-/** R-JETS: every 25 hits raise the value of the bumpers. */
+/** R-JETS: every 40 hits give a prize and raise the value a little. */
 function jet(c: C): void {
   const s = c.state;
   c.score(s.jetValue);
   c.sound("bumper");
-  if (++s.jets % 25 !== 0) return;
-  s.jetValue += 100_000;
+  if (++s.jets % 40 !== 0) return;
+  s.jetValue = Math.min(200_000, s.jetValue + 25_000);
   c.say("KITCHEN IS COOKING", short(c.score(5 * M)));
 }
 const armed = (id: string) => (c: C) => c.after(id, 2500);
@@ -580,7 +580,7 @@ export default defineRules<State>({
     lanes: [false, false, false, false],
     saver: false,
     jets: 0,
-    jetValue: 100_000,
+    jetValue: 50_000,
     extraLit: 0,
     extraGiven: [],
     combo: 0,
@@ -681,7 +681,7 @@ export default defineRules<State>({
       s.stage = "bridge";
       settle(c);
       if (finalReady(s)) return;
-      c.say("NEXT CASTLE", BARONS[Math.min(s.castles, BARONS.length - 1)] ?? "", 2000);
+      c.say("NEXT CASTLE", KNIGHTS[Math.min(s.castles, KNIGHTS.length - 1)] ?? "", 2000);
     },
     "timer:crocsUp": (c) => {
       if (several(c.state)) return;
@@ -730,7 +730,7 @@ export default defineRules<State>({
     if (s.played.length === FEATS.length) return "FEAST AT THE OWL";
     if (s.lit.length > 0) return "MAYHEM AT THE OWL";
     if (s.crocsReady) return "CROCS AT THE OWL";
-    return BARONS[Math.min(s.castles, BARONS.length - 1)] ?? "";
+    return KNIGHTS[Math.min(s.castles, KNIGHTS.length - 1)] ?? "";
   },
   lamps: (c) => {
     const s = c.state;

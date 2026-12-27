@@ -304,6 +304,8 @@ export const tableSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/, "use lower-case letters, digits and hyphens"),
   title: z.string(),
   description: z.string().default(""),
+  /** The same in Swedish. */
+  descriptionSv: z.string().optional(),
   era: z.enum(["em", "solidState", "dmd", "video"]),
   playfield: z.object({ width: z.number().positive(), length: z.number().positive() }),
   ball: z.object({ diameter: z.number(), massG: z.number() }).default({ diameter: 27, massG: 80 }),

@@ -1,8 +1,10 @@
 # Moat Mayhem
 
-Working title. Six greedy barons sit in their castles behind a moat full of crocodiles. The farmers, a sleepy dragon and a catapult loaded with cheese are on your side.
+Six grumpy knights sit in their castles behind a moat full of crocodiles. The farmers, a sleepy dragon and a catapult loaded with cheese are on your side.
 
-**Status:** playable without artwork or music. Not yet played by hand.
+**Status:** playable with artwork in three looks; no music yet.
+
+**Looks:** illuminated manuscript (default), stained glass, tapestry.
 
 ## Shots, left to right
 
@@ -32,7 +34,7 @@ Two crocodiles pop up in front of the side door and the owl.
 | R-CROCS | Hit both green targets, then the owl. Two hits on each crocodile within 40 s |
 | R-OWL | Otherwise a surprise |
 | R-LANES | M-O-A-T raises the bonus and guards the side lanes once. The flippers move the letters |
-| R-JETS | Every 25 bumper hits score 5M and raise their value |
+| R-JETS | Every 40 bumper hits score 5M and raise their value a little (at most 200,000) |
 | R-CROWN | All five feats and four castles open the last castle: four balls, all four shots, then three hits on the castle for 200M |
 | Extra ball | Two castles, a super jackpot in the cellar, or a five-way combo |
 

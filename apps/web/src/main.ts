@@ -2,16 +2,15 @@ import { Sound } from "@bumpers/audio";
 import type { InputEdge, InputKey, Physics, TableLook } from "@bumpers/format";
 import { Game, STEPS_PER_SECOND } from "@bumpers/game";
 import { type CameraMode, TableView } from "@bumpers/render";
-import { format } from "@bumpers/rules";
 import { DotDisplay } from "./dotDisplay";
 import { HeldKeys } from "./heldKeys";
 import { type Language, setLanguage, t } from "./i18n";
+import { Menu } from "./menu";
 import { load, save } from "./store";
 import { type TableEntry, tables } from "./tables";
 import { buildTuning } from "./tuning";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-const menu = $("menu");
 const action = $<HTMLButtonElement>("action");
 const tuning = $("tuning");
 const display = new DotDisplay($<HTMLCanvasElement>("display"));
@@ -75,6 +74,7 @@ function changeLook(id: string): void {
   const { entry, game } = session;
   const look = game.module.looks.find((l) => l.id === id);
   save(`look.${entry.id}`, id);
+  save(`cover.${entry.id}`, look ? game.module.looks.indexOf(look) : 0);
   const view = makeView(game, look);
   for (const [lamp, mode] of Object.entries(game.rules.state.lamps)) view.setLamp(lamp, mode);
   view.setLights(game.rules.state.lights);
@@ -98,12 +98,14 @@ async function open(entry: TableEntry): Promise<void> {
     sound.setTable(entry.id, module.audio);
     held.releaseAll();
     queue = [];
+    save("table", entry.id);
+    save(`cover.${entry.id}`, look ? module.looks.indexOf(look) : 0);
     location.hash = `/table/${entry.id}`;
     resume();
     $("view").focus();
   } catch (error) {
     console.error(error);
-    showMenu(`${t("failed")}: ${error instanceof Error ? error.message : String(error)}`);
+    menu.show(`${t("failed")}: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 function pause(): void {
@@ -111,173 +113,79 @@ function pause(): void {
   paused = true;
   sound.sleep(true);
   held.releaseAll();
-  showMenu();
+  $("corner").hidden = true;
+  tuning.hidden = true;
+  menu.show();
 }
 function resume(): void {
   paused = false;
   sound.sleep(false);
-  menu.hidden = true;
+  menu.hide();
   $("corner").hidden = false;
   before = performance.now();
 }
 
-// ------------------------------------------------------------------ menu
+// ------------------------------------------------------------------ menus
 
-function element<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  text = "",
-  className = "",
-): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  e.textContent = text;
-  e.className = className;
-  return e;
-}
-function button(text: string, onClick: () => void, className = ""): HTMLButtonElement {
-  const b = element("button", text, className);
-  b.type = "button";
-  b.addEventListener("click", () => {
-    sound.unlock();
-    onClick();
-  });
-  return b;
-}
 function labels(): void {
   $("camera").textContent = t("camera");
   $("tune").textContent = t("tune");
   $("pause").textContent = t("pause");
 }
-
-function showMenu(error = ""): void {
-  const panel = element("div", "", "panel");
-  panel.append(element("h1", session ? t("paused") : "Bumpers"));
-  if (session) {
-    const row = element("div", "", "row");
-    row.append(button(t("resume"), resume, "primary"));
-    panel.append(row);
-    const { looks } = session.game.module;
-    if (looks.length > 1) {
-      const group = element("div", "", "looks");
-      group.setAttribute("role", "radiogroup");
-      group.setAttribute("aria-label", t("look"));
-      for (const look of looks) {
-        const chosen = look.id === session.look?.id;
-        const b = button("", () => {
-          changeLook(look.id);
-          showMenu();
-          document.querySelector<HTMLElement>('.looks [aria-checked="true"]')?.focus();
-        });
-        b.setAttribute("role", "radio");
-        b.setAttribute("aria-checked", String(chosen));
-        if (look.art.back) {
-          const image = element("img");
-          image.src = look.art.back;
-          image.alt = "";
-          b.append(image);
-        }
-        b.append(element("span", look.name[settings.language]));
-        group.append(b);
-      }
-      panel.append(element("h2", t("look")), group);
-    }
-    panel.append(element("h2", t("menu")));
-  } else panel.append(element("p", t("intro")));
-  if (error) {
-    const p = element("p", error);
-    p.setAttribute("role", "alert");
-    panel.append(p);
-  }
-  const list = element("div", "", "tables");
-  for (const entry of tables) {
-    const b = button("", () => void open(entry));
-    const text = element("span");
-    text.append(element("strong", entry.title), entry.description);
-    b.append(text);
-    const best = load<number[]>(`scores.${entry.id}`, [])[0];
-    if (best) b.append(element("span", `${t("highest")} ${format(best)}`, "best"));
-    list.append(b);
-  }
-  panel.append(list, element("h2", t("controls")));
-  const keys = element("dl", "", "keys");
-  for (const [k, text] of [
-    ["A L · ← → · Shift", t("kFlippers")],
-    ["Space · ↓", t("kLaunch")],
-    ["Enter", t("kStart")],
-    ["Z · X · ↑", t("kNudge")],
-    ["C · T · M · Esc", t("kOther")],
-  ] as const) {
-    keys.append(element("dt", k), element("dd", text));
-  }
-  panel.append(keys, element("p", t("touch")), element("h2", t("settings")));
-  const box = element("div", "", "settings");
-  /** A switch and a volume for one kind of sound. */
-  const loudness = (text: string, on: "effectsOn" | "musicOn", key: "volume" | "music") => {
-    const row = element("div");
-    row.className = "loudness";
-    const label = element("label");
-    const input = element("input");
-    input.type = "checkbox";
-    input.checked = settings[on];
-    label.append(input, text);
-    const range = element("input");
-    Object.assign(range, { type: "range", min: 0, max: 1, step: 0.05, value: settings[key] });
-    range.setAttribute("aria-label", `${text}: ${t("level")}`);
-    range.disabled = !settings[on];
-    input.addEventListener("change", () => {
-      settings[on] = input.checked;
-      range.disabled = !input.checked;
-      volumes();
-      saveSettings();
-      sound.preview();
-    });
-    range.addEventListener("input", () => {
-      settings[key] = Number(range.value);
-      volumes();
-      saveSettings();
-    });
-    range.addEventListener("change", () => sound.preview());
-    row.append(label, range);
-    return row;
-  };
-  const check = (text: string, key: "calm" | "quality" | "muted") => {
-    const label = element("label");
-    const input = element("input");
-    input.type = "checkbox";
-    input.checked = settings[key];
-    input.addEventListener("change", () => {
-      settings[key] = input.checked;
-      if (session) session.view.reducedMotion = settings.calm;
-      volumes();
-      saveSettings();
-    });
-    label.append(input, text);
-    return label;
-  };
-  const language = element("label", t("language"));
-  const select = element("select");
-  select.add(new Option("Svenska", "sv"));
-  select.add(new Option("English", "en"));
-  select.value = settings.language;
-  select.addEventListener("change", () => {
-    settings.language = select.value as Language;
-    setLanguage(settings.language);
+/** Back to the start menu. The canvas goes away with the table. */
+function exit(): void {
+  if (!session) return;
+  menu.select(session.entry);
+  session.view.dispose();
+  const canvas = document.createElement("canvas");
+  $("view").replaceWith(canvas);
+  canvas.id = "view";
+  session = null;
+  sound.setMusic("");
+  held.releaseAll();
+  queue = [];
+  for (const id of ["corner", "action", "tuning"]) $(id).hidden = true;
+  history.replaceState(null, "", location.pathname + location.search);
+  menu.show();
+}
+const menu = new Menu($("menu"), {
+  settings,
+  apply() {
+    if (session) session.view.reducedMotion = settings.calm;
+    document.documentElement.classList.toggle("calm", settings.calm);
+    volumes();
+    saveSettings();
+  },
+  setLanguage(language) {
+    settings.language = language;
+    setLanguage(language);
     saveSettings();
     labels();
-    showMenu();
-  });
-  language.append(select);
-  box.append(
-    loudness(t("volume"), "effectsOn", "volume"),
-    loudness(t("music"), "musicOn", "music"),
-    check(t("mute"), "muted"),
-    check(t("calm"), "calm"),
-    check(t("quality"), "quality"),
-    language,
-  );
-  panel.append(box);
-  menu.replaceChildren(panel);
-  menu.hidden = false;
-}
+  },
+  open,
+  resume,
+  restart() {
+    if (session) void open(session.entry);
+  },
+  exit,
+  changeLook,
+  current() {
+    if (!session) return null;
+    const { state } = session.game.rules;
+    const playing = state.phase === "playing" || state.phase === "bonus";
+    return {
+      entry: session.entry,
+      looks: session.game.module.looks,
+      look: session.look?.id,
+      playing,
+      score: state.players[state.current]?.score ?? 0,
+    };
+  },
+  click(kind) {
+    if (kind === "taste") sound.preview();
+    else sound.tick(kind);
+  },
+});
 
 // ------------------------------------------------------------------ keyboard and touch
 
@@ -302,13 +210,16 @@ addEventListener("keydown", (e) => {
     return;
   }
   sound.unlock();
-  if (e.code === "Escape") {
-    if (paused && session) resume();
-    else pause();
+  if (paused) {
+    if (menu.key(e)) e.preventDefault();
+    else if (e.code === "Escape" && session) resume();
     return;
   }
-  if (paused || e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement)
+  if (e.code === "Escape") {
+    pause();
     return;
+  }
+  if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
   if (e.code === "KeyC") nextCamera();
   else if (e.code === "KeyM") {
     settings.muted = !settings.muted;
@@ -398,7 +309,10 @@ let wasOver = false;
 
 function frame(now: number): void {
   requestAnimationFrame(frame);
-  if (!session) return;
+  if (!session) {
+    display.draw(menu.dots(now / 1000), ["", ""], now / 1000);
+    return;
+  }
   const { game, view, entry } = session;
   if (!paused) {
     owed += ((now - before) / 1000) * STEPS_PER_SECOND * speed;
@@ -433,7 +347,11 @@ function frame(now: number): void {
   }
   wasOver = over;
   const time = now / 1000;
-  display.draw(screen, [entry.title, touch ? t("tapStart") : t("pressStart")], time);
+  display.draw(
+    paused ? menu.dots(time) : screen,
+    [entry.title, touch ? t("tapStart") : t("pressStart")],
+    time,
+  );
   const snapshot = game.snapshot();
   view.render(snapshot, time);
   if (!paused) sound.roll(snapshot.balls, game.module.table.playfield.width);
@@ -447,7 +365,8 @@ function frame(now: number): void {
 }
 
 labels();
-showMenu();
+document.documentElement.classList.toggle("calm", settings.calm);
+menu.show();
 requestAnimationFrame(frame);
 const wanted = tables.find((e) => location.hash === `#/table/${e.id}`);
 if (wanted) void open(wanted);

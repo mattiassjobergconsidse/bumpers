@@ -152,3 +152,21 @@ Append-only. Newest entry last. Each entry: date, phase, what was done, deviatio
 - **Owner:** tables should follow their machines, but colours and decoration must be unique. Harbour Havoc looked too much like Saucer Siege.
 - **Done:** all three looks redrawn. *Stormvarning* is now a woodblock print in indigo, paper and red. *Midnattshamn* is sea green and amber, *Sjökort* a pale chart. New lettering, metal, rubber and lamp colours.
 - **Rule added:** PLAN §2.5 lists one art direction per table.
+
+---
+
+## 2026-12-27 — Moat Mayhem: knights, calmer bumpers, artwork
+
+- **Owner:** knights instead of barons; the ball stayed among the bumpers too long and scored too much; approved the manuscript idea.
+- **Bumpers:** a visit went from 6.0 s and 15 hits (at worst 31 s and 119 hits) to 2.0 s and 4 hits (at worst 7.6 s and 21 hits), measured over 24 games. Each hit is worth half as much, and the value has a ceiling. The dragon is smaller and sits lower, so the bumpers are easier to see.
+- **Artwork:** three looks of its own: illuminated manuscript (default), stained glass, tapestry.
+- **Next:** music for this table.
+
+---
+
+## 2026-12-27 — Menus (Phase 18)
+
+- **Owner:** wanted nicer menus with a pinball feeling, and a way out of a table from the pause menu.
+- **Done:** start menu with the machines, pause menu with lamps, printed cards, "Leave the table" and "Start over". Table descriptions in Swedish.
+- **Checked:** all of it with the keyboard; pictures at desktop, wide, phone upright and phone lying down.
+- **Not checked:** a real phone; the menu sounds by ear.

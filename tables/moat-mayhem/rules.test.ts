@@ -160,7 +160,7 @@ it("R-CROWN: all goals open the castle; four shots, then three hits win", () => 
 it("keeps every picture on the display from start to end", () => {
   for (let t = 0; t <= 1; t += 0.02) {
     const all = [
-      ...drawCastleFall(t, "EARL HAMSTER FLEES", "50M"),
+      ...drawCastleFall(t, "SIR HAMSTER FLEES", "50M"),
       ...drawThrow(t, 3, "BATHTUB AWAY", "5M"),
       ...drawFeast("4 PARTIES AT ONCE", "MAYHEM MULTIBALL", t),
       ...drawCrocs([2, 1], 40, t * 1000),

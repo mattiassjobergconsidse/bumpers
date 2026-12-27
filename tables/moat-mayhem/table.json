@@ -2,7 +2,8 @@
  "formatVersion": 1,
  "id": "moat-mayhem",
  "title": "Moat Mayhem",
- "description": "Six greedy barons, two hungry crocodiles and one catapult.",
+ "description": "Six grumpy knights, two hungry crocodiles and one catapult.",
+ "descriptionSv": "Sex griniga riddare, två hungriga krokodiler och en katapult.",
  "era": "video",
  "playfield": {
   "width": 514,
@@ -962,12 +963,12 @@
      772
     ],
     [
-     406,
+     404,
      850
     ],
     [
      432,
-     902
+     890
     ]
    ]
   },
@@ -1114,11 +1115,11 @@
     ],
     [
      300,
-     926
+     950
     ],
     [
      432,
-     902
+     890
     ]
    ]
   },
@@ -1127,7 +1128,7 @@
    "id": "jetExit",
    "a": [
     432,
-    902
+    890
    ],
    "b": [
     438,
@@ -1141,33 +1142,33 @@
   {
    "type": "popBumper",
    "id": "jet1",
-   "radius": 22,
-   "strength": 1.05,
+   "radius": 19,
+   "strength": 0.95,
    "pos": [
-    340,
-    1048
+    334,
+    1052
    ],
    "switch": "jet"
   },
   {
    "type": "popBumper",
    "id": "jet2",
-   "radius": 22,
-   "strength": 1.05,
+   "radius": 19,
+   "strength": 0.95,
    "pos": [
-    412,
-    1036
+    408,
+    1044
    ],
    "switch": "jet"
   },
   {
    "type": "popBumper",
    "id": "jet3",
-   "radius": 22,
-   "strength": 1.05,
+   "radius": 19,
+   "strength": 0.95,
    "pos": [
-    362,
-    976
+    338,
+    988
    ],
    "switch": "jet"
   },
@@ -1216,14 +1217,14 @@
    "id": "beast",
    "shape": "dragon",
    "pos": [
-    388,
-    905,
-    72
+    402,
+    872,
+    66
    ],
    "size": [
-    110,
-    110,
-    110
+    88,
+    88,
+    88
    ],
    "color": "#d8412f",
    "shakeWith": "dragonHit",
@@ -1772,8 +1773,8 @@
   {
    "id": "dragonHit",
    "pos": [
-    388,
-    905
+    402,
+    872
    ],
    "shape": "round",
    "size": 1,

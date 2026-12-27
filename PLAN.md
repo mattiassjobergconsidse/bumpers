@@ -79,7 +79,7 @@
 |---|---|---|
 | 1 | **Saucer Siege** | Playable, no final art |
 | 2 | Harbour Havoc | Complete, owner is playing it (Phase 12) |
-| 3 | Moat Mayhem (working title) | Playable without art and music (Phase 12) |
+| 3 | Moat Mayhem | Playable with art, no music yet (Phase 12) |
 | Later | Eight more reference machines | The owner picks |
 
 **Every table has its own art direction** (owner, 2026-12-27). Layout and rules follow the reference machine, but no two tables share drawing style, main colours, lettering or materials:
@@ -88,7 +88,7 @@
 |---|---|---|---|
 | Saucer Siege | Comic drive-in poster: sunburst, halftone dots, star bursts | Orange, red, yellow | Slanted comic |
 | Harbour Havoc | Woodblock print: long waves, foam, fine rain, rolled clouds | Indigo, paper, one red | Brush |
-| Moat Mayhem | Planned: illuminated manuscript, with vines, gold leaf and margin animals | Parchment, moss green, purple, gold | Blackletter |
+| Moat Mayhem | Illuminated manuscript, with vines, gold leaf and margin animals | Parchment, moss green, purple, gold | Blackletter |
 
 The list of reference machines is in `docs/private/ROADMAP.md` on the owner's computer only.
 
@@ -567,10 +567,24 @@ Status legend: ⬜ Not started · 🟡 In progress · ✅ Done · 🧑 Needs hum
 
 ---
 
-### Phase 13 — App shell
-**Status:** ⬜ · **Depends on:** 11
+### Phase 18 — Menus with a pinball feeling
+**Status:** 🟡 Built 2026-12-27; the owner has not tried it yet · **Depends on:** 11 · *Added by the owner. It has the next free number, so that references to other phases stay right.*
 
-- [ ] Table picker with previews; tables load on demand
+- [x] Start menu as a row of machines: backglass and playfield of each table, in the look last used
+- [x] Flipper keys or the red buttons choose the table, the lit button starts it
+- [x] The dot display is alive in the menus: title, best score, pause
+- [x] Pause menu as lamps on the apron: resume, look, controls, settings, start over, **leave the table**
+- [x] Leaving or starting over in the middle of a game asks for a second press
+- [x] High scores, controls and settings as printed cards
+- [x] Keyboard, touch, phone upright and lying down, less motion when asked for
+- [ ] Tried on a real phone
+
+---
+
+### Phase 13 — App shell
+**Status:** 🟡 Table picker done in Phase 18 · **Depends on:** 11
+
+- [x] Table picker with previews; tables load on demand
 - [ ] High scores per table and player initials; export and import as a file
 - [ ] Settings: controls, camera, sound, quality, language
 - [ ] Rules card per table, in Swedish and English
