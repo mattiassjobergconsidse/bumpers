@@ -196,6 +196,8 @@ const ramp = z.object({
   /** When its coil is enabled, balls reaching `at` drop into a kicker. */
   diverter: z.object({ id, at: z.number(), to: id }).optional(),
   color: z.string().optional(),
+  /** Drawn as a suspension bridge between these fractions of the length. */
+  bridge: z.tuple([z.number(), z.number()]).optional(),
 });
 const plunger = z.object({
   type: z.literal("plunger"),
@@ -211,7 +213,7 @@ const drain = z.object({ type: z.literal("drain"), id, y: z.number() });
 const decor = z.object({
   type: z.literal("decor"),
   id: id.optional(),
-  shape: z.enum(["saucer", "box", "dome", "figure", "building", "crab"]),
+  shape: z.enum(["saucer", "box", "dome", "figure", "building", "crab", "lighthouse", "boat"]),
   pos: vec3,
   size: vec3,
   color: z.string().default("#888888"),

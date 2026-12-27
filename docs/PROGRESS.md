@@ -111,3 +111,13 @@ Append-only. Newest entry last. Each entry: date, phase, what was done, deviatio
 - **Checked:** every shot can be made; 400 simulated games without a lost ball; 106 tests. **Not checked:** nobody has played it by hand.
 - **Left out for now:** smaller modes, artwork, music.
 - **Next:** the owner plays it and settles the name and the theme. Then art and music.
+
+---
+
+## 2026-12-27 — Artwork and music for Harbour Havoc
+
+- **Owner:** approved the name and the crab theme, and said that it plays well.
+- **Done:** three looks (*Stormvarning* is the default), eight own characters and figures, a suspension bridge on the ramp, a lighthouse, a boat, a dressed tower. Nine tunes in up to three layers, and its own jackpot, foghorn and ship's bell.
+- **Speed:** about 320 draw calls with shadows, the same as Saucer Siege. Each look downloads 1.1–1.5 MB.
+- **Not checked:** speed and sound on a real phone; difficulty.
+- **Next:** the owner looks at the three looks and listens. Then balancing.

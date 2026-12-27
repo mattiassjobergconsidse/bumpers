@@ -1,8 +1,8 @@
 # Harbour Havoc
 
-*Working title.* A giant crab defends its harbour against four rivals and an iron copy of itself. Three flippers: the third sits high on the left and shoots across the table.
+A giant crab defends its harbour against four rivals and an iron copy of itself. Three flippers: the third sits high on the left and shoots across the table.
 
-**Status:** playable, drawn in plain colours. No artwork or music of its own yet.
+**Status:** complete with artwork in three looks and its own music. Points and difficulty have not been balanced by playing.
 
 ## Shots, left to right
 
@@ -33,4 +33,4 @@
 | Extra ball | Two rivals beaten, or the first super jackpot in each multiball |
 | Lifeboat | Three hits on the cannon target save one ball in a side lane |
 
-Points, times and odds are our own choices and have not been balanced by playing.
+Points, times and odds are our own choices.

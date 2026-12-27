@@ -659,6 +659,7 @@ export class TableView {
     strip(-w, 0.8, w, 0.8, art ? 0.8 : 0.42, art);
     strip(-w, 0, -w, 22, 0.3);
     strip(w, 0, w, 22, 0.3);
+    if (part.bridge) this.suspension(points, sideOf, part.bridge, w, color);
     if (split >= n - 1) return;
     const steel = this.material("#dbe2e8", 1, 0.22);
     const rail = (offset: number, up: number) => {
@@ -757,6 +758,8 @@ export class TableView {
       if (colors) this.saucerDetails(group, w, h, part.id ?? `${part.pos}`);
     } else if (part.shape === "building") this.tower(group, main, part);
     else if (part.shape === "crab") this.crab(group, main, w);
+    else if (part.shape === "lighthouse") this.lighthouse(group, main, w, h);
+    else if (part.shape === "boat") this.boat(group, main, w);
     else this.figure(group, main, w, h);
     group.position.set(...part.pos);
     group.rotation.z = (part.turn * Math.PI) / 180;
@@ -870,6 +873,29 @@ export class TableView {
           }
         }
       }
+      if (i === 0) {
+        // Things on the roof: that is what the player sees most of.
+        const roof = tall;
+        const put = (m: THREE.Mesh, x: number, y: number, z = 0) => {
+          m.position.set(x * w, y * l, roof + z);
+          floor.add(m);
+        };
+        const red = this.material(this.look?.colors.flipperBand ?? "#d8372c", 0, 0.5);
+        put(this.cylinder(w * 0.27, 1, dark), 0.14, 0.12);
+        put(new THREE.Mesh(new THREE.TorusGeometry(w * 0.23, 0.9, 6, 32), edge), 0.14, 0.12, 1.2);
+        for (const x of [-0.07, 0.07]) {
+          put(new THREE.Mesh(new THREE.BoxGeometry(1.8, w * 0.24, 0.8), edge), 0.14 + x, 0.12, 1.2);
+        }
+        put(new THREE.Mesh(new THREE.BoxGeometry(w * 0.14, 1.8, 0.8), edge), 0.14, 0.12, 1.2);
+        const tank = this.cylinder(w * 0.11, 13, red);
+        put(tank, -0.32, 0.3, 5);
+        const hat = new THREE.Mesh(new THREE.ConeGeometry(w * 0.13, 6, 16), dark);
+        hat.rotation.x = Math.PI / 2;
+        put(hat, -0.32, 0.3, 21);
+        put(new THREE.Mesh(new THREE.BoxGeometry(w * 0.2, w * 0.16, 7), wall), -0.3, -0.12, 3.5);
+        put(new THREE.Mesh(new THREE.BoxGeometry(w * 0.3, w * 0.12, 5), edge), -0.24, -0.36, 2.5);
+        put(this.cylinder(0.8, 24, edge), 0.4, -0.36);
+      }
       mergeStatic(floor);
       group.add(floor);
       floors.push(floor);
@@ -890,6 +916,161 @@ export class TableView {
         floor.rotation.y = s * (i % 2 ? 0.05 : -0.04);
         z += tall * (1 - 0.8 * s);
       }
+    });
+  }
+
+  /** Two pairs of towers with hanging cables along a stretch of a ramp. */
+  private suspension(
+    points: readonly THREE.Vector3[],
+    sideOf: (i: number) => THREE.Vector3,
+    [from, to]: readonly [number, number],
+    halfWidth: number,
+    color: string,
+  ): void {
+    const n = points.length - 1;
+    const a = Math.round(from * n);
+    const b = Math.round(to * n);
+    const steel = this.material(this.look?.colors.accent ?? color, 0.2, 0.4);
+    const wire = this.material("#dbe2e8", 0.8, 0.3);
+    const tall = 46;
+    const posts = [a + Math.round((b - a) * 0.22), a + Math.round((b - a) * 0.78)] as const;
+    const rod = (p: THREE.Vector3, q: THREE.Vector3, r: number, m: THREE.Material) => {
+      this.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(p, q), 1, r, 6), m));
+    };
+    /** Height of the cable above the deck. */
+    const height = (i: number) => {
+      const [p, q] = posts;
+      if (i <= p) return 4 + (tall - 4) * ((i - a) / Math.max(1, p - a)) ** 1.6;
+      if (i >= q) return 4 + (tall - 4) * ((b - i) / Math.max(1, b - q)) ** 1.6;
+      const t = ((i - p) / (q - p)) * 2 - 1;
+      return 9 + (tall - 9) * t * t;
+    };
+    for (const side of [-1, 1]) {
+      const at = (i: number, up: number) =>
+        (points[i] as THREE.Vector3)
+          .clone()
+          .addScaledVector(sideOf(i), side * (halfWidth + 1))
+          .add(new THREE.Vector3(0, 0, up));
+      const line: THREE.Vector3[] = [];
+      for (let i = a; i <= b; i++) line.push(at(i, height(i)));
+      const cable = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(line), line.length, 1.2, 6);
+      this.add(new THREE.Mesh(cable, steel));
+      for (let i = a + 2; i < b; i += 2) rod(at(i, 0), at(i, height(i)), 0.45, wire);
+      for (const i of posts) {
+        rod(at(i, -14), at(i, tall + 5), 2.6, steel);
+        const cap = new THREE.Mesh(new THREE.SphereGeometry(3.4, 12, 8), steel);
+        cap.position.copy(at(i, tall + 6));
+        this.add(cap);
+      }
+    }
+    for (const i of posts) {
+      const across = (up: number) => {
+        const s = sideOf(i).multiplyScalar(halfWidth + 1);
+        const p = (points[i] as THREE.Vector3).clone().add(new THREE.Vector3(0, 0, up));
+        rod(p.clone().sub(s), p.clone().add(s), 1.8, steel);
+      };
+      across(tall - 2);
+      across(tall - 14);
+    }
+  }
+
+  /** Striped tower with a lamp room. Two beams turn slowly at the top. */
+  private lighthouse(group: THREE.Group, stripe: THREE.MeshStandardMaterial, w: number, h: number) {
+    const white = this.material("#fff6e2", 0, 0.45);
+    const dark = this.material("#33404f", 0.3, 0.5);
+    const r = (t: number) => w * (0.42 - 0.17 * t);
+    for (let i = 0; i < 5; i++) {
+      const ring = this.cylinder(r(i / 5), h * 0.15, i % 2 ? white : stripe, r((i + 1) / 5));
+      ring.position.z = i * h * 0.15;
+      group.add(ring);
+    }
+    const deck = this.cylinder(w * 0.37, h * 0.035, dark);
+    deck.position.z = h * 0.75;
+    const lamp = this.cylinder(
+      w * 0.17,
+      h * 0.12,
+      new THREE.MeshBasicMaterial({ color: "#ffe9a0" }),
+    );
+    lamp.position.z = h * 0.78;
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(w * 0.28, h * 0.12, 20), stripe);
+    roof.rotation.x = Math.PI / 2;
+    roof.position.z = h * 0.96;
+    group.add(deck, lamp, roof);
+    const beams = moving(new THREE.Group());
+    beams.position.z = h * 0.84;
+    const light = new THREE.MeshBasicMaterial({
+      color: this.look?.colors.bulbs ?? "#ffe9a0",
+      transparent: true,
+      opacity: 0.3,
+      vertexColors: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+    for (const turn of [0, Math.PI]) {
+      const g = new THREE.ConeGeometry(w * 0.5, w * 3.4, 24, 6, true);
+      // Bright at the lamp, gone at the far end.
+      const pos = g.getAttribute("position");
+      const shade: number[] = [];
+      for (let i = 0; i < pos.count; i++) {
+        const v = Math.max(0, pos.getY(i) / (w * 3.4) + 0.5) ** 1.8;
+        shade.push(v, v, v);
+      }
+      g.setAttribute("color", new THREE.Float32BufferAttribute(shade, 3));
+      g.translate(0, -w * 1.7, 0);
+      const cone = new THREE.Mesh(g, light);
+      cone.rotation.z = turn;
+      beams.add(cone);
+    }
+    group.add(beams);
+    this.updaters.push((_, time) => {
+      beams.rotation.z = this.reducedMotion ? 0.7 : time * 0.7;
+    });
+  }
+
+  /** A small trawler that rocks a little. */
+  private boat(group: THREE.Group, hull: THREE.MeshStandardMaterial, w: number): void {
+    const shape = new THREE.Shape();
+    shape.moveTo(-w * 0.5, -w * 0.16);
+    shape.lineTo(w * 0.18, -w * 0.18);
+    shape.quadraticCurveTo(w * 0.42, -w * 0.12, w * 0.55, 0);
+    shape.quadraticCurveTo(w * 0.42, w * 0.12, w * 0.18, w * 0.18);
+    shape.lineTo(-w * 0.5, w * 0.16);
+    const white = this.material("#fdf6e6", 0, 0.45);
+    const rocking = moving(new THREE.Group());
+    const body = new THREE.Mesh(
+      new THREE.ExtrudeGeometry(shape, {
+        depth: w * 0.17,
+        bevelEnabled: true,
+        bevelSize: w * 0.03,
+        bevelThickness: w * 0.03,
+        bevelSegments: 2,
+      }),
+      hull,
+    );
+    const deck = new THREE.Mesh(new THREE.ShapeGeometry(shape), this.material("#a8743f", 0, 0.7));
+    deck.position.z = w * 0.205;
+    const cabin = new THREE.Mesh(new THREE.BoxGeometry(w * 0.26, w * 0.22, w * 0.2), white);
+    cabin.position.set(-w * 0.16, 0, w * 0.3);
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(w * 0.32, w * 0.27, w * 0.04), hull);
+    roof.position.set(-w * 0.16, 0, w * 0.42);
+    const glass = new THREE.Mesh(
+      new THREE.BoxGeometry(w * 0.27, w * 0.17, w * 0.08),
+      new THREE.MeshBasicMaterial({ color: "#ffe9a0" }),
+    );
+    glass.position.set(-w * 0.16, 0, w * 0.33);
+    const funnel = this.cylinder(w * 0.05, w * 0.18, this.material("#33404f", 0.2, 0.5));
+    funnel.position.set(-w * 0.36, 0, w * 0.2);
+    const mast = this.cylinder(w * 0.015, w * 0.5, this.material("#e8dcc0", 0, 0.6));
+    mast.position.set(w * 0.14, 0, w * 0.2);
+    rocking.add(body, deck, cabin, roof, glass, funnel, mast);
+    mergeStatic(rocking);
+    group.add(rocking);
+    const start = w * 1.3;
+    this.updaters.push((_, time) => {
+      if (this.reducedMotion) return;
+      rocking.rotation.x = Math.sin(time * 1.3 + start) * 0.09;
+      rocking.rotation.y = Math.sin(time * 0.9 + start) * 0.05;
     });
   }
 

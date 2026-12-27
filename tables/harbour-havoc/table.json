@@ -791,6 +791,10 @@
    "id": "bridge",
    "width": 48,
    "wireFrom": 0.62,
+   "bridge": [
+    0.36,
+    0.6
+   ],
    "color": "#4ac0ff",
    "path": [
     [
@@ -1219,6 +1223,56 @@
    "metal": 0.7,
    "shakeWith": "rival",
    "turn": -25
+  },
+  {
+   "type": "decor",
+   "id": "light",
+   "shape": "lighthouse",
+   "pos": [
+    482,
+    1118,
+    42
+   ],
+   "size": [
+    46,
+    46,
+    120
+   ],
+   "color": "#ff3b1f"
+  },
+  {
+   "type": "decor",
+   "id": "boat1",
+   "shape": "boat",
+   "pos": [
+    27,
+    532,
+    41
+   ],
+   "size": [
+    44,
+    20,
+    30
+   ],
+   "color": "#b3202e",
+   "turn": 80
+  },
+  {
+   "type": "decor",
+   "id": "boat2",
+   "shape": "boat",
+   "pos": [
+    120,
+    1130,
+    43
+   ],
+   "size": [
+    46,
+    20,
+    30
+   ],
+   "color": "#0f7f92",
+   "turn": -14
   }
  ],
  "lamps": [
@@ -1280,8 +1334,8 @@
   {
    "id": "bridgeArrow",
    "pos": [
-    350,
-    762
+    342,
+    770
    ],
    "shape": "arrow",
    "size": 12,
@@ -1291,30 +1345,30 @@
   {
    "id": "breakArrow",
    "pos": [
-    392,
-    712
+    376,
+    770
    ],
    "shape": "arrow",
    "size": 12,
    "color": "#ffffff",
-   "angle": 30
+   "angle": 38
   },
   {
    "id": "rivalArrow",
    "pos": [
-    351,
-    612
+    336,
+    586
    ],
    "shape": "arrow",
    "size": 12,
    "color": "#ffffff",
-   "angle": 28
+   "angle": 26
   },
   {
    "id": "docksArrow",
    "pos": [
-    375,
-    560
+    380,
+    562
    ],
    "shape": "arrow",
    "size": 12,

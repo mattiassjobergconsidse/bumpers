@@ -700,6 +700,21 @@ export default defineRules<State>({
     "timer:hurry": (c) => c.say("BRIDGE HAS SUNK"),
     "timer:storm": (c) => c.say("STORM IS OVER"),
   },
+  music: (c) => {
+    const s = c.state;
+    if (s.skill === 0) return ["waiting", 0];
+    if (s.mode === "final") return ["king", s.pot >= 200 * M ? 1 : 0];
+    if (s.mode === "tower") return ["tower", s.superOn ? 2 : s.jackpots.length <= 3 ? 1 : 0];
+    if (s.mode === "iron") return ["iron", s.superOn ? 2 : 1];
+    if (s.battle !== null || s.choosing !== null) {
+      return ["battle", (s.progress[s.battle ?? -1] ?? 0) >= 3 ? 1 : 0];
+    }
+    if (c.timeLeft("hurry") > 0) return ["hurry", c.timeLeft("hurry") < 8000 ? 1 : 0];
+    if (c.timeLeft("storm") > 0) return ["hurry", c.timeLeft("storm") < 8000 ? 1 : 0];
+    if (s.gate !== "open") return ["iron", 0];
+    const progress = s.goals.length + beaten(s) + Number(s.damage >= 5) + Number(s.rivalReady);
+    return ["main", progress >= 3 ? 2 : progress >= 1 ? 1 : 0];
+  },
   holding: (c) => c.state.choosing !== null,
   launchLabel: (c) => (c.state.choosing !== null ? "START" : ""),
   picture: (c) => {
