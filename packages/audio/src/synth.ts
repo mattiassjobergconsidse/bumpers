@@ -433,6 +433,33 @@ function toyPiano(
   }
 }
 
+/** A xylophone made of bones: dry, hollow and gone at once. */
+function bones(
+  out: Out,
+  at: number,
+  f: number,
+  sr: number,
+  gain: number,
+  random: () => number,
+): void {
+  const n = Math.round(0.45 * sr);
+  for (const [m, g, d] of [
+    [1, 1, 0.13],
+    [3.0, 0.42, 0.05],
+    [6.1, 0.2, 0.022],
+    [0.5, 0.25, 0.07],
+  ] as const) {
+    if (f * m > sr * 0.45) continue;
+    for (let i = 0; i < n; i++) {
+      const t = i / sr;
+      const v = Math.sin(TAU * f * m * t) * Math.exp(-t / d) * Math.min(1, t / 0.0006);
+      out(at + i, v * g * gain);
+    }
+  }
+  const knock = Math.round(0.006 * sr);
+  for (let i = 0; i < knock; i++) out(at + i, random() * gain * 0.5 * (1 - i / knock));
+}
+
 /** A child's tin trumpet: nasal, and it slides up to the note. */
 function trumpet(out: Out, at: number, f: number, seconds: number, sr: number, gain: number): void {
   const n = Math.round((seconds * 0.92 + 0.03) * sr);
@@ -615,6 +642,8 @@ const LEVEL: Record<Instrument, number> = {
   fiddle: 0.17,
   musicBox: 0.16,
   toyPiano: 0.17,
+  harpsichord: 0.24,
+  bones: 0.26,
   trumpet: 0.1,
 };
 /** How much of each instrument goes into the springs. */
@@ -634,6 +663,8 @@ const WET: Partial<Record<Instrument, number>> = {
   fiddle: 0.45,
   musicBox: 0.6,
   toyPiano: 0.35,
+  harpsichord: 0.45,
+  bones: 0.4,
   trumpet: 0.35,
 };
 
@@ -763,7 +794,24 @@ export function render(song: Song, sr: number): Rendered {
           } else if (instrument === "fiddle") fiddle(out, at, f, seconds, sr, g, random);
           else if (instrument === "musicBox") musicBox(out, at, f, sr, g, random);
           else if (instrument === "toyPiano") toyPiano(out, at, f, sr, g, random);
-          else if (instrument === "trumpet") trumpet(out, at, f, seconds, sr, g);
+          else if (instrument === "bones") bones(out, at, f, sr, g, random);
+          else if (instrument === "harpsichord") {
+            // Two thin strings for each key, plucked hard, the second an octave up.
+            for (const [m, v] of [
+              [1, 0.7],
+              [2, 0.4],
+            ] as const) {
+              if (f * m > 2400) continue;
+              pluck(out, at, f * m, Math.min(seconds, 1.4), sr, random, {
+                sustain: 1.1,
+                bright: 0.95,
+                pick: 0.06,
+                drive: 1.2,
+                gain: g * v,
+                release: 0.05,
+              });
+            }
+          } else if (instrument === "trumpet") trumpet(out, at, f, seconds, sr, g);
           else if (instrument === "clarinet") clarinet(out, at, f, seconds, sr, g, random);
           else if (instrument === "piano") piano(out, at, f, seconds, sr, g, random);
           else if (instrument === "flute") flute(out, at, f, seconds, sr, g, random);

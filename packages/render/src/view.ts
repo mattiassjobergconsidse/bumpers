@@ -685,6 +685,269 @@ export class TableView {
       wall * 0.36,
     ]);
   }
+  /** A roof with four sloping sides, as a pyramid that has lost its top. */
+  private roof(
+    group: THREE.Object3D,
+    material: THREE.Material,
+    size: readonly [number, number, number],
+    at: readonly [number, number, number],
+    top = 0.12,
+  ): THREE.Mesh {
+    const g = new THREE.CylinderGeometry(top * Math.SQRT1_2, Math.SQRT1_2, 1, 4, 1);
+    g.rotateY(Math.PI / 4);
+    g.rotateX(Math.PI / 2);
+    const m = new THREE.Mesh(g, material);
+    m.scale.set(...size);
+    m.position.set(at[0], at[1], at[2] + size[2] / 2);
+    m.castShadow = true;
+    group.add(m);
+    return m;
+  }
+  /** A crooked old house that stands over the garage on the left and the stairs in the middle. */
+  private mansion(
+    group: THREE.Group,
+    boards: THREE.MeshStandardMaterial,
+    w: number,
+    l: number,
+    h: number,
+  ): void {
+    const tiles = this.material(
+      `#${boards.color.clone().multiplyScalar(0.3).getHexString()}`,
+      0.1,
+      0.7,
+    );
+    const trim = this.material("#c9c2e0", 0, 0.6);
+    const dark = this.material("#14101f", 0, 0.9);
+    const glow = new THREE.MeshBasicMaterial({ color: "#ffb84a" });
+    const front = -l / 2;
+    const pane = (to: THREE.Object3D, x: number, y: number, z: number, a: number, b: number) => {
+      this.block(to, trim, [a + 3, 1, b + 3], [x, y - 0.4, z]);
+      const glass = this.block(to, glow, [a, 1, b], [x, y - 1.1, z]);
+      glass.castShadow = false;
+      this.block(to, trim, [1, 1, b], [x, y - 1.8, z]);
+      this.block(to, trim, [a, 1, 1], [x, y - 1.8, z]);
+    };
+    /** One part of the house, leaning a little, with boards, a roof and windows. */
+    const wing = (
+      x: number,
+      wide: number,
+      deep: number,
+      from: number,
+      to: number,
+      lean: number,
+      steep: number,
+    ) => {
+      const part = new THREE.Group();
+      part.position.set(x, 0, from);
+      part.rotation.y = lean;
+      const y = front + (l - deep) + deep / 2;
+      const tall = to - from;
+      this.block(part, boards, [wide, deep, tall], [0, y, tall / 2]);
+      for (let k = 1; k < tall / 9; k++) {
+        this.block(part, dark, [wide + 0.6, 0.8, 0.7], [0, y - deep / 2, k * 9]);
+      }
+      this.roof(part, tiles, [wide + 11, deep + 11, steep], [0, y, tall]);
+      group.add(part);
+      return { part, front: y - deep / 2, tall };
+    };
+    // Left: over the garage, with a dark opening underneath.
+    const left = wing(-w * 0.31, w * 0.36, l * 0.92, 36, h * 0.66, -0.035, h * 0.3);
+    pane(left.part, -w * 0.08, left.front, left.tall * 0.4, 9, 13);
+    pane(left.part, w * 0.08, left.front, left.tall * 0.4, 9, 13);
+    pane(left.part, 0, left.front, left.tall * 0.86, 8, 9);
+    for (const x of [-w * 0.48, -w * 0.14]) {
+      this.block(group, boards, [4, l * 0.8, 36], [x, l * 0.06, 18]);
+    }
+    // Middle: a tower on two posts, so that the ball can run up the stairs below it.
+    const mid = wing(w * 0.06, w * 0.34, l * 0.72, 56, h * 0.82, 0.02, h * 0.18);
+    pane(mid.part, 0, mid.front, mid.tall * 0.55, 13, 20);
+    const porch = this.roof(group, tiles, [w * 0.44, 26, 14], [w * 0.06, mid.front - 9, 52], 0.3);
+    porch.castShadow = true;
+    for (const side of [-1, 1]) {
+      const post = this.cylinder(1.9, 52, trim);
+      post.position.set(w * 0.06 + side * w * 0.19, mid.front - 18, 0);
+      group.add(post);
+    }
+    // The round eye of the house, and a bat on the weather vane.
+    const eye = this.lump(group, trim, 9, [w * 0.06, mid.front + 12, h * 0.9], [1, 0.8, 1]);
+    eye.castShadow = false;
+    this.lump(group, this.material("#7be04a", 0, 0.3), 5, [w * 0.06, mid.front + 6.5, h * 0.9]);
+    this.lump(group, dark, 2.6, [w * 0.06, mid.front + 2.4, h * 0.9]);
+    const mast = this.cylinder(0.8, 26, dark);
+    mast.position.set(w * 0.06, mid.front + 26, h);
+    group.add(mast);
+    for (const side of [-1, 1]) {
+      const wingOfBat = this.block(
+        group,
+        dark,
+        [11, 1, 6],
+        [w * 0.06 + side * 6, mid.front + 26, h + 24],
+      );
+      wingOfBat.rotation.y = side * 0.4;
+    }
+    // Right: lower, over the way to the cellar.
+    const right = wing(w * 0.36, w * 0.28, l * 0.62, 40, h * 0.6, 0.05, h * 0.24);
+    pane(right.part, -6, right.front, right.tall * 0.62, 9, 12);
+    pane(right.part, 8, right.front, right.tall * 0.62, 9, 12);
+    for (const [x, y, tall] of [
+      [-w * 0.36, l * 0.2, h * 0.96],
+      [w * 0.4, l * 0.26, h * 0.86],
+    ] as const) {
+      this.block(group, this.material("#8a4a4a", 0, 0.8), [10, 10, h * 0.3], [x, y, tall]);
+      this.block(group, trim, [13, 13, 3], [x, y, tall + h * 0.15]);
+    }
+  }
+  /** A small tomb with an open front, where something is waiting. */
+  private crypt(
+    group: THREE.Group,
+    stone: THREE.MeshStandardMaterial,
+    w: number,
+    l: number,
+    h: number,
+  ): void {
+    const tiles = this.material(
+      `#${stone.color.clone().multiplyScalar(0.3).getHexString()}`,
+      0.1,
+      0.7,
+    );
+    const pale = this.material("#d8d2ea", 0, 0.6);
+    const green = new THREE.MeshBasicMaterial({ color: "#3fae5a" });
+    for (const side of [-1, 1]) {
+      this.block(group, stone, [6, l, h * 0.62], [side * (w / 2 - 3), 0, h * 0.31]);
+      this.block(group, pale, [9, 9, 5], [side * (w / 2 - 3), -l / 2, h * 0.64]);
+      this.lump(group, pale, 5, [side * (w / 2 - 3), -l / 2, h * 0.75]);
+    }
+    const back = this.block(group, green, [w - 10, 2, h * 0.6], [0, l / 2 - 2, h * 0.3]);
+    back.castShadow = false;
+    this.block(group, stone, [w + 4, 8, h * 0.16], [0, -l / 2, h * 0.68]);
+    // The gable with a round window.
+    const gable = new THREE.Shape();
+    gable.moveTo(-w / 2 - 3, 0);
+    gable.lineTo(w / 2 + 3, 0);
+    gable.lineTo(0, h * 0.42);
+    gable.closePath();
+    const g = new THREE.ExtrudeGeometry(gable, { depth: l, bevelEnabled: false });
+    g.rotateX(Math.PI / 2);
+    const top = new THREE.Mesh(g, stone);
+    top.position.set(0, l / 2, h * 0.74);
+    top.castShadow = true;
+    group.add(top);
+    const rise = h * 0.42;
+    const half = w / 2 + 3;
+    for (const side of [-1, 1]) {
+      const slab = this.block(
+        group,
+        tiles,
+        [Math.hypot(rise, half) + 6, l + 6, 3],
+        [(side * half) / 2 + side, 0, h * 0.74 + rise / 2 + 1.4],
+      );
+      slab.rotation.y = side * Math.atan2(rise, half);
+    }
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(h * 0.1, 1.6, 8, 22), pale);
+    ring.rotation.x = Math.PI / 2;
+    ring.position.set(0, -l / 2 - 1.5, h * 0.88);
+    group.add(ring);
+    // Its tenant: a skull with a nightcap.
+    this.lump(group, pale, 12, [0, l * 0.06, 20], [1, 0.95, 1.05]);
+    this.block(group, pale, [13, 11, 9], [0, l * 0.04, 8]);
+    for (const side of [-1, 1]) {
+      this.lump(group, this.material("#1a1024", 0, 0.8), 3.6, [side * 4.6, l * 0.06 - 10, 21]);
+      this.lump(group, new THREE.MeshBasicMaterial({ color: "#c8f04a" }), 1.5, [
+        side * 4.6,
+        l * 0.06 - 13.2,
+        21,
+      ]);
+    }
+    const cap = this.roof(group, this.material("#c0405a", 0, 0.8), [20, 20, 17], [0, l * 0.09, 29]);
+    cap.rotation.y = 0.25;
+  }
+  /** An old chest on the ramp. The lid is up while its lamp is lit. */
+  private chest(
+    group: THREE.Group,
+    wood: THREE.MeshStandardMaterial,
+    w: number,
+    l: number,
+    h: number,
+    lamp: string | undefined,
+  ): void {
+    const iron = this.material("#4a4658", 0.6, 0.4);
+    const gold = this.material("#f0c04a", 0.7, 0.3);
+    const box = h * 0.66;
+    this.block(group, wood, [w, l, box], [0, 0, box / 2]);
+    for (const y of [-l * 0.4, 0, l * 0.4]) {
+      this.block(group, iron, [w + 1.6, 5, box + 1], [0, y, box / 2]);
+    }
+    this.block(group, gold, [2.4, 9, 10], [w / 2 + 1, 0, box * 0.8]);
+    const lid = new THREE.Group();
+    lid.position.set(-w / 2, 0, box);
+    const g = new THREE.CylinderGeometry(w / 2, w / 2, l, 18, 1, false, 0, Math.PI);
+    const dome = new THREE.Mesh(g, wood);
+    dome.rotation.z = 0;
+    dome.rotation.y = -Math.PI / 2;
+    dome.position.set(w / 2, 0, 0);
+    dome.scale.set(1, 1, 1);
+    lid.add(dome);
+    for (const y of [-l * 0.4, 0, l * 0.4]) {
+      const band = new THREE.Mesh(
+        new THREE.CylinderGeometry(w / 2 + 0.8, w / 2 + 0.8, 5, 18, 1, false, 0, Math.PI),
+        iron,
+      );
+      band.rotation.y = -Math.PI / 2;
+      band.position.set(w / 2, y, 0);
+      lid.add(band);
+    }
+    group.add(moving(lid));
+    let open = 0;
+    this.updaters.push(() => {
+      const goal = lamp && (this.modes.get(lamp) ?? "off") !== "off" ? 1 : 0;
+      open += (goal - open) * 0.08;
+      lid.rotation.y = -open * 1.15;
+    });
+  }
+  /** A stone figure on a pillar: bat wings, big ears and a bad mood. */
+  private gargoyle(group: THREE.Group, stone: THREE.MeshStandardMaterial, h: number): void {
+    const f = new THREE.Group();
+    const z = h / 78;
+    const pillar = this.material("#8a8a98", 0.5, 0.4);
+    const dark = this.material("#3a3450", 0, 0.7);
+    this.block(f, pillar, [17, 13, 30], [0, 0, 15]);
+    this.block(f, stone, [22, 18, 4], [0, 0, 31]);
+    this.lump(f, stone, 9, [0, 1, 42], [1, 0.85, 1.05]);
+    for (const side of [-1, 1]) {
+      this.lump(f, stone, 5, [side * 7, -4, 37], [0.9, 1.2, 0.9]);
+      this.lump(f, stone, 3, [side * 5, -8, 44], [0.8, 0.9, 1.8]);
+      // A wing: three fingers with skin between them.
+      const skin = new THREE.Shape();
+      skin.moveTo(0, 0);
+      skin.lineTo(side * 9, 17);
+      skin.lineTo(side * 18, 9);
+      skin.lineTo(side * 14, 3);
+      skin.lineTo(side * 12, -5);
+      skin.lineTo(side * 6, -4);
+      skin.closePath();
+      const g = new THREE.ExtrudeGeometry(skin, { depth: 1.6, bevelEnabled: false });
+      g.rotateX(Math.PI / 2);
+      const wing = new THREE.Mesh(g, stone);
+      wing.position.set(side * 5, 7, 49);
+      wing.rotation.z = side * 0.35;
+      wing.castShadow = true;
+      f.add(wing);
+      const ear = new THREE.Mesh(new THREE.ConeGeometry(2.6, 9, 8), stone);
+      ear.rotation.x = Math.PI / 2;
+      ear.rotation.y = side * 0.5;
+      ear.position.set(side * 6.4, -2, 66);
+      f.add(ear);
+      this.lump(f, new THREE.MeshBasicMaterial({ color: "#ffd24a" }), 1.5, [side * 3, -9.4, 60]);
+      const brow = this.block(f, dark, [5, 1.4, 1.5], [side * 3.2, -9.8, 62.4]);
+      brow.rotation.y = side * 0.4;
+    }
+    this.lump(f, stone, 8, [0, -3, 58], [1, 0.9, 0.95]);
+    this.lump(f, stone, 4, [0, -10, 55], [1.1, 0.8, 0.7]);
+    this.block(f, dark, [6, 1, 1], [0, -13, 54]);
+    f.scale.setScalar(z);
+    group.add(f);
+  }
+
   /** Straw, a checked shirt and a hat that is too big. */
   private scarecrow(group: THREE.Group, straw: THREE.MeshStandardMaterial, h: number): void {
     const z = h / 100;
@@ -1441,6 +1704,10 @@ export class TableView {
     else if (part.shape === "pedalCar") this.pedalCar(group, main, w, l, h);
     else if (part.shape === "blocks") this.toyBlocks(group, main, w, h);
     else if (part.shape === "babies") this.babies(group, main, h);
+    else if (part.shape === "mansion") this.mansion(group, main, w, l, h);
+    else if (part.shape === "crypt") this.crypt(group, main, w, l, h);
+    else if (part.shape === "chest") this.chest(group, main, w, l, h, part.floors[0]);
+    else if (part.shape === "gargoyle") this.gargoyle(group, main, h);
     else this.figure(group, main, w, h);
     group.position.set(...part.pos);
     group.rotation.z = (part.turn * Math.PI) / 180;

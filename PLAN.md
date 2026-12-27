@@ -83,6 +83,7 @@
 | 4 | Hotel Hullabaloo (working title) | Complete with art and music (Phase 12) |
 | 5 | Turnip Trouble (working title) | Complete with art and music (Phase 12) |
 | 6 | Dino Daycare (working title) | Complete with art and music (Phase 12) |
+| 7 | Ghoul House (working title) | Complete with art and music (Phase 12) |
 | Later | More reference machines | The owner picks |
 
 **Every table has its own art direction** (owner, 2026-12-27). Layout and rules follow the reference machine, but no two tables share drawing style, main colours, lettering or materials:
@@ -94,6 +95,7 @@
 | Hotel Hullabaloo | Art deco, with thin gold lines, fans and tall shapes | Black, rose, jade and gold | Deco capitals |
 | Turnip Trouble | Old seed packets, with big vegetables and lined flowers | Cream, sky blue, tomato, leaf green | Round shop lettering |
 | Dino Daycare | Children's crayon drawings: wax strokes, wobbly outlines, hand prints | Sand, violet, coral, mint | Handwriting, every letter its own colour |
+| Ghoul House | Late-night cartoon: thick ink, film strips, slime, webs | Purple, turquoise, magenta, slime green | Dripping horror letters |
 | Moat Mayhem | Illuminated manuscript, with vines, gold leaf and margin animals | Parchment, moss green, purple, gold | Blackletter |
 
 The list of reference machines is in `docs/private/ROADMAP.md` on the owner's computer only.

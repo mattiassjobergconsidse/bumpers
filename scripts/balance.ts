@@ -79,6 +79,18 @@ const SHOT_OF: Record<string, Record<string, string>> = {
     gift: "gift",
     star: "star",
   },
+  "ghoul-house": {
+    orbitLLow: "orbitL",
+    rampLMade: "rampL",
+    chest: "rampL",
+    garageDoor: "garage",
+    garage: "garage",
+    house: "house",
+    rampRMade: "rampR",
+    cryptGate: "crypt",
+    skull: "crypt",
+    spinner: "orbitR",
+  },
   "moat-mayhem": {
     loopLTop: "loopL",
     villageMade: "village",
@@ -105,6 +117,7 @@ const SHOT_OF: Record<string, Record<string, string>> = {
 };
 const shotOf = SHOT_OF[id] ?? {};
 const flippers = module.table.parts.filter((p): p is PartOf<"flipper"> => p.type === "flipper");
+const manual = module.table.parts.some((p) => p.type === "plunger" && p.mode === "manual");
 const BIN = 2;
 /** Flipper → spot → shot → how likely. Measured with a ball that rolls down the flipper. */
 const known = new Map<string, Map<number, Map<string, number>>>();
@@ -214,6 +227,7 @@ function play(seed: number, error: number, catching: number): Result {
   let title = "";
   let playing = 0;
   let press = 0;
+  let release = 0;
   const choose = (hand: (typeof hands)[number]) => {
     const lamps = game.rules.state.lamps;
     const lit = Object.keys(lamps)
@@ -243,7 +257,13 @@ function play(seed: number, error: number, catching: number): Result {
     if (state.phase === "attract" && i % 500 === 1) {
       inputs.push({ key: "start", down: true }, { key: "start", down: false });
     }
-    if (i > press && (game.world.waitingForLaunch || game.rules.holding)) {
+    if (i === release) inputs.push({ key: "launch", down: false });
+    if (i > press && manual && game.world.waitingForLaunch) {
+      // Hold the button for about as long as a player who aims for the back door.
+      inputs.push({ key: "launch", down: true });
+      release = i + 640 + Math.floor(rng.next() * 200);
+      press = i + 3000;
+    } else if (i > press && (game.world.waitingForLaunch || game.rules.holding)) {
       inputs.push({ key: "launch", down: true }, { key: "launch", down: false });
       press = i + 1600;
     } else if (i > press && i % 500 === 0 && game.view().launchLabel) {

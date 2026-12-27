@@ -254,3 +254,25 @@ Append-only. Newest entry last. Each entry: date, phase, what was done, deviatio
 - **Tests:** each new rule; and a test that plays every table at random and looks for text outside the display (it found two).
 - **Checked:** simulated games on all six tables, no problems. **Not checked:** played by hand; balance for good players is measured with a computer player only.
 - **Next:** the owner plays, and says which new rules feel right.
+
+---
+
+## 2026-12-27 — Table seven: Ghoul House
+
+- **Owner:** wants it as true to the reference machine as possible; only the artwork and the main character may differ.
+- **Done:** every shot, target and lamp measured from a photo that was straightened by calculation, and the full rules with the original's numbers: ten films, five multiballs, crypt, gargoyles, palm wheel, mixer and the big finals. Hostess Granny Gloom, own display pictures.
+- **Engine:** four new figures any table can use: an old house, a crypt, a chest whose lid follows a lamp, and a gargoyle.
+- **Found by the tests:** a film that ended at the house also collected Caravan Chaos at once, and the consolation after a lost Gloop never started. Both fixed.
+- **Estimated:** everything behind the house, which no photo shows.
+- **Checked:** 27 tests for the rules and shots, 400 simulated games without problems. **Not checked:** played by hand.
+- **Next:** the owner plays it; then art in three looks and music.
+
+---
+
+## 2026-12-27 — Ghoul House: art, music and a second check of the rules
+
+- **Owner:** approved the table, and asked for art, music, polish and a double check against the original.
+- **Art and music:** three looks (midnight cartoon, silver screen, shadow theatre) and twelve tunes for a haunted cinema band. Two new instruments any table can use: harpsichord and bones.
+- **Rules:** compared point by point with the full rulesheet and the list of code changes. About twenty differences corrected: scenes of eight films, films during multiball, the fixed steps of Gloop and its five parties, three palm wheels, seven tasks for the sale, an aimed head shot, and the turn inside the house. What is left is listed in the docs of the table.
+- **Checked:** 40 tests for this table, 300 simulated games without a stuck ball, every look seen in the game. **Not checked:** played by hand, listened to, or tried on a phone.
+- **Next:** the owner plays it.

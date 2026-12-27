@@ -35,6 +35,8 @@ it.each([
   "fiddle",
   "musicBox",
   "toyPiano",
+  "harpsichord",
+  "bones",
   "trumpet",
 ] as Instrument[])("%s is in tune", (instrument) => {
   for (const note of ["e2", "b3", "a4", "b5"]) {

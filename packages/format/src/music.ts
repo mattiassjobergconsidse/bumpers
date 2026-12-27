@@ -20,6 +20,8 @@ export type Instrument =
   | "fiddle"
   | "musicBox"
   | "toyPiano"
+  | "harpsichord"
+  | "bones"
   | "trumpet";
 export type DrumVoice =
   | "kick"
