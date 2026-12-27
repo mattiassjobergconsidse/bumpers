@@ -100,3 +100,14 @@ Append-only. Newest entry last. Each entry: date, phase, what was done, deviatio
 - **Owner:** accepted the effects and the tunes as they are.
 - **Not checked:** sound on a real phone.
 - **Next:** the second table (Phase 12).
+
+---
+
+## 2026-12-27 — Second table: Harbour Havoc (working title)
+
+- **Owner:** chose the machine and supplied photos.
+- **Done:** layout measured from the photos, nine shots, third flipper, main rules with two multiballs, four rivals and a final. Own name and theme.
+- **Engine:** captive ball, magnet, building with sinking floors, crab figure. A kicker holds one ball at a time.
+- **Checked:** every shot can be made; 400 simulated games without a lost ball; 106 tests. **Not checked:** nobody has played it by hand.
+- **Left out for now:** smaller modes, artwork, music.
+- **Next:** the owner plays it and settles the name and the theme. Then art and music.

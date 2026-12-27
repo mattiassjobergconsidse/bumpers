@@ -539,13 +539,19 @@ Status legend: ⬜ Not started · 🟡 In progress · ✅ Done · 🧑 Needs hum
 ---
 
 ### Phase 12 — Second table (proof of modularity)
-**Status:** ⬜ · **Depends on:** 11 · **🧑 Needs:** reference material (D-4)
+**Status:** 🟡 Harbour Havoc (working title) is playable in plain colours 2026-12-27; name, art and music remain · **Depends on:** 11 · **🧑 Needs:** reference material (D-4)
 
 - [ ] 🧑 Our own name and theme
+- [x] New reusable components for this table: third flipper, captive ball, magnet, building that loses floors, targets that open a lane
 - [ ] New reusable components: pop-up target, drawbridge and gate, catapult
 - [ ] Spec, build and sign-off as in Phases 10–11
 - [ ] Record every engine change that was needed and why
 - [ ] `docs/tables/HOW_TO_ADD_A_TABLE.md`, written from this experience
+
+- [x] Engine changes that were needed: the parts above; a kicker holds one ball at a time and catches a ball that rolls back in
+- [ ] 🧑 The owner plays it and approves layout and rules
+- [ ] Artwork and looks
+- [ ] Music of its own
 
 **Acceptance:** only new, reusable components were added outside `tables/<id>/`, and the first table's golden replays still pass.
 

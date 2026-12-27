@@ -150,6 +150,16 @@ const spinner = z.object({
   b: vec2,
   switch: id,
 });
+/** A ball that can only move a little. Hitting it passes the blow on to whatever is behind it. */
+const captiveBall = z.object({
+  type: z.literal("captiveBall"),
+  id,
+  pos: vec2,
+  /** Which way it is knocked. */
+  direction: vec2,
+  travel: z.number().default(26),
+  switch: id,
+});
 /** A hole or scoop that holds a ball until its coil fires. */
 const kicker = z.object({
   type: z.literal("kicker"),
@@ -160,6 +170,8 @@ const kicker = z.object({
   enabled: z.boolean().default(true),
   /** False for a kicker that only gets balls from a ramp diverter. */
   onPlayfield: z.boolean().default(true),
+  /** A magnet holds the ball in sight; a hole hides it. */
+  look: z.enum(["hole", "magnet"]).default("hole"),
   eject: z.union([
     /** Metres per second. */
     z.object({
@@ -199,12 +211,17 @@ const drain = z.object({ type: z.literal("drain"), id, y: z.number() });
 const decor = z.object({
   type: z.literal("decor"),
   id: id.optional(),
-  shape: z.enum(["saucer", "box", "dome", "figure"]),
+  shape: z.enum(["saucer", "box", "dome", "figure", "building", "crab"]),
   pos: vec3,
   size: vec3,
   color: z.string().default("#888888"),
+  metal: z.number().min(0).max(1).default(0.05),
   /** Shakes while this lamp is on. */
   shakeWith: id.optional(),
+  /** Lamps, top floor first. A building loses a floor for each one that is lit. */
+  floors: z.array(id).default([]),
+  /** Degrees; 0 looks at the player. */
+  turn: z.number().default(0),
 });
 
 export const partSchema = z.discriminatedUnion("type", [
@@ -220,6 +237,7 @@ export const partSchema = z.discriminatedUnion("type", [
   rollover,
   gate,
   spinner,
+  captiveBall,
   kicker,
   ramp,
   plunger,

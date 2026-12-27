@@ -22,6 +22,7 @@ export function switchesOf(part: Part): string[] {
     case "dropTarget":
     case "rollover":
     case "spinner":
+    case "captiveBall":
     case "kicker":
       return [part.switch];
     case "plunger":

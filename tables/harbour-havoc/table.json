@@ -1,0 +1,1768 @@
+{
+ "formatVersion": 1,
+ "id": "harbour-havoc",
+ "title": "Harbour Havoc",
+ "description": "A giant crab defends its harbour.",
+ "era": "video",
+ "playfield": {
+  "width": 514,
+  "length": 1168
+ },
+ "theme": {
+  "playfield": "#1f5a6e",
+  "playfieldEdge": "#0d2530",
+  "accent": "#ff9a3c",
+  "cabinet": "#14707c"
+ },
+ "parts": [
+  {
+   "type": "wall",
+   "id": "leftWall",
+   "path": [
+    [
+     6,
+     970
+    ],
+    [
+     6,
+     800
+    ],
+    [
+     6,
+     214
+    ],
+    [
+     180,
+     92
+    ]
+   ],
+   "material": "wood"
+  },
+  {
+   "type": "wall",
+   "id": "laneDivider",
+   "path": [
+    [
+     474,
+     45
+    ],
+    [
+     474,
+     970
+    ]
+   ],
+   "material": "wood"
+  },
+  {
+   "type": "wall",
+   "id": "rightApron",
+   "path": [
+    [
+     474,
+     222
+    ],
+    [
+     288,
+     92
+    ]
+   ],
+   "material": "wood"
+  },
+  {
+   "type": "wall",
+   "id": "rightWall",
+   "path": [
+    [
+     511,
+     970
+    ],
+    [
+     511,
+     45
+    ],
+    [
+     474,
+     45
+    ]
+   ],
+   "material": "wood"
+  },
+  {
+   "type": "arc",
+   "id": "outerArcL",
+   "center": [
+    196,
+    970
+   ],
+   "arcRadius": 190,
+   "from": 90,
+   "to": 180
+  },
+  {
+   "type": "wall",
+   "id": "outerTop",
+   "path": [
+    [
+     196,
+     1160
+    ],
+    [
+     321,
+     1160
+    ]
+   ]
+  },
+  {
+   "type": "arc",
+   "id": "outerArcR",
+   "center": [
+    321,
+    970
+   ],
+   "arcRadius": 190,
+   "from": 0,
+   "to": 90
+  },
+  {
+   "type": "gate",
+   "id": "laneGate",
+   "a": [
+    474,
+    970
+   ],
+   "b": [
+    506,
+    1016
+   ],
+   "pass": [
+    -0.2,
+    1
+   ]
+  },
+  {
+   "type": "plunger",
+   "id": "plunger",
+   "pos": [
+    493,
+    62
+   ],
+   "mode": "auto",
+   "speed": 3.35,
+   "switch": "shooterLane"
+  },
+  {
+   "type": "drain",
+   "id": "drain",
+   "y": 62
+  },
+  {
+   "type": "flipper",
+   "id": "flipperL",
+   "side": "left",
+   "pos": [
+    146,
+    201
+   ]
+  },
+  {
+   "type": "flipper",
+   "id": "flipperR",
+   "side": "right",
+   "pos": [
+    319,
+    201
+   ]
+  },
+  {
+   "type": "flipper",
+   "id": "flipperU",
+   "side": "left",
+   "pos": [
+    74,
+    654
+   ],
+   "length": 58,
+   "baseRadius": 10,
+   "tipRadius": 6,
+   "restDeg": -79,
+   "strokeDeg": 54
+  },
+  {
+   "type": "wall",
+   "id": "guideL",
+   "path": [
+    [
+     38,
+     384
+    ],
+    [
+     38,
+     275
+    ],
+    [
+     134,
+     219
+    ]
+   ]
+  },
+  {
+   "type": "wall",
+   "id": "guideR",
+   "path": [
+    [
+     427,
+     384
+    ],
+    [
+     427,
+     275
+    ],
+    [
+     331,
+     219
+    ]
+   ]
+  },
+  {
+   "type": "slingshot",
+   "id": "slingL",
+   "a": [
+    78,
+    398
+   ],
+   "b": [
+    134,
+    274
+   ],
+   "c": [
+    77,
+    310
+   ],
+   "switch": "slingL"
+  },
+  {
+   "type": "slingshot",
+   "id": "slingR",
+   "a": [
+    331,
+    274
+   ],
+   "b": [
+    387,
+    398
+   ],
+   "c": [
+    388,
+    310
+   ],
+   "switch": "slingR"
+  },
+  {
+   "type": "rollover",
+   "id": "outL",
+   "pos": [
+    22,
+    334
+   ],
+   "size": [
+    13,
+    12
+   ],
+   "switch": "outL"
+  },
+  {
+   "type": "rollover",
+   "id": "inL",
+   "pos": [
+    56,
+    334
+   ],
+   "size": [
+    13,
+    12
+   ],
+   "switch": "inL"
+  },
+  {
+   "type": "rollover",
+   "id": "inR",
+   "pos": [
+    409,
+    334
+   ],
+   "size": [
+    13,
+    12
+   ],
+   "switch": "inR"
+  },
+  {
+   "type": "rollover",
+   "id": "outR",
+   "pos": [
+    449,
+    334
+   ],
+   "size": [
+    13,
+    12
+   ],
+   "switch": "outR"
+  },
+  {
+   "type": "post",
+   "pos": [
+    47,
+    480
+   ],
+   "radius": 4
+  },
+  {
+   "type": "target",
+   "id": "cannon",
+   "a": [
+    48,
+    484
+   ],
+   "b": [
+    58,
+    520
+   ],
+   "switch": "cannon",
+   "color": "#6fd0ff"
+  },
+  {
+   "type": "wall",
+   "id": "upperBack",
+   "path": [
+    [
+     59,
+     526
+    ],
+    [
+     62,
+     590
+    ],
+    [
+     63,
+     642
+    ]
+   ],
+   "material": "plastic"
+  },
+  {
+   "type": "wall",
+   "id": "quayOuter",
+   "path": [
+    [
+     63,
+     667
+    ],
+    [
+     53,
+     712
+    ],
+    [
+     8,
+     846
+    ]
+   ]
+  },
+  {
+   "type": "wall",
+   "id": "quayInner",
+   "path": [
+    [
+     112,
+     747
+    ],
+    [
+     62,
+     885
+    ],
+    [
+     58,
+     970
+    ]
+   ]
+  },
+  {
+   "type": "post",
+   "pos": [
+    112,
+    745
+   ],
+   "radius": 4
+  },
+  {
+   "type": "spinner",
+   "id": "spinL",
+   "a": [
+    57,
+    712
+   ],
+   "b": [
+    109,
+    732
+   ],
+   "switch": "spinL"
+  },
+  {
+   "type": "rollover",
+   "id": "quayLow",
+   "pos": [
+    36,
+    840
+   ],
+   "size": [
+    34,
+    10
+   ],
+   "switch": "quayLow",
+   "hidden": true
+  },
+  {
+   "type": "kicker",
+   "id": "magnet",
+   "pos": [
+    50,
+    790
+   ],
+   "captureRadius": 17,
+   "switch": "magnet",
+   "enabled": false,
+   "look": "magnet",
+   "eject": {
+    "velocity": [
+     0.02,
+     -0.25,
+     0
+    ],
+    "jitter": 0.03
+   }
+  },
+  {
+   "type": "arc",
+   "id": "innerArcL",
+   "center": [
+    196,
+    970
+   ],
+   "arcRadius": 138,
+   "from": 98,
+   "to": 180
+  },
+  {
+   "type": "rollover",
+   "id": "quayTop",
+   "pos": [
+    110,
+    1105
+   ],
+   "size": [
+    26,
+    45
+   ],
+   "switch": "quayTop",
+   "hidden": true
+  },
+  {
+   "type": "ramp",
+   "id": "tram",
+   "width": 48,
+   "wireFrom": 0.24,
+   "color": "#c56bff",
+   "path": [
+    [
+     140,
+     775,
+     0
+    ],
+    [
+     127,
+     845,
+     14
+    ],
+    [
+     108,
+     925,
+     36
+    ],
+    [
+     104,
+     995,
+     62
+    ],
+    [
+     124,
+     1052,
+     88
+    ],
+    [
+     180,
+     1086,
+     106
+    ],
+    [
+     250,
+     1090,
+     110
+    ],
+    [
+     322,
+     1058,
+     107
+    ],
+    [
+     378,
+     990,
+     103
+    ],
+    [
+     393,
+     918,
+     100
+    ],
+    [
+     370,
+     840,
+     96
+    ],
+    [
+     336,
+     752,
+     92
+    ],
+    [
+     286,
+     662,
+     88
+    ],
+    [
+     202,
+     556,
+     82
+    ],
+    [
+     118,
+     460,
+     62
+    ],
+    [
+     66,
+     412,
+     38
+    ],
+    [
+     57,
+     384,
+     14
+    ]
+   ],
+   "switches": [
+    {
+     "at": 0.04,
+     "switch": "tramEnter"
+    },
+    {
+     "at": 0.23,
+     "switch": "tramMade"
+    }
+   ]
+  },
+  {
+   "type": "captiveBall",
+   "id": "anchor",
+   "pos": [
+    179,
+    806
+   ],
+   "direction": [
+    0,
+    1
+   ],
+   "travel": 24,
+   "switch": "anchor"
+  },
+  {
+   "type": "wall",
+   "id": "anchorBox",
+   "path": [
+    [
+     165,
+     808
+    ],
+    [
+     165,
+     850
+    ],
+    [
+     193,
+     850
+    ],
+    [
+     193,
+     808
+    ]
+   ]
+  },
+  {
+   "type": "target",
+   "id": "power1",
+   "a": [
+    196,
+    849
+   ],
+   "b": [
+    206,
+    860
+   ],
+   "switch": "power1",
+   "color": "#ffe14d"
+  },
+  {
+   "type": "wall",
+   "id": "towerL",
+   "path": [
+    [
+     207,
+     860
+    ],
+    [
+     207,
+     935
+    ],
+    [
+     263,
+     935
+    ],
+    [
+     263,
+     860
+    ]
+   ],
+   "material": "plastic"
+  },
+  {
+   "type": "target",
+   "id": "power2",
+   "a": [
+    265,
+    858
+   ],
+   "b": [
+    279,
+    846
+   ],
+   "switch": "power2",
+   "color": "#ffe14d"
+  },
+  {
+   "type": "kicker",
+   "id": "towerHole",
+   "pos": [
+    235,
+    908
+   ],
+   "captureRadius": 17,
+   "switch": "towerHole",
+   "eject": {
+    "velocity": [
+     0.0,
+     -1.3,
+     0
+    ],
+    "jitter": 0.06
+   }
+  },
+  {
+   "type": "wall",
+   "id": "marketL",
+   "path": [
+    [
+     280,
+     848
+    ],
+    [
+     280,
+     955
+    ],
+    [
+     266,
+     1008
+    ],
+    [
+     234,
+     1056
+    ],
+    [
+     206,
+     1086
+    ],
+    [
+     178,
+     1106
+    ]
+   ]
+  },
+  {
+   "type": "wall",
+   "id": "marketR",
+   "path": [
+    [
+     325,
+     822
+    ],
+    [
+     325,
+     955
+    ],
+    [
+     309,
+     1030
+    ],
+    [
+     272,
+     1084
+    ],
+    [
+     240,
+     1106
+    ]
+   ]
+  },
+  {
+   "type": "spinner",
+   "id": "spinC",
+   "a": [
+    281,
+    930
+   ],
+   "b": [
+    324,
+    930
+   ],
+   "switch": "spinC"
+  },
+  {
+   "type": "rollover",
+   "id": "marketLow",
+   "pos": [
+    302,
+    885
+   ],
+   "size": [
+    34,
+    8
+   ],
+   "switch": "marketLow",
+   "hidden": true
+  },
+  {
+   "type": "rollover",
+   "id": "marketTop",
+   "pos": [
+    290,
+    1000
+   ],
+   "size": [
+    34,
+    8
+   ],
+   "switch": "marketTop",
+   "hidden": true
+  },
+  {
+   "type": "target",
+   "id": "power3",
+   "a": [
+    317,
+    812
+   ],
+   "b": [
+    329,
+    804
+   ],
+   "switch": "power3",
+   "color": "#ffe14d"
+  },
+  {
+   "type": "ramp",
+   "id": "bridge",
+   "width": 48,
+   "wireFrom": 0.62,
+   "color": "#4ac0ff",
+   "path": [
+    [
+     356,
+     820,
+     0
+    ],
+    [
+     366,
+     890,
+     22
+    ],
+    [
+     380,
+     965,
+     46
+    ],
+    [
+     392,
+     1035,
+     64
+    ],
+    [
+     366,
+     1080,
+     70
+    ],
+    [
+     300,
+     1066,
+     71
+    ],
+    [
+     228,
+     1000,
+     70
+    ],
+    [
+     150,
+     930,
+     69
+    ],
+    [
+     80,
+     850,
+     67
+    ],
+    [
+     44,
+     762,
+     63
+    ],
+    [
+     40,
+     684,
+     59
+    ],
+    [
+     84,
+     612,
+     55
+    ],
+    [
+     180,
+     540,
+     49
+    ],
+    [
+     300,
+     470,
+     42
+    ],
+    [
+     385,
+     425,
+     33
+    ],
+    [
+     408,
+     384,
+     12
+    ]
+   ],
+   "switches": [
+    {
+     "at": 0.04,
+     "switch": "bridgeEnter"
+    },
+    {
+     "at": 0.27,
+     "switch": "bridgeMade"
+    }
+   ]
+  },
+  {
+   "type": "wall",
+   "id": "islandR",
+   "path": [
+    [
+     240,
+     1106
+    ],
+    [
+     321,
+     1090
+    ]
+   ]
+  },
+  {
+   "type": "arc",
+   "id": "innerArcR",
+   "center": [
+    321,
+    970
+   ],
+   "arcRadius": 112,
+   "from": 2,
+   "to": 90
+  },
+  {
+   "type": "wall",
+   "id": "breakL",
+   "path": [
+    [
+     384,
+     812
+    ],
+    [
+     426,
+     930
+    ],
+    [
+     433,
+     970
+    ]
+   ]
+  },
+  {
+   "type": "post",
+   "pos": [
+    384,
+    809
+   ],
+   "radius": 4
+  },
+  {
+   "type": "wall",
+   "id": "breakR",
+   "path": [
+    [
+     474,
+     922
+    ],
+    [
+     430,
+     790
+    ],
+    [
+     398,
+     772
+    ],
+    [
+     336,
+     674
+    ]
+   ]
+  },
+  {
+   "type": "rollover",
+   "id": "breakLow",
+   "pos": [
+    424,
+    850
+   ],
+   "size": [
+    34,
+    10
+   ],
+   "switch": "breakLow",
+   "hidden": true
+  },
+  {
+   "type": "rollover",
+   "id": "breakTop",
+   "pos": [
+    330,
+    1128
+   ],
+   "size": [
+    14,
+    30
+   ],
+   "switch": "breakTop",
+   "hidden": true
+  },
+  {
+   "type": "targetBank",
+   "id": "barrier",
+   "a": [
+    343,
+    652
+   ],
+   "b": [
+    399,
+    624
+   ],
+   "switches": [
+    "barrier1",
+    "barrier2",
+    "barrier3"
+   ],
+   "color": "#ff7043"
+  },
+  {
+   "type": "wall",
+   "id": "rivalOuter",
+   "path": [
+    [
+     338,
+     664
+    ],
+    [
+     350,
+     700
+    ],
+    [
+     380,
+     733
+    ],
+    [
+     420,
+     742
+    ],
+    [
+     455,
+     722
+    ],
+    [
+     474,
+     684
+    ]
+   ]
+  },
+  {
+   "type": "wall",
+   "id": "rivalInner",
+   "path": [
+    [
+     405,
+     626
+    ],
+    [
+     399,
+     656
+    ],
+    [
+     408,
+     684
+    ],
+    [
+     423,
+     690
+    ],
+    [
+     431,
+     676
+    ],
+    [
+     431,
+     556
+    ],
+    [
+     412,
+     548
+    ]
+   ]
+  },
+  {
+   "type": "spinner",
+   "id": "spinR",
+   "a": [
+    354,
+    694
+   ],
+   "b": [
+    399,
+    668
+   ],
+   "switch": "spinR"
+  },
+  {
+   "type": "rollover",
+   "id": "rivalBack",
+   "pos": [
+    453,
+    640
+   ],
+   "size": [
+    20,
+    8
+   ],
+   "switch": "rivalBack",
+   "hidden": true
+  },
+  {
+   "type": "wall",
+   "id": "docksWalls",
+   "path": [
+    [
+     405,
+     626
+    ],
+    [
+     424,
+     606
+    ],
+    [
+     424,
+     574
+    ],
+    [
+     410,
+     550
+    ]
+   ],
+   "material": "plastic"
+  },
+  {
+   "type": "kicker",
+   "id": "docks",
+   "pos": [
+    405,
+    588
+   ],
+   "captureRadius": 17,
+   "switch": "docks",
+   "eject": {
+    "velocity": [
+     -0.8,
+     -1.05,
+     0
+    ],
+    "jitter": 0.05
+   }
+  },
+  {
+   "type": "popBumper",
+   "id": "whirl",
+   "pos": [
+    414,
+    488
+   ],
+   "radius": 23,
+   "switch": "whirl"
+  },
+  {
+   "type": "wall",
+   "id": "rightFoot",
+   "path": [
+    [
+     446,
+     440
+    ],
+    [
+     474,
+     452
+    ]
+   ],
+   "material": "rubber"
+  },
+  {
+   "type": "decor",
+   "id": "tower",
+   "shape": "building",
+   "pos": [
+    235,
+    898,
+    42
+   ],
+   "size": [
+    62,
+    62,
+    96
+   ],
+   "color": "#5f86a8",
+   "floors": [
+    "floor1",
+    "floor2",
+    "floor3",
+    "floor4"
+   ]
+  },
+  {
+   "type": "decor",
+   "id": "hero",
+   "shape": "crab",
+   "pos": [
+    42,
+    1010,
+    46
+   ],
+   "size": [
+    92,
+    92,
+    92
+   ],
+   "color": "#ff6a3c",
+   "shakeWith": "hero",
+   "turn": 25
+  },
+  {
+   "type": "decor",
+   "id": "rival",
+   "shape": "crab",
+   "pos": [
+    448,
+    770,
+    34
+   ],
+   "size": [
+    84,
+    84,
+    84
+   ],
+   "color": "#9fb2c0",
+   "metal": 0.7,
+   "shakeWith": "rival",
+   "turn": -25
+  }
+ ],
+ "lamps": [
+  {
+   "id": "quayArrow",
+   "pos": [
+    112,
+    664
+   ],
+   "shape": "arrow",
+   "size": 12,
+   "color": "#ffffff",
+   "angle": -22
+  },
+  {
+   "id": "tramArrow",
+   "pos": [
+    141,
+    726
+   ],
+   "shape": "arrow",
+   "size": 12,
+   "color": "#ffffff",
+   "angle": -8
+  },
+  {
+   "id": "anchorArrow",
+   "pos": [
+    174,
+    752
+   ],
+   "shape": "arrow",
+   "size": 12,
+   "color": "#ffffff",
+   "angle": 0
+  },
+  {
+   "id": "towerArrow",
+   "pos": [
+    235,
+    800
+   ],
+   "shape": "arrow",
+   "size": 12,
+   "color": "#ffffff",
+   "angle": 0
+  },
+  {
+   "id": "marketArrow",
+   "pos": [
+    302,
+    786
+   ],
+   "shape": "arrow",
+   "size": 12,
+   "color": "#ffffff",
+   "angle": 0
+  },
+  {
+   "id": "bridgeArrow",
+   "pos": [
+    350,
+    762
+   ],
+   "shape": "arrow",
+   "size": 12,
+   "color": "#ffffff",
+   "angle": 8
+  },
+  {
+   "id": "breakArrow",
+   "pos": [
+    392,
+    712
+   ],
+   "shape": "arrow",
+   "size": 12,
+   "color": "#ffffff",
+   "angle": 30
+  },
+  {
+   "id": "rivalArrow",
+   "pos": [
+    351,
+    612
+   ],
+   "shape": "arrow",
+   "size": 12,
+   "color": "#ffffff",
+   "angle": 28
+  },
+  {
+   "id": "docksArrow",
+   "pos": [
+    375,
+    560
+   ],
+   "shape": "arrow",
+   "size": 12,
+   "color": "#ffffff",
+   "angle": 35
+  },
+  {
+   "id": "damage1",
+   "pos": [
+    217,
+    768
+   ],
+   "shape": "bar",
+   "size": 9,
+   "color": "#ffd23f",
+   "angle": 0
+  },
+  {
+   "id": "damage2",
+   "pos": [
+    253,
+    768
+   ],
+   "shape": "bar",
+   "size": 9,
+   "color": "#ffd23f",
+   "angle": 0
+  },
+  {
+   "id": "damage3",
+   "pos": [
+    217,
+    748
+   ],
+   "shape": "bar",
+   "size": 9,
+   "color": "#ffd23f",
+   "angle": 0
+  },
+  {
+   "id": "damage4",
+   "pos": [
+    253,
+    748
+   ],
+   "shape": "bar",
+   "size": 9,
+   "color": "#ffd23f",
+   "angle": 0
+  },
+  {
+   "id": "damage5",
+   "pos": [
+    217,
+    728
+   ],
+   "shape": "bar",
+   "size": 9,
+   "color": "#ffd23f",
+   "angle": 0
+  },
+  {
+   "id": "damage6",
+   "pos": [
+    253,
+    728
+   ],
+   "shape": "bar",
+   "size": 9,
+   "color": "#ffd23f",
+   "angle": 0
+  },
+  {
+   "id": "damage7",
+   "pos": [
+    217,
+    708
+   ],
+   "shape": "bar",
+   "size": 9,
+   "color": "#ffd23f",
+   "angle": 0
+  },
+  {
+   "id": "damage8",
+   "pos": [
+    253,
+    708
+   ],
+   "shape": "bar",
+   "size": 9,
+   "color": "#ffd23f",
+   "angle": 0
+  },
+  {
+   "id": "power1Lamp",
+   "pos": [
+    196,
+    826
+   ],
+   "shape": "round",
+   "size": 6,
+   "color": "#ffe14d",
+   "angle": 0
+  },
+  {
+   "id": "power2Lamp",
+   "pos": [
+    274,
+    826
+   ],
+   "shape": "round",
+   "size": 6,
+   "color": "#ffe14d",
+   "angle": 0
+  },
+  {
+   "id": "power3Lamp",
+   "pos": [
+    318,
+    784
+   ],
+   "shape": "round",
+   "size": 6,
+   "color": "#ffe14d",
+   "angle": 0
+  },
+  {
+   "id": "barrierLamp1",
+   "pos": [
+    338,
+    628
+   ],
+   "shape": "round",
+   "size": 6,
+   "color": "#ff7043",
+   "angle": 0
+  },
+  {
+   "id": "barrierLamp2",
+   "pos": [
+    351,
+    621
+   ],
+   "shape": "round",
+   "size": 6,
+   "color": "#ff7043",
+   "angle": 0
+  },
+  {
+   "id": "barrierLamp3",
+   "pos": [
+    364,
+    614
+   ],
+   "shape": "round",
+   "size": 6,
+   "color": "#ff7043",
+   "angle": 0
+  },
+  {
+   "id": "towerLit",
+   "pos": [
+    235,
+    664
+   ],
+   "shape": "round",
+   "size": 13,
+   "color": "#3dff8a",
+   "angle": 0,
+   "label": "TOWER"
+  },
+  {
+   "id": "raidLit",
+   "pos": [
+    352,
+    540
+   ],
+   "shape": "round",
+   "size": 10,
+   "color": "#ffc145",
+   "angle": 35,
+   "label": "RIVAL"
+  },
+  {
+   "id": "extraLit",
+   "pos": [
+    334,
+    516
+   ],
+   "shape": "round",
+   "size": 10,
+   "color": "#ff5a5a",
+   "angle": 35,
+   "label": "EXTRA"
+  },
+  {
+   "id": "magnetLit",
+   "pos": [
+    90,
+    590
+   ],
+   "shape": "round",
+   "size": 7,
+   "color": "#7fd0ff",
+   "angle": 0
+  },
+  {
+   "id": "goalTower",
+   "pos": [
+    176,
+    560
+   ],
+   "shape": "round",
+   "size": 10,
+   "color": "#3dff8a",
+   "angle": 0,
+   "label": "TOWER"
+  },
+  {
+   "id": "goalIron",
+   "pos": [
+    206,
+    574
+   ],
+   "shape": "round",
+   "size": 10,
+   "color": "#9fd0ff",
+   "angle": 0,
+   "label": "IRON"
+  },
+  {
+   "id": "goalAnchor",
+   "pos": [
+    238,
+    578
+   ],
+   "shape": "round",
+   "size": 10,
+   "color": "#ff9a3c",
+   "angle": 0,
+   "label": "BRIDGE"
+  },
+  {
+   "id": "goalPower",
+   "pos": [
+    270,
+    574
+   ],
+   "shape": "round",
+   "size": 10,
+   "color": "#ffe14d",
+   "angle": 0,
+   "label": "POWER"
+  },
+  {
+   "id": "goalLoops",
+   "pos": [
+    300,
+    560
+   ],
+   "shape": "round",
+   "size": 10,
+   "color": "#c56bff",
+   "angle": 0,
+   "label": "LOOPS"
+  },
+  {
+   "id": "rival1",
+   "pos": [
+    186,
+    505
+   ],
+   "shape": "round",
+   "size": 12,
+   "color": "#ff5a8a",
+   "angle": 0,
+   "label": "EEL"
+  },
+  {
+   "id": "rival2",
+   "pos": [
+    219,
+    516
+   ],
+   "shape": "round",
+   "size": 12,
+   "color": "#ff5a8a",
+   "angle": 0,
+   "label": "MOLE"
+  },
+  {
+   "id": "rival3",
+   "pos": [
+    255,
+    516
+   ],
+   "shape": "round",
+   "size": 12,
+   "color": "#ff5a8a",
+   "angle": 0,
+   "label": "SQUID"
+  },
+  {
+   "id": "rival4",
+   "pos": [
+    288,
+    505
+   ],
+   "shape": "round",
+   "size": 12,
+   "color": "#ff5a8a",
+   "angle": 0,
+   "label": "WALRUS"
+  },
+  {
+   "id": "final",
+   "pos": [
+    237,
+    470
+   ],
+   "shape": "round",
+   "size": 16,
+   "color": "#ffffff",
+   "angle": 0,
+   "label": "TIDE"
+  },
+  {
+   "id": "outLLamp",
+   "pos": [
+    22,
+    360
+   ],
+   "shape": "round",
+   "size": 7,
+   "color": "#ff5a5a",
+   "angle": 0
+  },
+  {
+   "id": "inLLamp",
+   "pos": [
+    56,
+    360
+   ],
+   "shape": "round",
+   "size": 7,
+   "color": "#6fd0ff",
+   "angle": 0
+  },
+  {
+   "id": "inRLamp",
+   "pos": [
+    409,
+    360
+   ],
+   "shape": "round",
+   "size": 7,
+   "color": "#6fd0ff",
+   "angle": 0
+  },
+  {
+   "id": "outRLamp",
+   "pos": [
+    449,
+    360
+   ],
+   "shape": "round",
+   "size": 7,
+   "color": "#ff5a5a",
+   "angle": 0
+  },
+  {
+   "id": "shootAgain",
+   "pos": [
+    232,
+    140
+   ],
+   "shape": "round",
+   "size": 12,
+   "color": "#ff9a3c",
+   "angle": 0,
+   "label": "AGAIN"
+  },
+  {
+   "id": "floor1",
+   "pos": [
+    235,
+    908
+   ],
+   "shape": "round",
+   "size": 1,
+   "color": "#000000",
+   "angle": 0
+  },
+  {
+   "id": "floor2",
+   "pos": [
+    235,
+    908
+   ],
+   "shape": "round",
+   "size": 1,
+   "color": "#000000",
+   "angle": 0
+  },
+  {
+   "id": "floor3",
+   "pos": [
+    235,
+    908
+   ],
+   "shape": "round",
+   "size": 1,
+   "color": "#000000",
+   "angle": 0
+  },
+  {
+   "id": "floor4",
+   "pos": [
+    235,
+    908
+   ],
+   "shape": "round",
+   "size": 1,
+   "color": "#000000",
+   "angle": 0
+  },
+  {
+   "id": "hero",
+   "pos": [
+    42,
+    1010
+   ],
+   "shape": "round",
+   "size": 1,
+   "color": "#000000",
+   "angle": 0
+  },
+  {
+   "id": "rival",
+   "pos": [
+    448,
+    770
+   ],
+   "shape": "round",
+   "size": 1,
+   "color": "#000000",
+   "angle": 0
+  }
+ ]
+}

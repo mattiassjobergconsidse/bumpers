@@ -453,6 +453,31 @@ export class TableView {
       case "ramp":
         this.buildRamp(part);
         return;
+      case "captiveBall": {
+        const [dx, dy] = part.direction;
+        const l = Math.hypot(dx, dy) || 1;
+        const m = new THREE.Mesh(this.ballGeometry, this.ballMaterial);
+        this.add(moving(m));
+        this.updaters.push((s) => {
+          const out = (s[part.id] ?? 0) * part.travel;
+          m.position.set(part.pos[0] + (dx / l) * out, part.pos[1] + (dy / l) * out, 13.5);
+        });
+        return;
+      }
+      case "kicker": {
+        if (part.look !== "magnet") return;
+        const steel = this.material("#aab4bc", 1, 0.3);
+        const disc = this.cylinder(17, 1.2, steel);
+        const ring = new THREE.Mesh(
+          new THREE.TorusGeometry(17, 1.6, 8, 36),
+          this.material(theme.accent, 0.3, 0.4),
+        );
+        disc.position.set(part.pos[0], part.pos[1], 0.2);
+        ring.position.set(part.pos[0], part.pos[1], 1);
+        this.add(disc);
+        this.add(ring);
+        return;
+      }
       case "plunger": {
         const rod = this.cylinder(7, 26, this.material("#d9dee3", 1, 0.2));
         rod.rotation.x = -Math.PI / 2;
@@ -678,7 +703,7 @@ export class TableView {
     const group = new THREE.Group();
     const main = this.material(
       part.color,
-      part.shape === "saucer" ? (this.look ? 0.25 : 0.7) : 0.05,
+      part.shape === "saucer" ? (this.look ? 0.25 : 0.7) : part.metal,
       0.35,
     );
     if (part.shape === "box") {
@@ -730,8 +755,11 @@ export class TableView {
       dome.position.z = h * 0.96;
       group.add(rim, top, dome);
       if (colors) this.saucerDetails(group, w, h, part.id ?? `${part.pos}`);
-    } else this.figure(group, main, w, h);
+    } else if (part.shape === "building") this.tower(group, main, part);
+    else if (part.shape === "crab") this.crab(group, main, w);
+    else this.figure(group, main, w, h);
     group.position.set(...part.pos);
+    group.rotation.z = (part.turn * Math.PI) / 180;
     mergeStatic(group);
     this.add(group);
     const lamp = part.shakeWith;
@@ -805,6 +833,144 @@ export class TableView {
       for (let i = 0; i < count; i++) lights.setColorAt(i, (i + step) % 4 === 0 ? on : off);
       if (lights.instanceColor) lights.instanceColor.needsUpdate = true;
     });
+  }
+
+  /** A house on legs, so balls can pass under it. Broken floors sink into the one below. */
+  private tower(group: THREE.Group, wall: THREE.MeshStandardMaterial, part: PartOf<"decor">): void {
+    const [w, l, h] = part.size;
+    const count = Math.max(1, part.floors.length);
+    const tall = h / count;
+    const glass = new THREE.MeshBasicMaterial({ color: "#ffd98a" });
+    const dark = this.material("#1c2733", 0.1, 0.5);
+    const edge = this.material("#dfe6ea", 0.2, 0.5);
+    const floors: THREE.Group[] = [];
+    for (let i = 0; i < count; i++) {
+      const floor = moving(new THREE.Group());
+      const box = new THREE.Mesh(new THREE.BoxGeometry(w, l, tall * 0.9), wall);
+      box.position.z = tall * 0.45;
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(w + 5, l + 5, tall * 0.14), edge);
+      slab.position.z = tall * 0.93;
+      floor.add(box, slab);
+      for (const [wide, deep, turn] of [
+        [w, l, 0],
+        [l, w, 1],
+      ] as const) {
+        const n = Math.max(2, Math.round(wide / 15));
+        for (let k = 0; k < n; k++) {
+          for (const side of [-1, 1]) {
+            const pane = new THREE.Mesh(
+              new THREE.BoxGeometry((wide / n) * 0.58, 1, tall * 0.42),
+              (k * 7 + i * 3 + turn * 2 + side) % 4 === 0 ? dark : glass,
+            );
+            const along = ((k + 0.5) / n - 0.5) * wide;
+            const out = (deep / 2 + 0.2) * side;
+            pane.position.set(turn ? out : along, turn ? along : out, tall * 0.48);
+            if (turn) pane.rotation.z = Math.PI / 2;
+            floor.add(pane);
+          }
+        }
+      }
+      mergeStatic(floor);
+      group.add(floor);
+      floors.push(floor);
+    }
+    // Drawn top floor first, like the list of lamps.
+    const sunk = floors.map(() => 0);
+    this.updaters.push((_, time) => {
+      let z = 0;
+      for (let i = count - 1; i >= 0; i--) {
+        const floor = floors[i] as THREE.Group;
+        const gone = (this.modes.get(part.floors[i] ?? "") ?? "off") === "on" ? 1 : 0;
+        const s = (sunk[i] as number) + (gone - (sunk[i] as number)) * 0.07;
+        sunk[i] = s;
+        const falling = this.reducedMotion ? 0 : Math.abs(gone - s);
+        floor.position.set(Math.sin(time * 60 + i) * falling * 2, 0, z);
+        floor.scale.z = 1 - 0.8 * s;
+        floor.rotation.z = s * (i % 2 ? 0.09 : -0.07);
+        floor.rotation.y = s * (i % 2 ? 0.05 : -0.04);
+        z += tall * (1 - 0.8 * s);
+      }
+    });
+  }
+
+  /** A giant crab: wide shell, two claws in the air, six legs, eyes on stalks. */
+  private crab(group: THREE.Group, shell: THREE.MeshStandardMaterial, w: number): void {
+    const machine = shell.metalness > 0.3;
+    const pale = this.material(machine ? "#6f7c88" : "#ffd9a8", machine ? 0.6 : 0, 0.45);
+    const eye = machine
+      ? new THREE.MeshBasicMaterial({ color: "#ff3b2e" })
+      : this.material("#fff6d8", 0, 0.25);
+    const dark = this.material("#1d1016", 0, 0.4);
+    const ball = (r: number, m: THREE.Material, x: number, y: number, z: number, s = [1, 1, 1]) => {
+      const mesh = new THREE.Mesh(new THREE.SphereGeometry(r * w, 22, 14), m);
+      mesh.position.set(x * w, y * w, z * w);
+      mesh.scale.set(s[0] ?? 1, s[1] ?? 1, s[2] ?? 1);
+      group.add(mesh);
+    };
+    const limb = (points: [number, number, number][], r: number, m: THREE.Material = shell) => {
+      const curve = new THREE.CatmullRomCurve3(
+        points.map(([x, y, z]) => new THREE.Vector3(x * w, y * w, z * w)),
+      );
+      group.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 10, r * w, 8), m));
+    };
+    ball(0.3, shell, 0, 0, 0.3, [1.25, 0.95, 0.75]);
+    ball(0.27, pale, 0, -0.05, 0.25, [1.2, 0.95, 0.6]);
+    for (const [x, y, r] of [
+      [0, 0.03, 0.05],
+      [-0.16, 0.02, 0.04],
+      [0.16, 0.02, 0.04],
+      [-0.08, 0.13, 0.03],
+      [0.09, 0.12, 0.03],
+    ] as const)
+      ball(r, pale, x, y, 0.5 - Math.abs(x) * 0.25);
+    for (const side of [-1, 1]) {
+      for (let k = 0; k < 3; k++) {
+        const y = 0.14 - k * 0.12;
+        limb(
+          [
+            [side * 0.28, y, 0.26],
+            [side * 0.5, y + 0.05 - k * 0.05, 0.34],
+            [side * 0.6, y + 0.04 - k * 0.08, 0.02],
+          ],
+          0.03,
+        );
+      }
+      limb(
+        [
+          [side * 0.28, -0.12, 0.3],
+          [side * 0.5, -0.24, 0.38],
+          [side * 0.44, -0.34, 0.62],
+        ],
+        0.045,
+      );
+      // The claw: a thick half and a thin half with a gap between them.
+      limb(
+        [
+          [side * 0.44, -0.34, 0.6],
+          [side * 0.6, -0.36, 0.78],
+          [side * 0.5, -0.37, 1],
+        ],
+        0.075,
+      );
+      limb(
+        [
+          [side * 0.42, -0.34, 0.62],
+          [side * 0.36, -0.36, 0.78],
+          [side * 0.43, -0.37, 0.96],
+        ],
+        0.045,
+        pale,
+      );
+      limb(
+        [
+          [side * 0.1, -0.18, 0.44],
+          [side * 0.12, -0.2, 0.6],
+        ],
+        0.022,
+      );
+      ball(0.06, eye, side * 0.12, -0.2, 0.64);
+      ball(0.028, dark, side * 0.12, -0.245, 0.665);
+    }
   }
 
   /** A little creature: round body, arms in the air, wide grin, eyes on stalks. */

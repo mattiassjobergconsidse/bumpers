@@ -97,6 +97,11 @@ export class World {
   private readonly drops: { part: PartOf<"dropTarget">; collider: Collider; down: boolean }[] = [];
   private readonly gates = new Map<string, Collider>();
   private readonly diverters = new Map<string, boolean>();
+  private readonly captives: {
+    part: PartOf<"captiveBall">;
+    out: number;
+    speed: number;
+  }[] = [];
   private readonly spinners: { part: PartOf<"spinner">; rate: number; turn: number }[] = [];
   private readonly plunger: PartOf<"plunger">;
   private readonly drainY: number;
@@ -238,6 +243,22 @@ export class World {
         case "spinner":
           this.spinners.push({ part, rate: 0, turn: 0 });
           break;
+        case "captiveBall": {
+          const state = { part, out: 0, speed: 0 };
+          const c = this.segment(part.pos, part.pos, table.ball.diameter / 2, {
+            material: "metal",
+            height: 38,
+          });
+          c.onHit = (_ball, speed) => {
+            if (speed < 0.3 || this.coolingDown(part.id, 200)) return;
+            this.lastHit.set(part.id, this.step);
+            state.speed = speed;
+            this.events.push({ t: "hit", surface: "ball", speed, x: part.pos[0] });
+            this.pulse(part.switch);
+          };
+          this.captives.push(state);
+          break;
+        }
         case "kicker":
           this.kickers.push({ part, enabled: part.enabled });
           break;
@@ -408,6 +429,19 @@ export class World {
         bank.down = Math.max(goal, bank.down - d);
       }
       for (const c of bank.colliders) c.enabled = bank.down < 0.6;
+    }
+    for (const c of this.captives) {
+      if (c.out <= 0 && c.speed <= 0) continue;
+      const end = mm(c.part.travel);
+      c.speed -= 1.6 * DT;
+      c.out += c.speed * DT;
+      if (c.out >= end) {
+        c.out = end;
+        if (c.speed > 0) c.speed *= -0.5;
+      } else if (c.out <= 0) {
+        c.out = 0;
+        c.speed = 0;
+      }
     }
     for (const s of this.spinners) {
       if (s.rate <= 0) continue;
@@ -860,8 +894,16 @@ export class World {
         const dy = ball.y - mm(k.part.pos[1]);
         const inside = dx * dx + dy * dy < mm(k.part.captureRadius) ** 2;
         if (ball.leaving === k.part.id) {
-          if (dx * dx + dy * dy > (mm(k.part.captureRadius) + 0.02) ** 2) ball.leaving = null;
-        } else if (inside && k.enabled && ball.z < this.R + 0.008) {
+          // Thrown out, or rolled back in: then it may be caught again.
+          const out = dx * dx + dy * dy > (mm(k.part.captureRadius) + 0.02) ** 2;
+          if (out || !this.coolingDown(k.part.id, 600)) ball.leaving = null;
+        } else if (
+          inside &&
+          k.enabled &&
+          ball.z < this.R + 0.008 &&
+          // One at a time: the next ball waits outside until the hole is empty.
+          !this.balls.some((b) => b.heldBy === k.part.id)
+        ) {
           this.hold(ball, k.part);
           break;
         }
@@ -1050,6 +1092,7 @@ export class World {
     for (const b of this.banks) parts[b.part.id] = b.down;
     for (const d of this.drops) parts[d.part.id] = d.down ? 1 : 0;
     for (const s of this.spinners) parts[s.part.id] = s.turn;
+    for (const c of this.captives) parts[c.part.id] = c.out / mm(c.part.travel);
     for (const [id, open] of this.diverters) parts[id] = open ? 1 : 0;
     for (const [id, c] of this.gates) parts[id] = c.enabled ? 0 : 1;
     parts[this.plunger.id] = this.pullPosition;
@@ -1059,7 +1102,7 @@ export class World {
         x: b.x * 1000,
         y: b.y * 1000,
         z: b.z * 1000,
-        hidden: b.heldBy !== null,
+        hidden: this.kickers.some((k) => k.part.id === b.heldBy && k.part.look === "hole"),
         speed: Math.sqrt(b.vx ** 2 + b.vy ** 2 + b.vz ** 2),
         on: this.surface(b),
       })),

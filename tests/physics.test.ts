@@ -119,3 +119,40 @@ it.each([
   expect(game.world.ballCount).toBe(1);
   expect(game.rules.state.ballsInPlay).toBe(1);
 });
+
+it("a captive ball reports hits, moves and comes back", async () => {
+  const { table: harbour } = await loadTable("harbour-havoc");
+  const w = new World(harbour, 1);
+  w.apply({ t: "serveBall", auto: false });
+  w.advance([]);
+  const ball = w.balls[0];
+  if (!ball) throw new Error("no ball was served");
+  Object.assign(ball, { x: 0.179, y: 0.7, vx: 0, vy: 2 });
+  let hits = 0;
+  let far = 0;
+  for (let i = 0; i < 1500; i++) {
+    for (const e of w.advance([])) if (e.t === "switch" && e.id === "anchor" && e.closed) hits++;
+    far = Math.max(far, w.snapshot().parts["anchor"] ?? 0);
+  }
+  expect(hits).toBe(1);
+  expect(far).toBeGreaterThan(0.5);
+  expect(w.snapshot().parts["anchor"]).toBe(0);
+});
+it("a magnet holds a ball in sight and lets go", async () => {
+  const { table: harbour } = await loadTable("harbour-havoc");
+  const w = new World(harbour, 1);
+  w.apply({ t: "coil", id: "magnet", action: "enable" });
+  w.apply({ t: "serveBall", auto: false });
+  w.advance([]);
+  w.apply({ t: "launch" });
+  let held = false;
+  for (let i = 0; i < 6000 && !held; i++) {
+    held = w.advance([]).some((e) => e.t === "switch" && e.id === "magnet" && e.closed);
+  }
+  expect(held).toBe(true);
+  expect(w.snapshot().balls[0]?.hidden).toBe(false);
+  w.apply({ t: "coil", id: "magnet", action: "fire" });
+  w.apply({ t: "coil", id: "magnet", action: "disable" });
+  for (let i = 0; i < 800; i++) w.advance([]);
+  expect(w.balls[0]?.y ?? 0).toBeLessThan(0.7);
+});
