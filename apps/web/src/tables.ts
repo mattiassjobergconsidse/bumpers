@@ -24,6 +24,7 @@ const art = import.meta.glob<string>("../../../tables/[!_]*/art/{back,playfield}
 /** Tables that got a new name. The old folder is not shown, even if it is still there. */
 const RENAMED: Record<string, string> = {
   "turnip-trouble": "red-water",
+  "harbour-havoc": "black-tide",
 };
 moveKeys(RENAMED);
 

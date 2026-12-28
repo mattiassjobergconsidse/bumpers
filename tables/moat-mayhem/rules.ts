@@ -1,6 +1,6 @@
 import { type Ctx, defineRules, type Lamps, short } from "@bumpers/rules";
-import { drawGeese, type Geese, type GeeseEvent, newGeese, run, shoo } from "./geese";
 import { drawCastleFall, drawCrocs, drawFeast, drawThrow } from "./pictures";
+import { drawRats, newRats, type RatEvent, type Rats, run, stop } from "./rats";
 
 /**
  * The rules, written from docs/tables/moat-mayhem.md. Rule names in the
@@ -18,26 +18,26 @@ const FEAT_OF: Record<Shot, Feat> = {
   loopR: "loop",
 };
 const FEAT_NAMES: Record<Feat, string> = {
-  village: "VILLAGE FAIR",
-  dragon: "DRAGON DANCE",
-  loop: "SNAIL DERBY",
-  catapult: "FOOD FIGHT",
-  croc: "CROC PARTY",
+  village: "THE UPRISING",
+  dragon: "DRAGONFIRE",
+  loop: "THE CHARGE",
+  catapult: "BOMBARDMENT",
+  croc: "FEEDING TIME",
 };
 const STEPS: Record<Shot, readonly [string, string, string]> = {
-  village: ["WAKE THE FARMERS", "HAND OUT PITCHFORKS", "THE VILLAGE MARCHES"],
-  dragon: ["DRAGON SNORES", "TICKLE THE DRAGON", "DRAGON JOINS YOU"],
-  loopL: ["SNAIL RACE", "NECK AND NECK", "YOUR SNAIL WINS"],
-  loopR: ["SNAIL RACE", "NECK AND NECK", "YOUR SNAIL WINS"],
+  village: ["LIGHT THE TORCHES", "SHARPEN THE FORKS", "THE VILLAGE MARCHES"],
+  dragon: ["THE DRAGON STIRS", "THE DRAGON RISES", "THE DRAGON IS YOURS"],
+  loopL: ["SADDLE THE HORSES", "LANCES DOWN", "THE LINE BREAKS"],
+  loopR: ["SADDLE THE HORSES", "LANCES DOWN", "THE LINE BREAKS"],
 };
-const THROWS = ["CABBAGE", "CHEESE", "BEEHIVE", "BATHTUB"] as const;
+const THROWS = ["BOULDER", "BURNING TAR", "DEAD COW", "TAX COLLECTOR"] as const;
 const KNIGHTS = [
-  "SIR TUSK",
-  "SIR WEASEL",
-  "SIR BADGER",
-  "DAME STOAT",
-  "SIR HAMSTER",
-  "LORD HOG",
+  "SIR ODO THE FAT",
+  "WIDOW MAUD",
+  "BLACK MORTIMER",
+  "RED BERTRAM",
+  "SIR HUGO TOLL",
+  "KING ULRIC",
 ] as const;
 /** Hits for the drawbridge and for the portcullis, castle by castle. */
 const BRIDGE = [2, 3, 3, 4, 4, 5] as const;
@@ -45,12 +45,12 @@ const GATE = [1, 1, 2, 2, 3, 3] as const;
 /** This many castles count as the castle goal. */
 const CASTLES_NEEDED = 4;
 const LANES = ["outL", "inL", "inR", "outR"] as const;
-/** R-RUSH: what the castle is worth at first, by how many have been lit at once. */
+/** R-BREACH: what the castle is worth at first, by how many have been lit at once. */
 const RUSH = [10, 22, 36, 52, 70] as const;
 const RUSH_MS = 20000;
 /** R-FEAST: every shot and the catapult twice. */
 const COURSES = 2;
-type Mode = "none" | "cellar" | "mayhem" | "feast" | "crown";
+type Mode = "none" | "dungeon" | "mayhem" | "feast" | "crown";
 type Goal = Feat | "castle";
 const GOALS: readonly Goal[] = [...FEATS, "castle"];
 type Picture = { what: "castle" | "throw" | "feast"; title: string; line: string; n: number };
@@ -67,8 +67,8 @@ interface State {
   stage: "bridge" | "gate" | "open" | "fallen";
   hits: number;
   locks: number;
-  cellars: number;
-  /** Steps taken of each feat, how often it has been finished, and what is lit at the owl. */
+  dungeons: number;
+  /** Steps taken of each feat, how often it has been finished, and what is lit at the witch. */
   steps: Record<Feat, number>;
   done: Record<Feat, number>;
   lit: Feat[];
@@ -98,17 +98,17 @@ interface State {
   /** Steps of the rush that runs, and how many have been collected. */
   rush: number;
   rushes: number;
-  /** Fish that the launch button throws to the crocodiles. */
-  fish: number;
+  /** Meat that the launch button throws to the crocodiles. */
+  meat: number;
   baitHits: number;
-  /** Every second round in the cellar pays double. */
+  /** Every second round in the dungeon pays double. */
   twice: boolean;
   /** What is left of the feast. Null when everything simply pays. */
   feast: Record<Shot | "catapult", number> | null;
-  /** Times M-O-A-T has been spelt; the game with the geese. */
+  /** Times M-O-A-T has been spelt; the game with the rats. */
   moats: number;
-  geeseLit: boolean;
-  geese: Geese | null;
+  ratsLit: boolean;
+  rats: Rats | null;
   /** The left flipper was held at the launch: all four shots are lit. */
   bold: boolean;
   show: Picture | null;
@@ -133,7 +133,7 @@ function lightExtra(c: C, why: string): void {
   s.extraGiven.push(why);
   s.extraLit++;
   if (s.show) return; // Told when the picture is over.
-  c.say("EXTRA BALL", "IS LIT AT THE OWL", 2500);
+  c.say("EXTRA BALL", "IS LIT AT THE WITCH", 2500);
   c.sound("award");
 }
 function show(c: C, what: Picture["what"], title: string, line: string, n = 0): void {
@@ -163,7 +163,7 @@ function settle(c: C): void {
 
 // ------------------------------------------------------------------ castles (R-CASTLE)
 
-/** R-RUSH: a feat that is finished again makes the castle worth a lot for a while. */
+/** R-BREACH: a feat that is finished again makes the castle worth a lot for a while. */
 function startRush(c: C): void {
   const s = c.state;
   s.rush = c.timeLeft("rush") > 0 ? Math.min(RUSH.length, s.rush + 1) : 1;
@@ -181,7 +181,7 @@ function takeRush(c: C): boolean {
   c.cancel("rush");
   s.rush = 0;
   s.rushes++;
-  show(c, "feast", "CASTLE RUSH", short(value));
+  show(c, "feast", "THE BREACH", short(value));
   c.sound("jackpot");
   if (s.rushes === 5) lightExtra(c, "rush");
   return true;
@@ -245,14 +245,14 @@ function castleHole(c: C): void {
   s.hits = 0;
   s.bonusX++;
   const value = c.score((10 + 5 * Math.min(8, s.castles)) * M);
-  show(c, "castle", `${name} FLEES`, short(value));
+  show(c, "castle", `${name} FALLS`, short(value));
   c.sound("explosion");
   c.after("rebuild", 5000);
   if (s.castles === 2) lightExtra(c, "castles");
   if (s.castles >= CASTLES_NEEDED) goal(c, "castle");
 }
 
-// ------------------------------------------------------------------ side door (R-CELLAR)
+// ------------------------------------------------------------------ side door (R-DUNGEON)
 
 function door(c: C): void {
   const s = c.state;
@@ -262,10 +262,10 @@ function door(c: C): void {
     const value = c.score(s.value * (s.twice ? 8 : 4));
     show(c, "feast", s.twice ? "DOUBLE SUPER" : "SUPER JACKPOT", short(value));
     c.sound("super");
-    if (s.mode === "cellar") lightExtra(c, "cellar");
+    if (s.mode === "dungeon") lightExtra(c, "dungeon");
     s.jackpots = [...SHOTS];
-    if (s.twice || s.mode !== "cellar") s.value += 2 * M;
-    s.twice = s.mode === "cellar" && !s.twice;
+    if (s.twice || s.mode !== "dungeon") s.value += 2 * M;
+    s.twice = s.mode === "dungeon" && !s.twice;
     return;
   }
   if (s.mode === "feast" && s.feast) {
@@ -283,14 +283,14 @@ function door(c: C): void {
   c.score(M);
   c.sound("lock");
   if (s.locks < 3) {
-    c.say("BALL IN THE CELLAR", `${3 - s.locks} MORE`, 2200);
+    c.say("BALL IN THE DUNGEON", `${3 - s.locks} MORE`, 2200);
     return;
   }
   s.locks = 0;
-  s.cellars++;
-  startMode(c, "cellar", 2, [...SHOTS]);
-  s.value = (6 + 2 * s.cellars) * M;
-  show(c, "feast", "CELLAR MULTIBALL", "SHOOT THE LIT SHOTS");
+  s.dungeons++;
+  startMode(c, "dungeon", 2, [...SHOTS]);
+  s.value = (6 + 2 * s.dungeons) * M;
+  show(c, "feast", "DUNGEON MULTIBALL", "SHOOT THE LIT SHOTS");
 }
 function startMode(c: C, mode: Mode, more: number, jackpots: Shot[]): void {
   const s = c.state;
@@ -330,13 +330,13 @@ function serve(c: C, course: Shot | "catapult"): void {
   const left = Object.values(s.feast).reduce((a, b) => a + b, 0);
   c.sound("jackpot");
   if (left > 0) {
-    c.say("NEXT COURSE", `${short(value)}  ${left} LEFT`, 1800);
+    c.say("ANOTHER TOAST", `${short(value)}  ${left} LEFT`, 1800);
     return;
   }
   c.cancel("feast");
   endMode(c);
   c.extraBall();
-  show(c, "feast", "EVERYBODY IS FULL", `${short(c.score(50 * M))} AND EXTRA BALL`);
+  show(c, "feast", "NOBODY LEFT SEATED", `${short(c.score(50 * M))} AND EXTRA BALL`);
   c.sound("knocker");
 }
 function jackpot(c: C, shot: Shot): boolean {
@@ -362,14 +362,14 @@ function jackpot(c: C, shot: Shot): boolean {
   c.sound("jackpot");
   if (s.jackpots.length === 0) {
     s.superOn = true;
-    c.say("SUPER JACKPOT", "SHOOT THE SIDE DOOR", 2500);
+    c.say("SUPER JACKPOT", "SHOOT THE DUNGEON", 2500);
   }
   return true;
 }
 
 // ------------------------------------------------------------------ feats (R-FEATS)
 
-/** One step on the way. Three finish the feat and light it at the owl. */
+/** One step on the way. Three finish the feat and light it at the witch. */
 function step(c: C, feat: Feat, title: string, base: number, picture = false): void {
   const s = c.state;
   s.steps[feat]++;
@@ -387,7 +387,7 @@ function step(c: C, feat: Feat, title: string, base: number, picture = false): v
     c.sound("award");
   } else {
     startRush(c);
-    if (!picture) c.say(title, "CASTLE RUSH", 2200);
+    if (!picture) c.say(title, "THE BREACH", 2200);
   }
 }
 function shotMade(c: C, shot: Shot): void {
@@ -402,7 +402,7 @@ function shotMade(c: C, shot: Shot): void {
     if (hit) {
       if (bold) startRush(c);
       const value = short(c.score((bold ? 5 : 10) * M));
-      c.say(bold ? "BOLD SKILL SHOT" : "SKILL SHOT", bold ? `${value} CASTLE RUSH` : value, 2500);
+      c.say(bold ? "BOLD SKILL SHOT" : "SKILL SHOT", bold ? `${value} THE BREACH` : value, 2500);
       c.sound("super");
       return;
     }
@@ -440,11 +440,11 @@ function catapult(c: C): void {
   show(c, "throw", `${THROWS[thing]} AWAY`, short(value), thing);
 }
 
-// ------------------------------------------------------------------ owl (R-OWL)
+// ------------------------------------------------------------------ witch (R-WITCH)
 
-function owl(c: C): void {
+function witch(c: C): void {
   const s = c.state;
-  c.after("owlOut", 1100);
+  c.after("witchOut", 1100);
   c.score(500_000);
   if (s.extraLit > 0) {
     s.extraLit--;
@@ -469,13 +469,13 @@ function owl(c: C): void {
       catapult: COURSES,
     };
     c.after("feast", 30000);
-    show(c, "feast", "ROYAL FEAST", "EVERY SHOT TWICE");
+    show(c, "feast", "FUNERAL FEAST", "EVERY SHOT TWICE");
     return;
   }
   if (s.lit.length > 0 && !s.crocs) {
     const extra = Math.min(3, s.lit.length);
     const title =
-      s.lit.length > 1 ? `${s.lit.length} PARTIES AT ONCE` : FEAT_NAMES[s.lit[0] ?? "loop"];
+      s.lit.length > 1 ? `${s.lit.length} TROUBLES AT ONCE` : FEAT_NAMES[s.lit[0] ?? "loop"];
     s.value = (4 + 4 * s.lit.length) * M;
     s.played.push(...s.lit);
     s.lit = [];
@@ -490,63 +490,63 @@ function owl(c: C): void {
     c.sound("wave");
     return;
   }
-  if (s.geeseLit && !s.crocs && c.ballsInPlay === 1) {
-    startGeese(c);
+  if (s.ratsLit && !s.crocs && c.ballsInPlay === 1) {
+    startRats(c);
     return;
   }
   advice(c);
 }
-/** The owl's advice: a surprise. */
+/** The witch's advice: a surprise. */
 function advice(c: C): void {
   const s = c.state;
   const list: (() => [string, string])[] = [
     () => ["TEN MILLION", short(c.score(10 * M))],
     () => {
       s.bonusX++;
-      return ["THE OWL SAYS", `BONUS ${s.bonusX}X`];
+      return ["THE WITCH SAYS", `BONUS ${s.bonusX}X`];
     },
     () => {
       s.saver = true;
-      return ["THE OWL SAYS", "SIDE LANES ARE SAFE"];
+      return ["THE WITCH SAYS", "SIDE LANES ARE SAFE"];
     },
     () => {
       s.jetValue = 200_000;
-      return ["THE OWL SAYS", "BIGGER BUMPERS"];
+      return ["THE WITCH SAYS", "A HOTTER FORGE"];
     },
   ];
   list.push(() => {
-    s.fish = Math.min(6, s.fish + 2);
-    return ["THE OWL SAYS", `${s.fish} FISH FOR CROCS`];
+    s.meat = Math.min(6, s.meat + 2);
+    return ["THE WITCH SAYS", `${s.meat} CUTS OF MEAT`];
   });
   list.push(() => {
     startRush(c);
-    return ["THE OWL SAYS", "RUSH TO THE CASTLE"];
+    return ["THE WITCH SAYS", "INTO THE BREACH"];
   });
   if (s.stage === "gate") {
     list.push(() => {
       s.stage = "open";
       s.hits = 0;
       settle(c);
-      return ["THE OWL SAYS", "THE GATE IS OPEN"];
+      return ["THE WITCH SAYS", "THE GATE IS OPEN"];
     });
   }
-  if (!s.extraGiven.includes("owl")) {
+  if (!s.extraGiven.includes("witch")) {
     list.push(() => {
-      s.extraGiven.push("owl");
+      s.extraGiven.push("witch");
       s.extraLit++;
-      return ["THE OWL SAYS", "EXTRA BALL IS LIT"];
+      return ["THE WITCH SAYS", "EXTRA BALL IS LIT"];
     });
   }
   if (s.locks < 2) {
     list.push(() => {
       s.locks++;
-      return ["BALL IN THE CELLAR", `${3 - s.locks} MORE`];
+      return ["BALL IN THE DUNGEON", `${3 - s.locks} MORE`];
     });
   }
   if (!s.crocsReady) {
     list.push(() => {
       s.crocsReady = true;
-      return ["THE OWL SAYS", "CROCODILES ARE LIT"];
+      return ["THE WITCH SAYS", "CROCODILES ARE LIT"];
     });
   }
   const [title, line] = list[Math.floor(c.random() * list.length)]?.() ?? ["", ""];
@@ -554,36 +554,36 @@ function advice(c: C): void {
   c.sound("award");
 }
 
-// ------------------------------------------------------------------ geese (R-GEESE)
+// ------------------------------------------------------------------ rats (R-RATS)
 
-function startGeese(c: C): void {
+function startRats(c: C): void {
   const s = c.state;
-  s.geeseLit = false;
-  s.geese = newGeese(c.time, c.random());
-  c.cancel("owlOut");
+  s.ratsLit = false;
+  s.rats = newRats(c.time, c.random());
+  c.cancel("witchOut");
   c.flippers(false);
-  c.after("goose", 50);
-  c.say("SAVE THE PIES", "FLIPPERS CHASE GEESE", 1200);
+  c.after("rat", 50);
+  c.say("RATS IN THE GRAIN", "FLIPPERS STOP THEM", 1200);
   c.sound("wave");
 }
-function goose(c: C, what: GeeseEvent): void {
+function rat(c: C, what: RatEvent): void {
   const s = c.state;
-  if (what === "none" || !s.geese) return;
+  if (what === "none" || !s.rats) return;
   if (what === "chased" || what === "won") c.score(M);
   if (what === "chased" || what === "stolen") {
     if (what === "chased") c.sound("combo");
     else c.sound("drain");
     return;
   }
-  const { chased } = s.geese;
-  s.geese = null;
-  c.cancel("goose");
+  const { chased } = s.rats;
+  s.rats = null;
+  c.cancel("rat");
   c.flippers(true);
-  c.after("owlOut", 1200);
+  c.after("witchOut", 1200);
   if (what === "won") {
-    show(c, "feast", "THE PIES ARE SAFE", short(c.score(25 * M)));
+    show(c, "feast", "THE GRAIN IS SAFE", short(c.score(25 * M)));
     c.sound("super");
-  } else c.say("GEESE LOVE PIE", `${chased} CHASED AWAY`, 2500);
+  } else c.say("THE RATS ATE WELL", `${chased} STOPPED`, 2500);
 }
 
 // ------------------------------------------------------------------ crocodiles (R-CROCS)
@@ -592,9 +592,9 @@ function bait(c: C, i: 0 | 1): void {
   const s = c.state;
   c.score(300_000);
   c.sound("target");
-  if (++s.baitHits % 8 === 0 && s.fish < 6) {
-    s.fish++;
-    c.say("FISH FOR THE CROCS", "LAUNCH THROWS IT", 2000);
+  if (++s.baitHits % 8 === 0 && s.meat < 6) {
+    s.meat++;
+    c.say("MEAT FOR THE CROCS", "LAUNCH THROWS IT", 2000);
   }
   if (s.baits[i] || s.crocs || s.crocsReady) return;
   s.baits[i] = true;
@@ -604,7 +604,7 @@ function bait(c: C, i: 0 | 1): void {
   }
   s.baits = [false, false];
   s.crocsReady = true;
-  c.say("CROCODILES ARE LIT", "SHOOT THE OWL", 2500);
+  c.say("CROCODILES ARE LIT", "ASK THE WITCH", 2500);
   c.sound("award");
 }
 function crocHit(c: C, i: 0 | 1): void {
@@ -624,16 +624,16 @@ function crocHit(c: C, i: 0 | 1): void {
     c.cancel("crocs");
     // Beating both is the whole feat at once.
     s.steps.croc += 2 - (s.steps.croc % 3);
-    step(c, "croc", "CROCS ARE TAMED", 5 * M);
+    step(c, "croc", "THE MOAT RUNS RED", 5 * M);
     c.sound("super");
   }
   settle(c);
 }
-/** The launch button throws a fish to the crocodile that needs the fewest hits. */
-function throwFish(c: C): void {
+/** The launch button throws a meat to the crocodile that needs the fewest hits. */
+function throwMeat(c: C): void {
   const s = c.state;
-  if (!s.crocs || s.fish <= 0) return;
-  s.fish--;
+  if (!s.crocs || s.meat <= 0) return;
+  s.meat--;
   const [a, b] = s.crocs;
   crocHit(c, a > 0 && (b <= 0 || a <= b) ? 0 : 1);
 }
@@ -676,7 +676,7 @@ function crownHit(c: C): void {
   s.crownLeft--;
   c.after("castleHit", 700);
   if (s.crownLeft > 0) {
-    c.say("LORD HOG WOBBLES", `${short(c.score(30 * M))}  ${s.crownLeft} MORE`, 2500);
+    c.say("KING ULRIC BLEEDS", `${short(c.score(30 * M))}  ${s.crownLeft} MORE`, 2500);
     c.sound("explosion");
     return;
   }
@@ -707,16 +707,16 @@ function lane(c: C, i: number): void {
   if (outer && s.saver) {
     s.saver = false;
     c.ballSave(5000);
-    c.say("THE MOAT IS SHALLOW", "BALL SAVED", 2500);
+    c.say("DRAGGED FROM THE MOAT", "BALL SAVED", 2500);
     c.sound("save");
   }
   if (!s.lanes.every(Boolean)) return;
   s.lanes = [false, false, false, false];
   s.bonusX++;
   s.saver = true;
-  // R-GEESE: every fourth word lights the game at the owl.
-  if (++s.moats % 4 === 0) s.geeseLit = true;
-  c.say("M-O-A-T", s.geeseLit ? "GEESE AT THE OWL" : `BONUS ${s.bonusX}X`, 2000);
+  // R-RATS: every fourth word lights the game at the witch.
+  if (++s.moats % 4 === 0) s.ratsLit = true;
+  c.say("M-O-A-T", s.ratsLit ? "RATS AT THE WITCH" : `BONUS ${s.bonusX}X`, 2000);
   c.sound("award");
 }
 function turnLanes(c: C, by: number): void {
@@ -730,7 +730,7 @@ function jet(c: C): void {
   c.sound("bumper");
   if (++s.jets % 40 !== 0) return;
   s.jetValue = Math.min(200_000, s.jetValue + 25_000);
-  c.say("KITCHEN IS COOKING", short(c.score(5 * M)));
+  c.say("THE FORGE IS HOT", short(c.score(5 * M)));
 }
 const armed = (id: string) => (c: C) => c.after(id, 2500);
 
@@ -745,7 +745,7 @@ export default defineRules<State>({
     stage: "bridge",
     hits: 0,
     locks: 0,
-    cellars: 0,
+    dungeons: 0,
     steps: { village: 0, dragon: 0, loop: 0, catapult: 0, croc: 0 },
     done: { village: 0, dragon: 0, loop: 0, catapult: 0, croc: 0 },
     lit: [],
@@ -772,13 +772,13 @@ export default defineRules<State>({
     crownLeft: 0,
     rush: 0,
     rushes: 0,
-    fish: 1,
+    meat: 1,
     baitHits: 0,
     twice: false,
     feast: null,
     moats: 0,
-    geeseLit: false,
-    geese: null,
+    ratsLit: false,
+    rats: null,
     bold: false,
     show: null,
   }),
@@ -791,8 +791,8 @@ export default defineRules<State>({
     s.launched = false;
     s.bold = false;
     s.rush = 0;
-    if (s.geese) s.geeseLit = true;
-    s.geese = null;
+    if (s.rats) s.ratsLit = true;
+    s.rats = null;
     s.show = null;
     s.skill = SHOTS[Math.floor(c.random() * SHOTS.length)] ?? "village";
     settle(c);
@@ -816,22 +816,22 @@ export default defineRules<State>({
       c.after("skill", s.bold ? 9000 : 15000);
     },
     "input:left": (c) => {
-      if (c.state.geese) goose(c, shoo(c.state.geese, 0, c.time, c.random()));
+      if (c.state.rats) rat(c, stop(c.state.rats, 0, c.time, c.random()));
       else turnLanes(c, -1);
     },
     "input:right": (c) => {
-      if (c.state.geese) goose(c, shoo(c.state.geese, 1, c.time, c.random()));
+      if (c.state.rats) rat(c, stop(c.state.rats, 1, c.time, c.random()));
       else turnLanes(c, 1);
     },
-    "input:launch": throwFish,
-    "timer:goose": (c) => {
-      if (!c.state.geese) return;
-      c.after("goose", 50);
-      goose(c, run(c.state.geese, c.time, c.random()));
+    "input:launch": throwMeat,
+    "timer:rat": (c) => {
+      if (!c.state.rats) return;
+      c.after("rat", 50);
+      rat(c, run(c.state.rats, c.time, c.random()));
     },
     "timer:rush": (c) => {
       c.state.rush = 0;
-      c.say("THE RUSH IS OVER");
+      c.say("THE BREACH IS CLOSED");
     },
     // A loop counts when the ball goes up one side and gets over the top.
     "switch:loopLLow": armed("arm-loopL"),
@@ -855,7 +855,7 @@ export default defineRules<State>({
     "switch:gate": gateHit,
     "switch:castle": castleHole,
     "switch:door": door,
-    "switch:owl": owl,
+    "switch:witch": witch,
     "switch:catapult": catapult,
     "switch:crocL": (c) => crocHit(c, 0),
     "switch:crocR": (c) => crocHit(c, 1),
@@ -881,7 +881,7 @@ export default defineRules<State>({
     "timer:castleOut": (c) => c.coil("castle", "fire"),
     "timer:letOut": settle,
     "timer:doorOut": (c) => c.coil("door", "fire"),
-    "timer:owlOut": (c) => c.coil("owl", "fire"),
+    "timer:witchOut": (c) => c.coil("witch", "fire"),
     "timer:catapultOut": (c) => {
       c.after("catapultUp", 500);
       c.coil("catapult", "fire");
@@ -904,7 +904,7 @@ export default defineRules<State>({
     "timer:crocs": (c) => {
       endCrocs(c);
       settle(c);
-      c.say("CROCS SWIM AWAY");
+      c.say("THE CROCS SINK AWAY");
     },
     "timer:feast": (c) => {
       if (c.state.mode === "feast") endMode(c);
@@ -912,7 +912,7 @@ export default defineRules<State>({
     "timer:show": (c) => {
       const s = c.state;
       s.show = null;
-      if (s.extraLit > 0) c.say("EXTRA BALL", "IS LIT AT THE OWL", 2500);
+      if (s.extraLit > 0) c.say("EXTRA BALL", "IS LIT AT THE WITCH", 2500);
       else if (finalReady(s) && s.mode === "none")
         c.say("THE CROWN IS LIT", "STORM THE CASTLE", 2500);
     },
@@ -920,10 +920,10 @@ export default defineRules<State>({
   music: (c) => {
     const s = c.state;
     if (!s.launched) return ["waiting", 0];
-    if (s.geese) return ["crocs", s.geese.chased >= 8 ? 1 : 0];
+    if (s.rats) return ["crocs", s.rats.chased >= 8 ? 1 : 0];
     if (s.mode === "crown") return ["crown", s.crownLeft > 0 ? 1 : 0];
     if (s.mode === "feast") return ["feast", c.timeLeft("feast") < 12000 ? 1 : 0];
-    if (s.mode === "cellar") return ["cellar", s.superOn ? 2 : s.jackpots.length <= 2 ? 1 : 0];
+    if (s.mode === "dungeon") return ["dungeon", s.superOn ? 2 : s.jackpots.length <= 2 ? 1 : 0];
     if (s.mode === "mayhem") return ["mayhem", s.superOn ? 2 : s.jackpots.length <= 2 ? 1 : 0];
     if (s.crocs || c.timeLeft("crocsUp") > 0) return ["crocs", c.timeLeft("crocs") > 15000 ? 0 : 1];
     if (s.stage === "open" || finalReady(s) || c.timeLeft("rush") > 0) return ["siege", 1];
@@ -931,11 +931,11 @@ export default defineRules<State>({
     const progress = s.goals.length + s.castles + s.lit.length;
     return ["main", progress >= 4 ? 2 : progress >= 1 ? 1 : 0];
   },
-  holding: (c) => c.state.geese !== null,
-  launchLabel: (c) => (c.state.crocs && c.state.fish > 0 ? `FISH × ${c.state.fish}` : ""),
+  holding: (c) => c.state.rats !== null,
+  launchLabel: (c) => (c.state.crocs && c.state.meat > 0 ? `MEAT × ${c.state.meat}` : ""),
   picture: (c) => {
     const s = c.state;
-    if (s.geese) return drawGeese(s.geese, c.time);
+    if (s.rats) return drawRats(s.rats, c.time);
     if (s.show) {
       const t = 1 - c.timeLeft("show") / SHOW_MS[s.show.what];
       const { title, line, n } = s.show;
@@ -952,18 +952,18 @@ export default defineRules<State>({
     if (s.mode === "crown") return s.crownLeft > 0 ? "SHOOT THE CASTLE" : "STORM THE CROWN";
     if (s.bold) return "ANY LIT SHOT";
     if (s.mode === "feast") {
-      return s.feast ? `ROYAL FEAST ${Math.ceil(c.timeLeft("feast") / 1000)}` : "ROYAL FEAST";
+      return s.feast ? `FUNERAL FEAST ${Math.ceil(c.timeLeft("feast") / 1000)}` : "FUNERAL FEAST";
     }
-    if (c.timeLeft("rush") > 0) return `CASTLE RUSH ${short(rushValue(c))}`;
-    if (s.superOn) return "SUPER AT THE DOOR";
-    if (s.mode === "cellar") return "CELLAR MULTIBALL";
+    if (c.timeLeft("rush") > 0) return `THE BREACH ${short(rushValue(c))}`;
+    if (s.superOn) return "SUPER IN THE DUNGEON";
+    if (s.mode === "dungeon") return "DUNGEON MULTIBALL";
     if (s.mode === "mayhem") return "MAYHEM MULTIBALL";
     if (finalReady(s)) return "STORM THE CASTLE";
     if (s.stage === "open") return "SHOOT THE CASTLE";
-    if (s.played.length === FEATS.length) return "FEAST AT THE OWL";
-    if (s.lit.length > 0) return "MAYHEM AT THE OWL";
-    if (s.crocsReady) return "CROCS AT THE OWL";
-    if (s.geeseLit) return "GEESE AT THE OWL";
+    if (s.played.length === FEATS.length) return "FEAST AT THE WITCH";
+    if (s.lit.length > 0) return "MAYHEM AT THE WITCH";
+    if (s.crocsReady) return "CROCS AT THE WITCH";
+    if (s.ratsLit) return "RATS AT THE WITCH";
     return KNIGHTS[Math.min(s.castles, KNIGHTS.length - 1)] ?? "";
   },
   lamps: (c) => {
@@ -1000,7 +1000,7 @@ export default defineRules<State>({
       if (c.timeLeft("rush") > 0) arrow("castle", "fast");
       if (s.superOn) arrow("door", "fast");
       if (s.mode === "crown" ? s.crownLeft > 0 : s.stage === "open") arrow("castle", "fast");
-      if (s.extraLit > 0) arrow("owl", "blink");
+      if (s.extraLit > 0) arrow("witch", "blink");
       return l;
     }
     if (s.locks > 0) l["lock"] = s.locks === 2 ? "blink" : "on";
@@ -1009,7 +1009,7 @@ export default defineRules<State>({
     arrow("door", s.locks === 2 ? "blink" : "on");
     arrow("castle", s.stage === "open" || finalReady(s) ? "fast" : "on");
     if (s.lit.length > 0 || s.played.length === FEATS.length) l["carnival"] = "blink";
-    if (s.lit.length > 0 || s.crocsReady || s.extraLit > 0 || s.geeseLit) arrow("owl", "blink");
+    if (s.lit.length > 0 || s.crocsReady || s.extraLit > 0 || s.ratsLit) arrow("witch", "blink");
     if (c.timeLeft("rush") > 0) arrow("castle", "fast");
     if (s.bold) for (const shot of SHOTS) arrow(shot, "fast");
     else if (s.skill) arrow(s.skill, "fast");

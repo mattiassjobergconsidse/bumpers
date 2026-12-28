@@ -1,18 +1,24 @@
 # How the artwork is made
 
-Everything is drawn by code, so a change is a change in `make-art.py`. The game only uses the finished `.webp` files in the folder above.
+Everything is made by code. The game only uses the finished `.webp` files in the folder above.
 
-Work in an empty folder outside the project. You need Python 3, Node.js and Chrome.
+1. `cast.py` sculpts and paints the figures. Each `.c` file is one figure, described with distance functions; `tools/paint/core.h` turns it into light and shade, and `tools/paint/paint.py` turns that into ink and airbrush.
+2. `backdrops.py` paints the backgrounds and places the figures.
+3. `make-art.py` adds lettering, lamp rings and frames as SVG.
+4. `render-art.mjs` turns the SVG files into WebP.
+
+You need Python 3 with numpy, opencv-python and cairocffi, a C compiler (gcc), Node.js and Chrome. Work in an empty folder outside the project:
 
 ```
 npm init -y
-npm install playwright-core @fontsource/pirata-one @fontsource/new-rocker @fontsource/uncial-antiqua @fontsource/almendra-sc
-python <project>/tables/moat-mayhem/art/source/make-art.py svg
+npm install playwright-core @fontsource/pirata-one @fontsource/almendra
+python <project>/tables/moat-mayhem/art/source/cast.py cast
+python <project>/tables/moat-mayhem/art/source/backdrops.py cast backdrops
+python <project>/tables/moat-mayhem/art/source/make-art.py backdrops svg
 copy <project>/tables/moat-mayhem/art/source/render-art.mjs .
 node render-art.mjs svg <project>/tables/moat-mayhem/art
 ```
 
-- `LOOK` holds the colours and lettering of each look: a = illuminated manuscript, b = stained glass, c = tapestry.
-- `ground`, `diaper` and `vine` make the backgrounds and borders.
-- The characters are functions: `knight` (six kinds of animal), `snail`, `rabbit`, `croc`, `owl`, `dragon`.
-- Lamp frames follow the lamps in `table.json` by themselves. After moving a shot, check `TRACKS`. `PLATES` must match `plates` in `looks.ts`.
+`PLATES` in `make-art.py` must match `plates` in `looks.ts`.
+
+The 3D figures in `art/models` come from the same `.c` files: `python tools/paint/mesh.py <figure.c> <out.mesh> x0 y0 z0 x1 y1 z1 [triangles] [grid] [-D…]`, where the six numbers are the box round the figure.

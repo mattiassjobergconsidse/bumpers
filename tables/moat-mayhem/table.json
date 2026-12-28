@@ -2,28 +2,42 @@
  "formatVersion": 1,
  "id": "moat-mayhem",
  "title": "Moat Mayhem",
- "description": "Six grumpy knights, two hungry crocodiles and one catapult.",
- "descriptionSv": "Sex griniga riddare, två hungriga krokodiler och en katapult.",
+ "description": "Six castles, one king, and a moat that is always hungry.",
+ "descriptionSv": "Sex borgar, en kung och en vallgrav som alltid \u00e4r hungrig.",
  "era": "video",
  "playfield": {
   "width": 514,
   "length": 1168
  },
  "theme": {
-  "playfield": "#3a4a2c",
-  "playfieldEdge": "#1a2114",
-  "accent": "#ffb52e",
-  "cabinet": "#4a2a6a"
+  "playfield": "#46202c",
+  "playfieldEdge": "#140812",
+  "accent": "#ffb52a",
+  "cabinet": "#10143a"
  },
  "parts": [
   {
    "type": "kicker",
    "id": "lostR",
-   "pos": [459, 489],
+   "pos": [
+    459,
+    489
+   ],
    "captureRadius": 15,
    "switch": "lostR",
    "look": "tunnel",
-   "eject": { "velocity": [-0.4, -0.2, 0], "jitter": 0.03, "from": [392, 560] }
+   "eject": {
+    "velocity": [
+     -0.4,
+     -0.2,
+     0
+    ],
+    "jitter": 0.03,
+    "from": [
+     392,
+     560
+    ]
+   }
   },
   {
    "type": "wall",
@@ -804,7 +818,7 @@
   },
   {
    "type": "wall",
-   "id": "owlR",
+   "id": "witchR",
    "path": [
     [
      317,
@@ -830,13 +844,13 @@
   },
   {
    "type": "kicker",
-   "id": "owl",
+   "id": "witch",
    "pos": [
     294,
     880
    ],
    "captureRadius": 17,
-   "switch": "owl",
+   "switch": "witch",
    "eject": {
     "velocity": [
      0.03,
@@ -860,7 +874,7 @@
    "switches": [
     "crocL"
    ],
-   "look": "croc",
+   "look": "model",
    "lowered": true,
    "color": "#4f9a45",
    "moveMs": 260
@@ -879,7 +893,7 @@
    "switches": [
     "crocR"
    ],
-   "look": "croc",
+   "look": "model",
    "lowered": true,
    "color": "#4f9a45",
    "moveMs": 260
@@ -1224,7 +1238,7 @@
   {
    "type": "decor",
    "id": "beast",
-   "shape": "dragon",
+   "shape": "model",
    "pos": [
     402,
     872,
@@ -1238,6 +1252,38 @@
    "color": "#d8412f",
    "shakeWith": "dragonHit",
    "turn": -14
+  },
+  {
+   "type": "decor",
+   "id": "kingFigure",
+   "shape": "model",
+   "pos": [
+    42,
+    1096,
+    41
+   ],
+   "size": [
+    60,
+    50,
+    80
+   ],
+   "color": "#a8b0c0"
+  },
+  {
+   "type": "decor",
+   "id": "witchFigure",
+   "shape": "model",
+   "pos": [
+    474,
+    1100,
+    41
+   ],
+   "size": [
+    50,
+    50,
+    70
+   ],
+   "color": "#2c2440"
   }
  ],
  "lamps": [
@@ -1297,7 +1343,7 @@
    "angle": 0
   },
   {
-   "id": "owlArrow",
+   "id": "witchArrow",
    "pos": [
     293,
     776
@@ -1576,7 +1622,7 @@
    "size": 11,
    "color": "#58d95a",
    "angle": 0,
-   "label": "FARM"
+   "label": "REVOLT"
   },
   {
    "id": "goalDragon",
@@ -1600,7 +1646,7 @@
    "size": 11,
    "color": "#6fd0ff",
    "angle": 0,
-   "label": "RACE"
+   "label": "CHARGE"
   },
   {
    "id": "goalCatapult",
@@ -1612,7 +1658,7 @@
    "size": 11,
    "color": "#ff9a3c",
    "angle": 0,
-   "label": "HURL"
+   "label": "BOMBS"
   },
   {
    "id": "goalCroc",
@@ -1624,7 +1670,7 @@
    "size": 11,
    "color": "#b6f04a",
    "angle": 0,
-   "label": "CROC"
+   "label": "MOAT"
   },
   {
    "id": "goalCastle",
@@ -1660,7 +1706,7 @@
    "size": 10,
    "color": "#ff5ad0",
    "angle": 0,
-   "label": "FAIR"
+   "label": "MAYHEM"
   },
   {
    "id": "extraLit",

@@ -78,7 +78,7 @@
 | Order | Table | Status |
 |---|---|---|
 | 1 | **Saucer Siege** | Playable, no final art |
-| 2 | Harbour Havoc | Complete, owner is playing it (Phase 12) |
+| 2 | Black Tide | Complete, owner is playing it (Phase 12) |
 | 3 | Moat Mayhem | Complete with art and music, owner is playing it (Phase 12) |
 | 4 | Hotel Hullabaloo (working title) | Complete with art and music (Phase 12) |
 | 5 | Red Water (working title) | Complete with art and music (Phase 12) |
@@ -90,14 +90,14 @@
 | 11 | A table of our own, about Sweden | Next |
 | Later | More reference machines | The owner picks |
 
-**The mood of a table follows its reference machine** (owner, 2026-12-28): a grim machine gives a grim table, a tense one a tense table, and a funny one may be funny. Only names, characters and artwork are our own. Tables 1–9 are being revised with this in mind.
+**The mood of a table follows its reference machine** (owner, 2026-12-28): a grim machine gives a grim table, a tense one a tense table, and a funny one may be funny. Only names, characters and artwork are our own. Tables 1–9 are being revised with this in mind. Grown-up does not mean alike: each table takes its drawing style, colours, detail and light from its own reference machine, not from the other tables.
 
 **Every table has its own art direction** (owner, 2026-12-27). Layout and rules follow the reference machine, but no two tables share drawing style, main colours, lettering or materials:
 
 | Table | Drawing style | Main colours of the default look | Lettering |
 |---|---|---|---|
 | Saucer Siege | Comic drive-in poster: sunburst, halftone dots, star bursts | Orange, red, yellow | Slanted comic |
-| Harbour Havoc | Woodblock print: long waves, foam, fine rain, rolled clouds | Indigo, paper, one red | Brush |
+| Black Tide | Cover of a monster comic: black ink, flat strong colours, every corner filled; burning city, jets, tanks | Fire red and orange against cobalt blue, sea green, yellow | Hand-cut poster letters with a colour fade, comic capitals |
 | Hotel Hullabaloo | Art deco, with thin gold lines, fans and tall shapes | Black, rose, jade and gold | Deco capitals |
 | Red Water | Film poster of the seventies: sculpted figures with ink and airbrush, deep water, blood in the sea | Sea green, sunset orange, blood red | Tall, tight poster capitals |
 | Dino Daycare | Children's crayon drawings: wax strokes, wobbly outlines, hand prints | Sand, violet, coral, mint | Handwriting, every letter its own colour |
@@ -105,7 +105,7 @@
 | Bunker Bunnies | Garden leaflet in few inks: a cut through the lawn with rooms and tunnels below | Mustard, leaf green, earth, tomato | Fat round shop letters |
 | Skyscraper Sloth | Travel poster with airbrush shade: sunset, big leaves, stepped towers | Violet, orange, deep jungle green | Heavy poster capitals |
 | Rotwood | Painted horror poster: sculpted figures with ink and airbrush, old floor boards, black woods | Rust, dark teal, blood red | Dripping block letters |
-| Moat Mayhem | Illuminated manuscript, with vines, gold leaf and margin animals | Parchment, moss green, purple, gold | Blackletter |
+| Moat Mayhem | Airbrushed fantasy painting of the nineties: no outlines, chrome armour, fire against moonlight | Molten orange and blue-violet stone, red, gold | Blackletter in red and blue with a gold edge |
 
 The list of reference machines is in `docs/private/ROADMAP.md` on the owner's computer only.
 
@@ -565,7 +565,7 @@ Status legend: ⬜ Not started · 🟡 In progress · ✅ Done · 🧑 Needs hum
 ---
 
 ### Phase 12 — Second table (proof of modularity)
-**Status:** 🟡 Harbour Havoc is complete with art and music 2026-12-27; the owner has not approved the finished table yet · **Depends on:** 11 · **🧑 Needs:** reference material (D-4)
+**Status:** 🟡 Black Tide is complete with art and music 2026-12-27; the owner has not approved the finished table yet · **Depends on:** 11 · **🧑 Needs:** reference material (D-4)
 
 - [x] 🧑 Our own name and theme
 - [x] New reusable components for this table: third flipper, captive ball, magnet, building that loses floors, targets that open a lane

@@ -1,6 +1,7 @@
 # Credits
 
-- **Artwork and characters:** original, drawn by `art/source/make-art.py` for this project.
-- **Lettering in the artwork:** Pirata One, New Rocker, Uncial Antiqua and Almendra SC, all under the SIL Open Font License.
+- **Artwork and characters:** original. The figures are sculpted and painted by code in `art/source` and `tools/paint`, for this project.
+- **3D figures:** original. `tools/paint/mesh.py` makes the files in `art/models` from the same sculptures.
+- **Lettering in the artwork:** Pirata One and Almendra (SIL Open Font License).
 - **Music:** original, written for this table in `music.ts`. No old tune is quoted.
 - **Sounds:** made in code by `@bumpers/audio`. No recordings are used.

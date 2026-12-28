@@ -15,6 +15,7 @@ class Sheet:
   def ring(s,l,p):
     x,y,z=l['pos'][0],s.Y(l['pos'][1]),l.get('size',9);c=l.get('color','#ffffff');ink,rim=p['ink'],p['ring']
     if l.get('shape','round')=='round': return f'<circle cx="{x}" cy="{y}" r="{z+4.4}" fill="{ink}"/><circle cx="{x}" cy="{y}" r="{z+2.5}" fill="none" stroke="{rim}" stroke-width="1.9"/><circle cx="{x}" cy="{y}" r="{z+1}" fill="#0b0a0c"/>'
+    if l.get('shape')=='bar': return f'<g transform="rotate({-l.get("angle",0)} {x} {y})">'+''.join(f'<rect x="{x-z*1.5-d}" y="{y-z*.55-d}" width="{z*3+2*d}" height="{z*1.1+2*d}" rx="2" fill="{col}"/>' for d,col in((3,ink),(1.6,rim),(.2,'#0b0a0c')))+'</g>'
     q=lambda k:f'{x},{y-z*1.35*k} {x+z*.95*k},{y+z*.8*k} {x-z*.95*k},{y+z*.8*k}';o=''
     for col,k,w in((ink,1,10),(rim,1,6),('#0b0a0c',1,2)): o+=f'<polygon points="{q(k)}" fill="{col}" stroke="{col}" stroke-width="{w}" stroke-linejoin="round"/>'
     return f'<g transform="rotate({-l.get("angle",0)} {x} {y})">{o}</g>'

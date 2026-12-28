@@ -121,7 +121,7 @@ it.each([
 });
 
 it("a captive ball reports hits, moves and comes back", async () => {
-  const { table: harbour } = await loadTable("harbour-havoc");
+  const { table: harbour } = await loadTable("black-tide");
   const w = new World(harbour, 1);
   w.apply({ t: "serveBall", auto: false });
   w.advance([]);
@@ -139,7 +139,7 @@ it("a captive ball reports hits, moves and comes back", async () => {
   expect(w.snapshot().parts["anchor"]).toBe(0);
 });
 it("a magnet holds a ball in sight and lets go", async () => {
-  const { table: harbour } = await loadTable("harbour-havoc");
+  const { table: harbour } = await loadTable("black-tide");
   const w = new World(harbour, 1);
   w.apply({ t: "coil", id: "magnet", action: "enable" });
   w.apply({ t: "serveBall", auto: false });

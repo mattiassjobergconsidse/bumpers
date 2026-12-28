@@ -16,6 +16,34 @@ interface LampVisual {
   level: number;
 }
 
+/** Rows of rough stones, light enough to take the colour of the wall. */
+function brickwork(): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 256;
+  const c = canvas.getContext("2d");
+  if (c) {
+    c.fillStyle = "#2c2a30";
+    c.fillRect(0, 0, 256, 256);
+    for (let row = 0; row < 8; row++) {
+      for (let k = -1; k < 5; k++) {
+        const x = k * 64 + (row % 2) * 32;
+        const tone = 150 + ((row * 37 + k * 71 + 200) % 90);
+        c.fillStyle = `rgb(${tone},${tone},${tone})`;
+        c.fillRect(x + 2, row * 32 + 2, 60, 28);
+        c.fillStyle = "rgba(255,255,255,0.25)";
+        c.fillRect(x + 2, row * 32 + 2, 60, 4);
+        c.fillStyle = "rgba(0,0,0,0.28)";
+        c.fillRect(x + 2, row * 32 + 25, 60, 5);
+      }
+    }
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(2, 2);
+  return texture;
+}
+
 /**
  * Draws any table from its data. All geometry is built in table coordinates (millimetres, z up)
  * inside one group, which is then laid flat and scaled.
@@ -2625,7 +2653,10 @@ export class TableView {
     part: PartOf<"decor">,
   ): void {
     const [w, l, h] = part.size;
-    const roof = this.material(this.look?.colors.flipperBand ?? "#b3202e", 0, 0.5);
+    const roof = this.material(this.look?.colors.flipperBand ?? "#b3202e", 0, 0.8).clone();
+    roof.color.multiplyScalar(0.3);
+    stone.map = brickwork();
+    stone.needsUpdate = true;
     const dark = this.material("#22262e", 0, 0.7);
     const light = new THREE.MeshBasicMaterial({ color: "#ffd98a" });
     const gold = this.material("#ffcf4a", 0.6, 0.35);

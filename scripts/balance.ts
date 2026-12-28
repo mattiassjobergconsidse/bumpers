@@ -9,13 +9,13 @@ import { Game } from "@bumpers/game";
 import { cos, Rng, rad, sin, World } from "@bumpers/sim";
 import { loadTable } from "./tables";
 
-const id = process.argv[2] ?? "harbour-havoc";
+const id = process.argv[2] ?? "black-tide";
 const games = Number(process.argv[3] ?? 60);
 const module = await loadTable(id);
 const SHOT_OF: Record<string, Record<string, string>> = {
-  "harbour-havoc": {
+  "black-tide": {
     quayTop: "quay",
-    tramMade: "tram",
+    trainMade: "train",
     anchor: "anchor",
     towerHole: "tower",
     marketTop: "market",
@@ -97,7 +97,7 @@ const SHOT_OF: Record<string, Record<string, string>> = {
     bridge: "castle",
     gate: "castle",
     castle: "castle",
-    owl: "owl",
+    witch: "witch",
     dragonMade: "dragon",
     loopRTop: "loopR",
     catapult: "catapult",

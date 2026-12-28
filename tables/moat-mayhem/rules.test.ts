@@ -70,10 +70,10 @@ it("R-CASTLE: a ball that gets in by accident is let out through an open gate", 
   expect(g.coil("gate")).toBe("raise");
   expect(g.state().castles).toBe(0);
 });
-it("R-CELLAR: three balls in the side door, four jackpots, one super", () => {
+it("R-DUNGEON: three balls in the side door, four jackpots, one super", () => {
   const g = game();
   g.hit("door", "door", "door");
-  expect(g.state().mode).toBe("cellar");
+  expect(g.state().mode).toBe("dungeon");
   expect(g.r.state.ballsInPlay).toBe(3);
   g.hit(...loopL, "villageMade", "dragonMade");
   expect(g.state().superOn).toBe(false);
@@ -84,18 +84,18 @@ it("R-CELLAR: three balls in the side door, four jackpots, one super", () => {
   expect(g.score() - before).toBe(32 * M);
   expect(g.state().jackpots).toHaveLength(4);
 });
-it("R-FEATS: three steps light a party at the owl; several start together", () => {
+it("R-FEATS: three steps light a trouble at the witch; several start together", () => {
   const g = game();
   g.hit("villageMade", "villageMade", "villageMade");
   expect(g.state().lit).toEqual(["village"]);
-  g.hit("dragonMade", "dragonMade", "dragonMade", "owl");
+  g.hit("dragonMade", "dragonMade", "dragonMade", "witch");
   expect(g.state()).toMatchObject({ mode: "mayhem", lit: [], value: 12 * M });
   expect(g.r.state.ballsInPlay).toBe(3);
 });
-it("R-FEAST: all five parties played light the feast", () => {
+it("R-FEAST: all five troubles played light the feast", () => {
   const g = game();
   g.state().played = ["village", "dragon", "loop", "catapult", "croc"];
-  g.hit("owl");
+  g.hit("witch");
   expect(g.state().mode).toBe("feast");
   expect(g.r.state.ballsInPlay).toBe(1);
   const before = g.score();
@@ -110,11 +110,11 @@ it("R-FEAST: all five parties played light the feast", () => {
 it("R-FEAST: it ends when nothing is served for half a minute", () => {
   const g = game();
   g.state().played = ["village", "dragon", "loop", "catapult", "croc"];
-  g.hit("owl");
+  g.hit("witch");
   g.wait(30_100);
   expect(g.state().mode).toBe("none");
 });
-it("R-CATAPULT: the food counts as a blow against the castle", () => {
+it("R-CATAPULT: the load counts as a blow against the castle", () => {
   const g = game();
   g.hit("catapult");
   expect(g.state()).toMatchObject({ hits: 1, throws: 1 });
@@ -123,9 +123,9 @@ it("R-CATAPULT: the food counts as a blow against the castle", () => {
   g.wait(1200);
   expect(g.coil("catapult")).toBe("fire");
 });
-it("R-CROCS: both targets, the owl, then two hits on each", () => {
+it("R-CROCS: both targets, the witch, then two hits on each", () => {
   const g = game();
-  g.hit("baitL", "baitR", "owl");
+  g.hit("baitL", "baitR", "witch");
   g.wait(2100);
   expect(g.coil("crocL")).toBe("raise");
   g.hit("crocL", "crocL");
@@ -137,7 +137,7 @@ it("R-CROCS: both targets, the owl, then two hits on each", () => {
 });
 it("R-CROCS: they swim away after 40 seconds", () => {
   const g = game();
-  g.hit("baitL", "baitR", "owl");
+  g.hit("baitL", "baitR", "witch");
   g.wait(42_200);
   expect(g.state().crocs).toBeNull();
   expect(g.coil("crocR")).toBe("lower");
@@ -171,9 +171,9 @@ it("R-CROWN: all goals open the castle; four shots, then three hits win", () => 
 it("keeps every picture on the display from start to end", () => {
   for (let t = 0; t <= 1; t += 0.02) {
     const all = [
-      ...drawCastleFall(t, "SIR HAMSTER FLEES", "50M"),
-      ...drawThrow(t, 3, "BATHTUB AWAY", "5M"),
-      ...drawFeast("4 PARTIES AT ONCE", "MAYHEM MULTIBALL", t),
+      ...drawCastleFall(t, "SIR HUGO TOLL FALLS", "50M"),
+      ...drawThrow(t, 3, "TAX COLLECTOR AWAY", "5M"),
+      ...drawFeast("4 TROUBLES AT ONCE", "MAYHEM MULTIBALL", t),
       ...drawCrocs([2, 1], 40, t * 1000),
     ];
     for (const d of all) {
@@ -184,7 +184,7 @@ it("keeps every picture on the display from start to end", () => {
   }
 });
 
-it("R-CELLAR: every second round pays double", () => {
+it("R-DUNGEON: every second round pays double", () => {
   const g = game();
   g.hit("door", "door", "door", ...loopL, ...loopR, "villageMade", "dragonMade", "door");
   expect(g.state()).toMatchObject({ twice: true, value: 8 * M });
@@ -192,7 +192,7 @@ it("R-CELLAR: every second round pays double", () => {
   g.hit("villageMade");
   expect(g.score() - before).toBe(16 * M);
 });
-it("R-RUSH: a feat done again makes the castle worth more, and rushes add up", () => {
+it("R-BREACH: a feat done again makes the castle worth more, and rushes add up", () => {
   const g = game();
   g.state().played = ["village", "dragon"];
   g.hit("villageMade", "villageMade", "villageMade");
@@ -204,38 +204,38 @@ it("R-RUSH: a feat done again makes the castle worth more, and rushes add up", (
   expect(g.score() - before).toBeGreaterThan(20 * M);
   expect(g.state()).toMatchObject({ rush: 0, rushes: 1 });
 });
-it("R-CROCS: the launch button throws fish", () => {
+it("R-CROCS: the launch button throws meat", () => {
   const g = game();
-  g.hit("baitL", "baitR", "owl");
+  g.hit("baitL", "baitR", "witch");
   g.wait(2100);
-  expect(g.r.view().launchLabel).toBe("FISH × 1");
+  expect(g.r.view().launchLabel).toBe("MEAT × 1");
   g.press("launch");
-  expect(g.state()).toMatchObject({ crocs: [1, 2], fish: 0 });
+  expect(g.state()).toMatchObject({ crocs: [1, 2], meat: 0 });
   for (let i = 0; i < 6; i++) g.hit("baitL");
-  expect(g.state().fish).toBe(1);
+  expect(g.state().meat).toBe(1);
 });
-it("R-GEESE: four words light it; the right button chases each goose", () => {
+it("R-RATS: four words light it; the right button chases each rat", () => {
   const g = game();
   g.state().moats = 3;
-  g.hit("outL", "inL", "inR", "outR", "owl");
+  g.hit("outL", "inL", "inR", "outR", "witch");
   expect(g.r.holding).toBe(true);
   for (let i = 0; i < 15; i++) {
     g.wait(i ? 700 : 1300);
-    g.press(g.state().geese?.side === 0 ? "left" : "right");
+    g.press(g.state().rats?.side === 0 ? "left" : "right");
   }
-  expect(g.state()).toMatchObject({ geese: null, geeseLit: false });
+  expect(g.state()).toMatchObject({ rats: null, ratsLit: false });
   expect(g.score()).toBeGreaterThan(35 * M);
   g.wait(1300);
-  expect(g.coil("owl")).toBe("fire");
+  expect(g.coil("witch")).toBe("fire");
 });
-it("R-GEESE: three stolen pies end it, and the ball comes out", () => {
+it("R-RATS: three lost sacks end it, and the ball comes out", () => {
   const g = game();
-  g.state().geeseLit = true;
-  g.hit("owl");
+  g.state().ratsLit = true;
+  g.hit("witch");
   g.wait(9_000);
-  expect(g.state().geese).toBeNull();
+  expect(g.state().rats).toBeNull();
   g.wait(1300);
-  expect(g.coil("owl")).toBe("fire");
+  expect(g.coil("witch")).toBe("fire");
 });
 it("R-SKILL: a held left flipper lights all shots and starts a rush", () => {
   const r = new RulesRuntime(rules, 3);

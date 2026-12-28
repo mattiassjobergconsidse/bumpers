@@ -328,3 +328,26 @@ Append-only. Newest entry last. Each entry: date, phase, what was done, deviatio
 - **The old folder** `tables/turnip-trouble` and `docs/tables/turnip-trouble.md` can be deleted.
 - **Not checked:** played by hand, listened to, or tried on a phone.
 - **Next:** the giant monster table, then the others one at a time.
+
+---
+
+## 2026-12-28 — Black Tide replaces Harbour Havoc (mood revision, table two)
+
+- **Owner:** Red Water has the right grown-up level, but the other tables must not look like it. Each one follows the look and feel of its own reference machine. Added to PLAN.md.
+- **Done:** new names, display texts and pictures; a titan, its steel copy and four rivals; three looks (comic cover, night raid, film reel); new music. Layout and rules are the same.
+- **Tools:** `tools/paint/comic.py`, a second way to paint sculptures: flat bands of colour, brushed edges, black shadows and hard coloured rims.
+- **The old folder** `tables/harbour-havoc` and `docs/tables/harbour-havoc.md` can be deleted.
+- **Not checked:** played by hand, listened to, or tried on a phone.
+- **Next:** the siege table, then the school of magic.
+
+---
+
+## 2026-12-28 — Moat Mayhem: new mood (table three)
+
+- **Owner:** keep it mature and follow the original tables.
+- **Done:** the animals and picture-book style are gone. A king in armour, a dragon, a witch, soldiers, crocodiles and a burning castle; new texts with dark humour; three looks (the siege, winter war, blood moon); new war music; sculpted 3D figures. Name, layout and rules are the same.
+- **Tools:** `tools/paint/oil.py`, a third way to paint sculptures: airbrush without outlines, coloured lights and metal that mirrors sky and fire.
+- **Engine:** the castle has walls of stone and darker roofs.
+- **The old file** `tables/moat-mayhem/geese.ts` is now `rats.ts` and can be deleted.
+- **Not checked:** played by hand, listened to, or tried on a phone.
+- **Next:** the school of magic.
