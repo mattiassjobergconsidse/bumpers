@@ -128,6 +128,7 @@ export class World {
     way: number;
     down: number;
     goal: number;
+    still: boolean;
   }[] = [];
   private readonly reels: { part: PartOf<"reel">; rate: number; turn: number; ticks: number }[] =
     [];
@@ -299,7 +300,16 @@ export class World {
             const a = part.path[i] ?? b;
             return mm(Math.sqrt((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2));
           });
-          const state = { part, collider: c, lengths, at: 0, way: 1, down: 1, goal: 1 };
+          const state = {
+            part,
+            collider: c,
+            lengths,
+            at: 0,
+            way: 1,
+            down: 1,
+            goal: 1,
+            still: false,
+          };
           c.onHit = (_ball, speed) => {
             if (speed < 0.18 || state.goal === 1) return;
             state.goal = 1;
@@ -572,7 +582,7 @@ export class World {
       }
       r.collider.enabled = r.down < 0.5;
       const length = r.lengths.reduce((a, b) => a + b, 0);
-      r.at += r.way * mm(r.part.speed) * DT;
+      if (!r.still) r.at += r.way * mm(r.part.speed) * DT;
       if (r.at >= length) r.way = -1;
       else if (r.at <= 0) r.way = 1;
       const [x, y] = this.along2(r.part.path, r.lengths, r.at);
@@ -1363,7 +1373,8 @@ export class World {
     }
     const roamer = this.roamers.find((r) => r.part.id === id);
     if (roamer) {
-      roamer.goal = action === "raise" ? 0 : 1;
+      if (action === "enable" || action === "disable") roamer.still = action === "disable";
+      else roamer.goal = action === "raise" ? 0 : 1;
       return;
     }
     const spinner = this.spinners.find((s) => s.part.id === id);

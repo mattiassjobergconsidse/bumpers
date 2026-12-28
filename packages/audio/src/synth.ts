@@ -519,6 +519,48 @@ function accordion(
   }
 }
 
+/** An old analogue synthesizer: two saws, and a filter that shuts after every note. */
+function synth(out: Out, at: number, f: number, seconds: number, sr: number, gain: number): void {
+  const n = Math.round((seconds * 0.8 + 0.09) * sr);
+  let a = 0;
+  let b = 0.4;
+  let one = 0;
+  let two = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i / sr;
+    a = (a + f / sr) % 1;
+    b = (b + (f * 1.007) / sr) % 1;
+    const saw = 2 * a - 1 + 0.8 * (2 * b - 1);
+    const cut = Math.min(sr * 0.2, 180 + f * (1.1 + 7 * Math.exp(-t / 0.11)));
+    const k = 1 - Math.exp((-TAU * cut) / sr);
+    // The filter whistles a little at its edge.
+    one += (saw - 0.55 * (two - one) - one) * k;
+    two += (one - two) * k;
+    const env = Math.min(1, t / 0.004) * Math.min(1, (n - i) / (0.06 * sr));
+    out(at + i, Math.tanh(two * 1.3) * (0.62 + 0.38 * Math.exp(-t / 0.2)) * env * gain);
+  }
+}
+/** A small group of strings that never quite agree, and swell slowly. */
+function strings(out: Out, at: number, f: number, seconds: number, sr: number, gain: number): void {
+  const n = Math.round((seconds * 0.98 + 0.12) * sr);
+  const players = [0.9965, 0.9992, 1.0012, 1.0035];
+  const phase = [0.1, 0.35, 0.62, 0.87];
+  let low = 0;
+  const cut = 1 - Math.exp((-TAU * Math.min(sr * 0.35, 1100 + f * 1.8)) / sr);
+  for (let i = 0; i < n; i++) {
+    const t = i / sr;
+    let v = 0;
+    for (let k = 0; k < 4; k++) {
+      const shake = 1 + 0.004 * Math.sin(TAU * (4.7 + k * 0.6) * t + k);
+      phase[k] = ((phase[k] as number) + (f * (players[k] as number) * shake) / sr) % 1;
+      v += 2 * (phase[k] as number) - 1;
+    }
+    low += (v * 0.25 - low) * cut;
+    const env = Math.min(1, t / 0.09) * Math.min(1, (n - i) / (0.11 * sr));
+    out(at + i, low * env * gain);
+  }
+}
+
 /** A child's tin trumpet: nasal, and it slides up to the note. */
 function trumpet(out: Out, at: number, f: number, seconds: number, sr: number, gain: number): void {
   const n = Math.round((seconds * 0.92 + 0.03) * sr);
@@ -705,6 +747,8 @@ const LEVEL: Record<Instrument, number> = {
   bones: 0.26,
   marimba: 0.2,
   accordion: 0.085,
+  synth: 0.12,
+  strings: 0.13,
   trumpet: 0.1,
 };
 /** How much of each instrument goes into the springs. */
@@ -728,6 +772,8 @@ const WET: Partial<Record<Instrument, number>> = {
   bones: 0.4,
   marimba: 0.45,
   accordion: 0.35,
+  synth: 0.3,
+  strings: 0.6,
   trumpet: 0.35,
 };
 
@@ -860,6 +906,8 @@ export function render(song: Song, sr: number): Rendered {
           else if (instrument === "bones") bones(out, at, f, sr, g, random);
           else if (instrument === "marimba") marimba(out, at, f, sr, g, random);
           else if (instrument === "accordion") accordion(out, at, f, seconds, sr, g);
+          else if (instrument === "synth") synth(out, at, f, seconds, sr, g);
+          else if (instrument === "strings") strings(out, at, f, seconds, sr, g);
           else if (instrument === "harpsichord") {
             // Two thin strings for each key, plucked hard, the second an octave up.
             for (const [m, v] of [

@@ -24,6 +24,8 @@ export type Instrument =
   | "bones"
   | "marimba"
   | "accordion"
+  | "synth"
+  | "strings"
   | "trumpet";
 export type DrumVoice =
   | "kick"

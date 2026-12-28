@@ -2,6 +2,7 @@ import type { LampMode, Part, PartOf, SimSnapshot, TableData, TableLook } from "
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { bullseyeTexture, glowTexture, labelTexture, lampOutline, playfieldTexture } from "./art";
+import * as grim from "./grim";
 import { mergeStatic, moving } from "./merge";
 
 export type CameraMode = "player" | "top" | "low";
@@ -419,7 +420,7 @@ export class TableView {
     const drain = this.table.parts.find((p) => p.type === "drain");
     const top = drain?.type === "drain" ? drain.y - 6 : 40;
     const apronArt = this.picture("apron");
-    const g = new THREE.BoxGeometry(474, top, 34);
+    const g = new THREE.BoxGeometry(this.table.playfield.apron, top, 34);
     const plain = this.material(apronArt ? this.table.theme.cabinet : "#14171b", 0.2, 0.5);
     const apron = new THREE.Mesh(g, [
       plain,
@@ -429,7 +430,7 @@ export class TableView {
       apronArt ? this.print(apronArt, 0.3, 1.2) : plain,
       plain,
     ]);
-    apron.position.set(237, top / 2, 17);
+    apron.position.set(this.table.playfield.apron / 2, top / 2, 17);
     this.add(apron);
   }
 
@@ -642,7 +643,8 @@ export class TableView {
         this.buildRamp(part);
         return;
       case "roamer":
-        this.mole(part);
+        if (part.look === "hand") this.wallHand(part);
+        else this.mole(part);
         return;
       case "reel": {
         const color = this.look?.parts?.[part.id] ?? part.color ?? theme.accent;
@@ -1629,6 +1631,31 @@ export class TableView {
   }
 
   /** A mole that pushes a heap of soil along its groove and peeps out of it. */
+  /** Climbs along the wall on its stump. */
+  private wallHand(part: PartOf<"roamer">): void {
+    for (let i = 1; i < part.path.length; i++) {
+      const a = part.path[i - 1];
+      const b = part.path[i];
+      if (a && b) this.add(this.bar(a, b, 3, 1, this.material("#141012", 0.6, 0.5)));
+    }
+    const hand = new THREE.Group();
+    const skin = this.look?.parts?.[part.id] ?? part.color ?? "#c8a890";
+    grim.severedHand(hand, skin, (part.radius * 2) / 15);
+    mergeStatic(hand);
+    hand.rotation.z = Math.PI / 2 - 0.5;
+    this.add(moving(hand));
+    let duck = 1;
+    this.updaters.push((s, time) => {
+      duck += ((s[part.id] ?? 1) - duck) * 0.3;
+      hand.position.set(
+        s[`${part.id}.x`] ?? 0,
+        s[`${part.id}.y`] ?? 0,
+        -66 * duck + Math.abs(Math.sin(time * 5)) * 1.5,
+      );
+      hand.visible = duck < 0.97;
+      hand.rotation.x = Math.sin(time * 5) * 0.08;
+    });
+  }
   private mole(part: PartOf<"roamer">): void {
     const soil = this.material("#6a452c", 0, 0.95);
     for (let i = 1; i < part.path.length; i++) {
@@ -1840,6 +1867,31 @@ export class TableView {
     }
   }
 
+  /** The first plate of a ramp, which lifts to let the ball go under. */
+  private flap(part: PartOf<"ramp">, at: THREE.Vector3, side: THREE.Vector3): void {
+    const id = part.diverter?.id ?? "";
+    const arm = new THREE.Group();
+    const steel = this.material("#a8b0b4", 0.85, 0.32);
+    this.block(arm, steel, [part.width * 0.92, 34, 1.4], [0, -17, 0]);
+    this.block(
+      arm,
+      this.material(this.table.theme.accent, 0, 0.5),
+      [part.width * 0.92, 3, 1.8],
+      [0, -32, 0],
+    );
+    const hinge = moving(new THREE.Group());
+    hinge.add(moving(arm));
+    hinge.position.set(at.x - side.y * -30, at.y + side.x * -30, 12);
+    hinge.position.set(at.x + side.y * 34, at.y - side.x * 34, 13);
+    hinge.rotation.z = Math.atan2(-side.y, -side.x);
+    this.add(hinge);
+    let up = 0;
+    this.updaters.push((s) => {
+      up += ((s[id] ?? 0) - up) * 0.15;
+      arm.rotation.x = 0.36 - up * 1.15;
+      arm.position.z = up * 16;
+    });
+  }
   private buildRamp(part: PartOf<"ramp">): void {
     const curve = new THREE.CatmullRomCurve3(
       part.path.map(([x, y, z]) => new THREE.Vector3(x, y, z)),
@@ -1901,6 +1953,7 @@ export class TableView {
       mesh.renderOrder = 2;
       this.add(mesh, false);
     };
+    if (part.flap && part.diverter) this.flap(part, points[0] as THREE.Vector3, sideOf(0));
     strip(-w, 0.8, w, 0.8, art ? 0.8 : 0.42, art);
     strip(-w, 0, -w, 22, 0.3);
     strip(w, 0, w, 22, 0.3);
@@ -2017,6 +2070,45 @@ export class TableView {
       move = (down) => {
         body.position.z = down * 46;
       };
+    } else if (part.look === "head") {
+      // A trapdoor in the floor, and a head that comes up through it.
+      const odd = part.a[0] < this.table.playfield.width / 2;
+      grim.head(
+        body,
+        {
+          skin: this.look?.parts?.[part.id] ?? part.color ?? "#9aa890",
+          hair: odd ? "#2a1c14" : "#a88a3a",
+          eyes: "#fff6c0",
+          jaw: odd ? 0.7 : 1,
+          long: !odd,
+          blood: true,
+        },
+        wide / 24,
+      );
+      move = (down) => {
+        body.position.z = down * -52;
+        body.visible = down < 0.97;
+      };
+      const hole = new THREE.Mesh(
+        new THREE.PlaneGeometry(wide * 1.1, wide * 1.1),
+        this.material("#050404", 0, 1),
+      );
+      hole.position.z = 0.5;
+      const lid = new THREE.Group();
+      for (let k = 0; k < 4; k++) {
+        const plank = this.block(
+          lid,
+          main,
+          [wide * 0.26, wide * 1.08, 2],
+          [(k - 1.5) * wide * 0.27, -wide * 0.54, 1],
+        );
+        plank.material = this.material(k % 2 ? "#5a4028" : "#4c3522", 0, 0.95);
+      }
+      lid.position.set(0, wide * 0.54, 0.6);
+      group.add(hole, moving(lid));
+      this.updaters.push((s) => {
+        lid.rotation.x = -(1 - (s[part.id] ?? 0)) * 1.75;
+      });
     } else {
       const pale = this.material("#e9e6b0", 0, 0.5);
       const white = this.material("#fffdf0", 0, 0.3);
@@ -2160,6 +2252,31 @@ export class TableView {
     else if (part.shape === "wagon") this.wagon(group, main, w, l, h);
     else if (part.shape === "spider") this.spider(group, main, w);
     else if (part.shape === "kite") this.kite(group, main, w);
+    else if (part.shape === "head") {
+      // Two of them in the same place: one asleep, and one that is wide awake.
+      const hair = "#b8963c";
+      const calm = moving(new THREE.Group());
+      const wild = moving(new THREE.Group());
+      const skin = `#${main.color.getHexString()}`;
+      grim.head(calm, { skin, hair, eyes: "", jaw: 0, long: true }, h / 26);
+      grim.head(
+        wild,
+        { skin: "#93a184", hair, eyes: "#fff6c0", jaw: 1, long: true, blood: true },
+        h / 26,
+      );
+      mergeStatic(calm);
+      mergeStatic(wild);
+      group.add(calm, wild);
+      const id = part.follows?.id ?? "";
+      this.updaters.push((state) => {
+        wild.visible = (state[id] ?? 0) > 0;
+        calm.visible = !wild.visible;
+      });
+    } else if (part.shape === "cabin") grim.cabin(group, `#${main.color.getHexString()}`, w, l, h);
+    else if (part.shape === "shotgun") grim.shotgun(group, `#${main.color.getHexString()}`, w, l);
+    else if (part.shape === "bareTree") grim.bareTree(group, `#${main.color.getHexString()}`, w, h);
+    else if (part.shape === "oldCar") grim.oldCar(group, `#${main.color.getHexString()}`, w, l, h);
+    else if (part.shape === "openBook") grim.openBook(group, `#${main.color.getHexString()}`, w, l);
     else this.figure(group, main, w, h);
     group.position.set(...part.pos);
     group.rotation.z = (part.turn * Math.PI) / 180;
@@ -3090,7 +3207,8 @@ export class TableView {
     this.camera.aspect = w / h;
     const L = this.table.playfield.length / 100;
     // Move back until the whole width fits, also on a narrow phone.
-    const fit = Math.max(this.look?.art.back ? 1.09 : 1, 0.66 / this.camera.aspect);
+    const wide = Math.max(1, this.table.playfield.width / 514);
+    const fit = Math.max(this.look?.art.back ? 1.09 : 1, (0.66 / this.camera.aspect) * wide);
     if (this.mode === "top") {
       this.camera.position.set(0, L * 1.62 * fit, 0.01);
       this.camera.lookAt(0, 0, 0);

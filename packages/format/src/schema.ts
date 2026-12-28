@@ -143,7 +143,7 @@ const targetBank = z.object({
   b: vec2,
   switches: z.array(id).min(1),
   moveMs: z.number().default(700),
-  look: z.enum(["bank", "drawbridge", "portcullis", "croc", "gong"]).default("bank"),
+  look: z.enum(["bank", "drawbridge", "portcullis", "croc", "gong", "head"]).default("bank"),
   /** Out of the way from the start. */
   lowered: z.boolean().default(false),
   color: z.string().optional(),
@@ -181,7 +181,8 @@ const spinner = z.object({
   raised: z.boolean().default(false),
   color: z.string().optional(),
 });
-/** A target that travels to and fro along a groove. It ducks when it is hit; "raise" and "lower" move it. */
+/** A target that travels to and fro along a groove. It ducks when it is hit; "raise" and "lower" move it,
+ * and "disable" makes it stand still. */
 const roamer = z.object({
   type: z.literal("roamer"),
   id,
@@ -190,6 +191,7 @@ const roamer = z.object({
   /** Millimetres per second. */
   speed: z.number().default(90),
   switch: id,
+  look: z.enum(["mole", "hand"]).default("mole"),
   color: z.string().optional(),
 });
 /** A disc that spins when it is hit: the harder, the longer. It reports every quarter of a turn. */
@@ -281,6 +283,8 @@ const ramp = z.object({
   color: z.string().optional(),
   /** Drawn as a suspension bridge between these fractions of the length. */
   bridge: z.tuple([z.number(), z.number()]).optional(),
+  /** A plate at the entrance that lifts while the diverter is on: the ball goes under the ramp. */
+  flap: z.boolean().default(false),
 });
 const plunger = z.object({
   type: z.literal("plunger"),
@@ -340,6 +344,12 @@ const decor = z.object({
     "wagon",
     "spider",
     "kite",
+    "head",
+    "cabin",
+    "shotgun",
+    "bareTree",
+    "oldCar",
+    "openBook",
   ]),
   pos: vec3,
   size: vec3,
@@ -423,7 +433,12 @@ export const tableSchema = z.object({
   /** The same in Swedish. */
   descriptionSv: z.string().optional(),
   era: z.enum(["em", "solidState", "dmd", "video"]),
-  playfield: z.object({ width: z.number().positive(), length: z.number().positive() }),
+  playfield: z.object({
+    width: z.number().positive(),
+    length: z.number().positive(),
+    /** Width of the plate in front of the drain; the shooter lanes lie to the right of it. */
+    apron: z.number().positive().default(474),
+  }),
   ball: z.object({ diameter: z.number(), massG: z.number() }).default({ diameter: 27, massG: 80 }),
   physics: physicsSchema.partial().default({}),
   theme: z

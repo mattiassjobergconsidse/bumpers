@@ -302,3 +302,17 @@ Append-only. Newest entry last. Each entry: date, phase, what was done, deviatio
 - **Fixed:** with one perk the ball save started again for every saved ball, so a game could go on for ever.
 - **Checked:** 77 tests for the two tables, simulated games, every look seen in the game. **Not checked:** listened to, or tried on a phone. New rules are not played by hand.
 - **Next:** the owner plays.
+
+---
+
+## 2026-12-28 — Table ten: Rotwood, and a new rule for the mood of every table
+
+- **Owner:** asked why every table looks so cute and childish. Each table should follow the look and feel of its own reference machine; that does not mean horror everywhere.
+- **Decided:** from now on the mood follows the reference machine. Written down in PLAN.md. Tables 1–9 will be compared with theirs and revised.
+- **Done:** table ten with layout, rules, three looks and ten tunes. It began as a cabin full of angry wool and is now a horror table for grown-ups.
+- **Tools:** `tools/paint` sculpts figures in C and paints them with ink and airbrush. Any table can use it.
+- **Engine:** wider tables with two shooter lanes, a moving target that can stand still or be a hand, heads that come up through the floor, a ramp plate that lifts, a cabin, a shotgun, trees, an old car and a book. Two new instruments: synthesizer and strings.
+- **Found by the tests:** the first plate of the right ramp did not lift when a hymn was lit. Found by simulation: an endless safe loop through the cellar.
+- **Checked:** 23 tests for the table, simulated games without a stuck ball, every look seen in the game. **Not checked:** played by hand, listened to, or tried on a phone.
+- **Estimated:** see the end of `docs/tables/rotwood.md`.
+- **Next:** the owner plays it; then tables 1–9, then the Sweden table.
