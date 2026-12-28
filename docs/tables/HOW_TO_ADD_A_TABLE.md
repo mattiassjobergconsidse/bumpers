@@ -17,9 +17,10 @@
 | `wall`, `arc`, `post` | Guides, rubbers, orbits |
 | `flipper`, `plunger`, `drain` | The basics. Exactly one plunger and one drain |
 | `popBumper`, `slingshot` | Kick by themselves |
-| `target`, `dropTarget`, `targetBank` | Standing, dropping, motorised row |
-| `rollover`, `spinner`, `gate` | Lanes, spinner, one-way gate |
-| `kicker` | Hole or scoop. Throws the ball out with a speed, out of another place (`from`), or onto a ramp |
+| `target`, `dropTarget`, `targetBank` | Standing, dropping, motorised row. A `target` can throw the ball back (`kick`) and let balls through from behind (`pass`) |
+| `rollover`, `spinner`, `gate` | Lanes, spinner (`raised`: comes down when it is needed), one-way gate or a log across a lane |
+| `kicker` | Hole or scoop. Throws the ball out with a speed, out of another place (`from`), or onto a ramp. With `aim` it is a cannon or turning magnet that throws where it points |
+| `deck` | Small playfield above the big one, or below it (negative `z`) under a window |
 | `ramp` | Ramp and wire rail in one, with switches and an optional diverter to a kicker |
 | `decor` | Looks only: saucer, box, dome, figure |
 

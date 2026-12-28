@@ -27,6 +27,8 @@ export class AutoPlayer {
   }
 
   private hold(out: InputEdge[], key: "left" | "right", ms: number): void {
+    // Let go of the other button first, or it would stay down for ever.
+    if (this.steer) out.push({ key: this.steer.key, down: false });
     out.push({ key, down: true });
     this.steer = { key, until: this.step + Math.round(ms) };
   }
@@ -62,7 +64,7 @@ export class AutoPlayer {
       const { part } = hand;
       if (hand.upUntil > 0) {
         if (this.step < hand.upUntil) continue;
-        out.push({ key: part.side, down: false });
+        out.push({ key: part.button ?? part.side, down: false });
         hand.upUntil = 0;
         hand.ready = this.step + 120;
         hand.spot = 18 + this.rng.next() * 52;
@@ -81,7 +83,7 @@ export class AutoPlayer {
         return along > hand.spot && along < part.length + 14 && above > 0 && above < 34;
       });
       if (!hit) continue;
-      out.push({ key: part.side, down: true });
+      out.push({ key: part.button ?? part.side, down: true });
       hand.upUntil = this.step + 110 + Math.round(this.rng.next() * 80);
     }
     return out;

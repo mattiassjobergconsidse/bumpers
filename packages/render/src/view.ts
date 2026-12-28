@@ -246,11 +246,116 @@ export class TableView {
     return this.material(t.wall, 0.85, 0.3);
   }
 
+  /** The playfield, with a window above every lower playfield. */
+  private floorShape(width: number, length: number): THREE.BufferGeometry {
+    const shape = new THREE.Shape([
+      new THREE.Vector2(0, 0),
+      new THREE.Vector2(width, 0),
+      new THREE.Vector2(width, length),
+      new THREE.Vector2(0, length),
+    ]);
+    for (const part of this.table.parts) {
+      if (part.type !== "deck" || part.z >= 0) continue;
+      shape.holes.push(new THREE.Path(part.outline.map(([x, y]) => new THREE.Vector2(x, y))));
+    }
+    const g = new THREE.ShapeGeometry(shape);
+    const uv = g.getAttribute("uv");
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / width, uv.getY(i) / length);
+    return g;
+  }
+
+  /** A room below the playfield, seen through a window. */
+  private cellar(part: PartOf<"deck">): void {
+    const points = part.outline.map(([x, y]) => new THREE.Vector2(x, y));
+    const shape = new THREE.Shape(points);
+    if (this.look?.art.plastics) this.plastic(part.outline, part.z - 2.6);
+    else {
+      const plate = new THREE.Mesh(
+        new THREE.ShapeGeometry(shape),
+        this.material(part.color ?? "#2f5a78", 0, 0.5),
+      );
+      plate.position.z = part.z;
+      plate.receiveShadow = true;
+      this.add(plate);
+    }
+    const wall = this.material("#8d99a6", 0.5, 0.45);
+    for (let i = 0; i < part.outline.length; i++) {
+      const a = part.outline[i] as [number, number];
+      const b = part.outline[(i + 1) % part.outline.length] as [number, number];
+      const m = this.bar(a, b, 1.5, -part.z, wall);
+      m.position.z = part.z;
+      this.add(m);
+      this.add(this.bar(a, b, 2.4, 2, this.material(this.table.theme.accent, 0.4, 0.4)));
+    }
+    const glass = new THREE.Mesh(
+      new THREE.ShapeGeometry(shape),
+      new THREE.MeshStandardMaterial({
+        color: "#dff4ff",
+        transparent: true,
+        opacity: 0.07,
+        roughness: 0.05,
+        metalness: 0.2,
+        depthWrite: false,
+      }),
+    );
+    glass.position.z = -0.4;
+    this.add(moving(glass));
+  }
+
+  /** A launcher that swings: a cannon on a rail, or a magnet with a mark on it. */
+  private aimer(part: PartOf<"kicker">): void {
+    const aim = part.aim;
+    if (!aim) return;
+    const color = this.look?.parts?.[part.id] ?? part.color ?? this.table.theme.accent;
+    const steel = this.material("#aab4bc", 0.9, 0.3);
+    const turn = new THREE.Group();
+    turn.position.set(part.pos[0], part.pos[1], 0);
+    if (aim.look === "disc") {
+      turn.add(this.cylinder(22, 1, steel));
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(22, 2, 8, 40),
+        this.material(color, 0.2, 0.4),
+      );
+      ring.position.z = 1;
+      const mark = this.bar([12, 0], [27, 0], 3, 2.4, new THREE.MeshBasicMaterial({ color }));
+      turn.add(ring, mark);
+    } else {
+      const dark = this.material("#3a4048", 0.7, 0.4);
+      for (const side of [-1, 1]) {
+        turn.add(this.bar([-34, side * 21], [48, side * 21], 3, 9, steel));
+        const wheel = this.cylinder(11, 5, dark);
+        wheel.rotation.x = Math.PI / 2;
+        wheel.position.set(-14, side * 21, 13);
+        turn.add(wheel);
+      }
+      const barrel = new THREE.Group();
+      const tube = new THREE.CylinderGeometry(17, 15, 74, 24, 1, true);
+      const outer = this.material(color, 0.25, 0.45);
+      outer.side = THREE.DoubleSide;
+      const pipe = new THREE.Mesh(tube, outer);
+      pipe.rotation.z = -Math.PI / 2;
+      barrel.add(pipe);
+      for (const x of [-30, 0, 34]) {
+        const hoop = new THREE.Mesh(new THREE.TorusGeometry(17, 2, 8, 30), dark);
+        hoop.rotation.y = Math.PI / 2;
+        hoop.position.x = x;
+        barrel.add(hoop);
+      }
+      barrel.position.set(4, 0, 24);
+      barrel.rotation.y = -0.3;
+      turn.add(barrel);
+    }
+    this.add(moving(turn));
+    this.updaters.push((s) => {
+      turn.rotation.z = ((s[`${part.id}.aim`] ?? aim.from) * Math.PI) / 180;
+    });
+  }
+
   private buildCabinet(): void {
     const { width, length } = this.table.playfield;
     const art = this.picture("playfield");
     const floor = new THREE.Mesh(
-      new THREE.PlaneGeometry(width, length),
+      this.floorShape(width, length),
       art
         ? this.print(art, 0.24)
         : new THREE.MeshStandardMaterial({
@@ -260,7 +365,6 @@ export class TableView {
             envMapIntensity: 0.7,
           }),
     );
-    floor.position.set(width / 2, length / 2, 0);
     floor.receiveShadow = true;
     this.here.add(floor);
     const side = this.material(this.table.theme.cabinet, 0.35, 0.5);
@@ -409,7 +513,7 @@ export class TableView {
         this.add(moving(m));
         this.updaters.push((s) => {
           const v = s[part.id] ?? 0;
-          m.position.z = part.type === "dropTarget" ? -32 * v : 0;
+          m.position.z = -32 * (part.type === "dropTarget" ? v : (s[`${part.id}.down`] ?? 0));
           m.scale.z = part.type === "target" ? 1 - 0.08 * v : 1;
         });
         return;
@@ -452,6 +556,28 @@ export class TableView {
         return;
       }
       case "gate": {
+        if (part.look === "log") {
+          // A mossy trunk that swings up out of the way.
+          const l = Math.hypot(part.b[0] - part.a[0], part.b[1] - part.a[1]);
+          const log = this.cylinder(7, l, this.material("#7a5230", 0, 0.9));
+          log.rotation.y = Math.PI / 2;
+          const holder = new THREE.Group();
+          holder.add(log);
+          for (let k = 0; k < 3; k++) {
+            const moss = this.cylinder(7.6, 7, this.material("#6a9a3a", 0, 1));
+            moss.rotation.y = Math.PI / 2;
+            moss.position.x = l * (0.15 + k * 0.32);
+            holder.add(moss);
+          }
+          holder.position.set(part.a[0], part.a[1], 12);
+          const turn = Math.atan2(part.b[1] - part.a[1], part.b[0] - part.a[0]);
+          this.add(moving(holder));
+          this.updaters.push((s) => {
+            holder.rotation.set(0, 0, turn);
+            holder.rotateY(-1.2 * (s[part.id] ?? 0));
+          });
+          return;
+        }
         const m = this.bar(part.a, part.b, 0.9, 22, this.material("#e6ebef", 1, 0.25));
         m.material = new THREE.MeshStandardMaterial({
           color: "#e6ebef",
@@ -468,17 +594,44 @@ export class TableView {
       }
       case "spinner": {
         const l = Math.hypot(part.b[0] - part.a[0], part.b[1] - part.a[1]);
-        const m = new THREE.Mesh(
+        const color = this.look?.parts?.[part.id] ?? part.color ?? theme.accent;
+        const m = new THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>(
           new THREE.BoxGeometry(l - 6, 1.5, 24),
-          this.material(theme.accent, 0.3, 0.4),
+          this.material(color, 0.3, 0.4),
         );
         const holder = new THREE.Group();
+        if (part.raised) {
+          // A big round cap on two rods, which comes down when it is time to spin it.
+          const cap = new THREE.Shape();
+          for (let k = 0; k <= 72; k++) {
+            const a = (k / 72) * Math.PI * 2;
+            const r = k % 4 < 2 ? 20 : 18;
+            cap[k ? "lineTo" : "moveTo"](Math.cos(a) * r, Math.sin(a) * r);
+          }
+          const g = new THREE.ExtrudeGeometry(cap, { depth: 4, bevelEnabled: false });
+          g.rotateX(Math.PI / 2);
+          m.geometry.dispose();
+          m.geometry = g;
+          const white = this.material("#f6f2e6", 0, 0.5);
+          for (const y of [-2.4, 2.4 - 4]) {
+            const label = this.cylinder(12, 1, white);
+            label.rotation.x = Math.PI / 2;
+            label.position.set(0, y + (y < 0 ? -1 : 4), 0);
+            m.add(label);
+          }
+          for (const side of [-1, 1]) {
+            const rod = this.cylinder(1.6, 52, this.material("#c8d0d4", 0.9, 0.3));
+            rod.position.set(side * 23, 0, 0);
+            holder.add(rod);
+          }
+        }
         holder.position.set((part.a[0] + part.b[0]) / 2, (part.a[1] + part.b[1]) / 2, 32);
         holder.rotation.z = Math.atan2(part.b[1] - part.a[1], part.b[0] - part.a[0]);
         holder.add(m);
         this.add(moving(holder));
         this.updaters.push((s) => {
           m.rotation.x = (s[part.id] ?? 0) * Math.PI;
+          holder.position.z = 32 + 52 * (s[`${part.id}.up`] ?? 0);
         });
         return;
       }
@@ -537,6 +690,10 @@ export class TableView {
       case "kicker": {
         if (part.look === "shield") {
           this.shield(part);
+          return;
+        }
+        if (part.aim) {
+          this.aimer(part);
           return;
         }
         if (!part.onPlayfield) {
@@ -904,6 +1061,270 @@ export class TableView {
       lid.rotation.y = -open * 1.15;
     });
   }
+  /** A round bar between two points. */
+  private rod(
+    group: THREE.Object3D,
+    material: THREE.Material,
+    r: number,
+    a: [number, number, number],
+    b: [number, number, number],
+  ): void {
+    const from = new THREE.Vector3(...a);
+    const to = new THREE.Vector3(...b);
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, from.distanceTo(to), 10), material);
+    m.position.copy(from).lerp(to, 0.5);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), to.sub(from).normalize());
+    m.castShadow = true;
+    group.add(m);
+  }
+
+  /** A big sleepy badger, sitting up, with paws that ask to be tickled. */
+  private badger(group: THREE.Group, fur: THREE.MeshStandardMaterial, h: number): void {
+    const f = new THREE.Group();
+    const white = this.material("#f4f0e6", 0, 0.9);
+    const black = this.material("#26242a", 0, 0.9);
+    const pink = this.material("#e89a9a", 0, 0.7);
+    this.lump(f, fur, 24, [0, 2, 26], [1.1, 0.95, 1.15]);
+    this.lump(f, white, 17, [0, -9, 24], [1, 0.9, 1.15]);
+    for (const side of [-1, 1]) {
+      this.lump(f, black, 9, [side * 15, -12, 6], [1, 1.4, 0.7]);
+      this.lump(f, pink, 4, [side * 15, -23, 7], [1, 0.5, 1]);
+      this.rod(f, black, 5.5, [side * 21, -2, 44], [side * 33, -12, 60]);
+      this.lump(f, black, 7.5, [side * 34, -13, 63]);
+      this.lump(f, pink, 3.6, [side * 34, -19.4, 63], [1, 0.4, 1]);
+      this.lump(f, fur, 5, [side * 14, 2, 81]);
+      // The dark stripes run right over the eyes.
+      this.lump(f, black, 7, [side * 8, -6, 72], [0.55, 1.6, 1.85]);
+    }
+    this.lump(f, white, 17, [0, -1, 67], [1.05, 1, 0.92]);
+    this.lump(f, white, 8, [0, -18, 61], [0.9, 1.3, 0.8]);
+    this.lump(f, black, 3.4, [0, -28, 63]);
+    this.eyes(f, 3, 6.6, -17, 72);
+    f.scale.setScalar(h / 90);
+    group.add(f);
+  }
+
+  /** A steel mast with crossed bars and a lamp at the top. */
+  private mast(group: THREE.Group, steel: THREE.MeshStandardMaterial, w: number, h: number): void {
+    const at = (k: number, z: number): [number, number, number] => {
+      const r = (w / 2) * (1 - 0.8 * z);
+      return [k % 3 ? r : -r, k > 1 ? r : -r, z * h];
+    };
+    const steps = 5;
+    for (let k = 0; k < 4; k++) {
+      this.rod(group, steel, 1.4, at(k, 0), at(k, 1));
+      for (let i = 0; i < steps; i++) {
+        this.rod(group, steel, 0.7, at(k, i / steps), at((k + 1) % 4, (i + 1) / steps));
+        this.rod(group, steel, 0.7, at(k, (i + 1) / steps), at((k + 1) % 4, (i + 1) / steps));
+      }
+    }
+    this.lump(group, new THREE.MeshBasicMaterial({ color: "#ff5a3a" }), 3.4, [0, 0, h + 3]);
+    for (const r of [7, 11]) {
+      const wave = new THREE.Mesh(new THREE.TorusGeometry(r, 0.8, 6, 24), steel);
+      wave.rotation.x = Math.PI / 2;
+      wave.position.z = h + 3;
+      group.add(wave);
+    }
+  }
+
+  /** A round steel door with a wheel in the middle, half buried in the lawn. */
+  private hatch(group: THREE.Group, steel: THREE.MeshStandardMaterial, w: number): void {
+    const f = new THREE.Group();
+    const dark = this.material("#3a4048", 0.6, 0.5);
+    const yellow = this.material(this.look?.colors.flipperBand ?? "#ffd21f", 0.1, 0.5);
+    const plate = (r: number, y: number, d: number, m: THREE.Material) => {
+      const p = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d, 40), m);
+      p.position.y = y;
+      f.add(p);
+    };
+    plate(w * 0.5, 3, 7, dark);
+    plate(w * 0.44, -1, 6, steel);
+    plate(w * 0.3, -4, 3, yellow);
+    plate(w * 0.25, -5, 3, steel);
+    for (let k = 0; k < 10; k++) {
+      const a = (k / 10) * Math.PI * 2;
+      this.lump(f, dark, w * 0.032, [Math.cos(a) * w * 0.37, -4, Math.sin(a) * w * 0.37]);
+    }
+    const wheel = new THREE.Mesh(new THREE.TorusGeometry(w * 0.17, w * 0.022, 8, 30), dark);
+    wheel.rotation.x = Math.PI / 2;
+    wheel.position.y = -11;
+    f.add(wheel);
+    for (let k = 0; k < 3; k++) {
+      const a = (k / 3) * Math.PI;
+      const x = Math.cos(a) * w * 0.17;
+      const z = Math.sin(a) * w * 0.17;
+      this.rod(f, dark, w * 0.018, [-x, -11, -z], [x, -11, z]);
+    }
+    f.position.z = w * 0.46;
+    group.add(f);
+  }
+
+  /** A radio for a very thick wrist: a green screen, two knobs and a strap. */
+  private wristRadio(
+    group: THREE.Group,
+    main: THREE.MeshStandardMaterial,
+    w: number,
+    h: number,
+  ): void {
+    const dark = this.material("#2a2e2a", 0.1, 0.6);
+    const strap = this.material("#6a4a30", 0, 0.9);
+    const brass = this.material("#d8a848", 0.7, 0.35);
+    this.block(group, strap, [w * 1.35, w * 0.36, h * 0.22], [0, 0, h * 0.18]);
+    this.block(group, main, [w, w * 0.72, h * 0.5], [0, 0, h * 0.4]);
+    this.block(group, dark, [w * 0.62, w * 0.5, h * 0.06], [-w * 0.1, 0, h * 0.66]);
+    const glow = new THREE.MeshBasicMaterial({ color: "#2f7a46" });
+    this.block(group, glow, [w * 0.54, w * 0.42, h * 0.04], [-w * 0.1, 0, h * 0.69]);
+    const line = new THREE.MeshBasicMaterial({ color: "#a8ffb8" });
+    // Two ears and a dial: the station for rabbits.
+    for (const x of [-0.17, -0.08])
+      this.block(group, line, [w * 0.035, w * 0.15, h * 0.02], [w * x, w * 0.1, h * 0.715]);
+    this.block(group, line, [w * 0.17, w * 0.1, h * 0.02], [-w * 0.125, -w * 0.02, h * 0.715]);
+    this.block(group, line, [w * 0.4, w * 0.02, h * 0.02], [-w * 0.1, -w * 0.13, h * 0.715]);
+    for (const y of [-0.2, 0.08]) {
+      const knob = this.cylinder(w * 0.09, h * 0.14, brass);
+      knob.position.set(w * 0.36, w * y, h * 0.64);
+      group.add(knob);
+    }
+    this.rod(group, brass, 1.2, [w * 0.36, w * 0.3, h * 0.6], [w * 0.62, w * 0.42, h * 1.5]);
+    this.lump(group, brass, 2.4, [w * 0.62, w * 0.42, h * 1.5]);
+  }
+
+  /** The star of the film: long arms, three claws on each, and very tired eyes. */
+  private sloth(group: THREE.Group, fur: THREE.MeshStandardMaterial, h: number): void {
+    const f = new THREE.Group();
+    const pale = this.material("#ead8b4", 0, 0.95);
+    const dark = this.material("#4a3426", 0, 0.9);
+    const claw = this.material("#f4ecd8", 0, 0.4);
+    const moss = this.material("#7a9a4a", 0, 1);
+    this.lump(f, fur, 34, [0, 2, 34], [1.05, 0.85, 1.05]);
+    this.lump(f, pale, 23, [0, -14, 32], [0.95, 0.7, 1.05]);
+    this.lump(f, fur, 25, [0, -4, 84], [1.18, 0.95, 0.92]);
+    this.lump(f, pale, 21, [0, -15, 82], [1.05, 0.8, 0.86]);
+    for (const side of [-1, 1]) {
+      const eye = this.lump(f, dark, 7, [side * 9.6, -28, 84], [1.3, 0.5, 0.75]);
+      eye.rotation.y = side * 0.45;
+      this.lump(f, claw, 3.4, [side * 8.8, -31.4, 85], [1, 0.5, 0.8]);
+      this.lump(f, dark, 2, [side * 8.4, -32.8, 84.4]);
+      // Heavy lids: he has been awake for almost an hour.
+      this.lump(f, pale, 4, [side * 8.8, -31.4, 87.6], [1.1, 0.6, 0.55]);
+      this.rod(f, fur, 9.5, [side * 26, 0, 56], [side * 47, -12, 36]);
+      this.rod(f, fur, 8.5, [side * 47, -12, 36], [side * 40, -26, 72]);
+      this.lump(f, fur, 9.5, [side * 47, -12, 36]);
+      this.lump(f, fur, 10, [side * 40, -26, 73]);
+      for (const k of [-1, 0, 1])
+        this.rod(f, claw, 1.9, [side * 40 + k * 5, -30, 78], [side * 40 + k * 6, -38, 92]);
+      this.lump(f, fur, 13, [side * 19, -22, 10], [1, 1.3, 0.8]);
+      for (const k of [-1, 0, 1])
+        this.rod(f, claw, 1.8, [side * 19 + k * 5, -36, 8], [side * 19 + k * 6, -46, 4]);
+    }
+    this.lump(f, dark, 4.4, [0, -32, 77], [1.3, 0.8, 0.8]);
+    const smile = new THREE.Mesh(new THREE.TorusGeometry(9, 0.9, 6, 20, Math.PI), dark);
+    smile.rotation.set(-Math.PI / 2, 0, 0);
+    smile.position.set(0, -31.6, 73);
+    f.add(smile);
+    // Something green grows on anybody who sits still that long.
+    for (const [x, y, z] of [
+      [-12, 4, 104],
+      [4, 0, 107],
+      [16, 6, 101],
+      [-22, 10, 62],
+      [20, 12, 60],
+    ] as const)
+      this.lump(f, moss, 6, [x, y, z], [1.3, 1, 0.45]);
+    f.scale.setScalar(h / 110);
+    group.add(f);
+  }
+
+  /** A town train with lit windows and a round roof. */
+  private wagon(
+    group: THREE.Group,
+    main: THREE.MeshStandardMaterial,
+    w: number,
+    l: number,
+    h: number,
+  ): void {
+    const dark = this.material("#26302c", 0.2, 0.6);
+    const cream = this.material("#f2e6c8", 0, 0.6);
+    const light = new THREE.MeshBasicMaterial({ color: this.look?.colors.bulbs ?? "#ffe9a8" });
+    this.block(group, main, [w, l, h * 0.62], [0, 0, h * 0.45]);
+    this.block(group, cream, [w * 1.01, l * 1.02, h * 0.05], [0, 0, h * 0.42]);
+    const roof = new THREE.Mesh(
+      new THREE.CylinderGeometry(l * 0.52, l * 0.52, w * 1.02, 24, 1, false, 0, Math.PI),
+      dark,
+    );
+    roof.rotation.set(0, 0, Math.PI / 2);
+    roof.scale.set(h / l / 2.2, 1, 1);
+    roof.position.z = h * 0.74;
+    group.add(roof);
+    const n = 5;
+    for (let i = 0; i < n; i++) {
+      const x = ((i + 0.5) / n - 0.5) * w * 0.94;
+      for (const side of [-1, 1])
+        this.block(group, light, [(w / n) * 0.66, 1, h * 0.2], [x, side * (l / 2 + 0.4), h * 0.6]);
+    }
+    for (const x of [-0.34, -0.2, 0.2, 0.34])
+      for (const side of [-1, 1]) {
+        const wheel = new THREE.Mesh(new THREE.CylinderGeometry(h * 0.1, h * 0.1, 3, 18), dark);
+        wheel.position.set(w * x, side * l * 0.42, h * 0.1);
+        group.add(wheel);
+      }
+  }
+
+  /** A spider knitted out of leftovers, in striped socks. It hangs over the pit. */
+  private spider(group: THREE.Group, yarn: THREE.MeshStandardMaterial, w: number): void {
+    const z = w / 100;
+    const sock = this.material("#f2f2ea", 0, 0.9);
+    const pink = this.material("#ff8ab0", 0, 0.8);
+    this.lump(group, yarn, 17 * z, [0, 14 * z, 8 * z], [1, 1.1, 0.8]);
+    this.lump(group, yarn, 12 * z, [0, -9 * z, 6 * z]);
+    for (let k = 0; k < 4; k++) {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(15.5 * z, 0.9 * z, 6, 30), pink);
+      ring.position.set(0, 14 * z, 8 * z);
+      ring.rotation.set(1.2 + k * 0.5, k * 0.7, 0);
+      ring.scale.set(1, 1.1, 0.9);
+      group.add(ring);
+    }
+    this.eyes(group, 3.4 * z, 5 * z, -19 * z, 10 * z);
+    for (const side of [-1, 1])
+      for (let k = 0; k < 4; k++) {
+        const y = (6 - k * 6) * z;
+        const a = 0.75 - k * 0.5;
+        const knee: [number, number, number] = [side * 26 * z, y + Math.sin(a) * 18 * z, 20 * z];
+        const foot: [number, number, number] = [side * 46 * z, y + Math.sin(a) * 34 * z, -6 * z];
+        this.rod(group, yarn, 2.2 * z, [side * 8 * z, y - 4 * z, 7 * z], knee);
+        this.rod(group, k % 2 ? sock : pink, 2.4 * z, knee, foot);
+        this.lump(group, k % 2 ? pink : sock, 3.4 * z, foot);
+      }
+  }
+
+  /** A paper kite with a tail of bows. */
+  private kite(group: THREE.Group, main: THREE.MeshStandardMaterial, w: number): void {
+    const white = this.material("#fffdf4", 0, 0.7);
+    const half = (side: number, m: THREE.Material) => {
+      const s = new THREE.Shape();
+      s.moveTo(0, w * 0.6);
+      s.lineTo(side * w * 0.42, w * 0.15);
+      s.lineTo(0, -w * 0.6);
+      s.closePath();
+      const p = new THREE.Mesh(
+        new THREE.ExtrudeGeometry(s, { depth: 1.4, bevelEnabled: false }),
+        m,
+      );
+      p.rotation.y = side * 0.16;
+      group.add(p);
+    };
+    main.side = THREE.DoubleSide;
+    half(1, main);
+    half(-1, white);
+    this.rod(group, this.material("#8a5a34", 0, 0.8), 0.9, [0, w * 0.6, 1], [0, -w * 0.6, 1]);
+    for (let k = 0; k < 4; k++) {
+      const x = Math.sin(k * 1.4) * w * 0.12;
+      const y = -w * (0.72 + k * 0.17);
+      this.lump(group, k % 2 ? main : white, w * 0.05, [x - w * 0.05, y, 0], [1.2, 0.7, 0.5]);
+      this.lump(group, k % 2 ? main : white, w * 0.05, [x + w * 0.05, y, 0], [1.2, 0.7, 0.5]);
+    }
+  }
+
   /** A stone figure on a pillar: bat wings, big ears and a bad mood. */
   private gargoyle(group: THREE.Group, stone: THREE.MeshStandardMaterial, h: number): void {
     const f = new THREE.Group();
@@ -1394,6 +1815,10 @@ export class TableView {
 
   /** A plate on pillars. Its picture comes from the plastics, so it is painted with them. */
   private buildDeck(part: PartOf<"deck">): void {
+    if (part.z < 0) {
+      this.cellar(part);
+      return;
+    }
     if (this.look?.art.plastics) this.plastic(part.outline, part.z - 2.6);
     else {
       const shape = new THREE.Shape(part.outline.map(([x, y]) => new THREE.Vector2(x, y)));
@@ -1573,6 +1998,25 @@ export class TableView {
       move = (down) => {
         body.position.z = down * 36;
       };
+    } else if (part.look === "gong") {
+      // A round bronze plate in rings, which is pulled up out of the way.
+      const r = wide * 0.52;
+      const bronze = this.material(part.color ?? "#b07a3a", 0.75, 0.35);
+      const dark = this.material("#6a4420", 0.6, 0.5);
+      for (const [size, y, m] of [
+        [1, 0, bronze],
+        [0.8, -1.2, dark],
+        [0.72, -2, bronze],
+        [0.34, -3, dark],
+        [0.26, -4.4, bronze],
+      ] as const) {
+        const ring = new THREE.Mesh(new THREE.CylinderGeometry(r * size, r * size, 3, 48), m);
+        ring.position.set(0, y, r + 1);
+        body.add(ring);
+      }
+      move = (down) => {
+        body.position.z = down * 46;
+      };
     } else {
       const pale = this.material("#e9e6b0", 0, 0.5);
       const white = this.material("#fffdf0", 0, 0.3);
@@ -1708,6 +2152,14 @@ export class TableView {
     else if (part.shape === "crypt") this.crypt(group, main, w, l, h);
     else if (part.shape === "chest") this.chest(group, main, w, l, h, part.floors[0]);
     else if (part.shape === "gargoyle") this.gargoyle(group, main, h);
+    else if (part.shape === "badger") this.badger(group, main, h);
+    else if (part.shape === "mast") this.mast(group, main, w, h);
+    else if (part.shape === "hatch") this.hatch(group, main, w);
+    else if (part.shape === "wristRadio") this.wristRadio(group, main, w, h);
+    else if (part.shape === "sloth") this.sloth(group, main, h);
+    else if (part.shape === "wagon") this.wagon(group, main, w, l, h);
+    else if (part.shape === "spider") this.spider(group, main, w);
+    else if (part.shape === "kite") this.kite(group, main, w);
     else this.figure(group, main, w, h);
     group.position.set(...part.pos);
     group.rotation.z = (part.turn * Math.PI) / 180;

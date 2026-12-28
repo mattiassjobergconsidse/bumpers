@@ -276,3 +276,29 @@ Append-only. Newest entry last. Each entry: date, phase, what was done, deviatio
 - **Rules:** compared point by point with the full rulesheet and the list of code changes. About twenty differences corrected: scenes of eight films, films during multiball, the fixed steps of Gloop and its five parties, three palm wheels, seven tasks for the sale, an aimed head shot, and the turn inside the house. What is left is listed in the docs of the table.
 - **Checked:** 40 tests for this table, 300 simulated games without a stuck ball, every look seen in the game. **Not checked:** played by hand, listened to, or tried on a phone.
 - **Next:** the owner plays it.
+
+---
+
+## 2026-12-28 — Two new tables, and a gentler Ghoul House
+
+- **Owner:** wants two more tables, as close to their reference machines as possible, and Ghoul House a little less hard without losing a rule.
+- **Done:** Bunker Bunnies (table 8) and Skyscraper Sloth (table 9): every shot, target and lamp measured from straightened photos, all rules, display pictures and 3D toys. Plain colours, no art or music yet.
+- **Engine:** new parts any table can use: a flipper on the other button and one that hangs upside down, a spinner that comes down, targets that throw the ball back or let it through from behind, a cannon and a turning magnet, a playfield below a window, a gong and a log bridge. Eight new figures.
+- **Ghoul House:** longer flippers, narrower outlanes, longer first ball save. The computer player keeps a ball about a quarter longer. A corner beside the chest that could hold a ball now has a tunnel.
+- **Checked:** 66 new tests for the two tables, 5 for the new parts, 380 simulated games on the three tables without a problem. The computer player could leave a button pressed for ever; fixed. **Not checked:** played by hand; how the new flippers and the cannon feel.
+- **Estimated:** what the photos do not show, listed in the docs of each table.
+- **Next:** the owner plays all three. Then art in three looks and music for tables 8 and 9.
+
+---
+
+## 2026-12-28 — Bunker Bunnies and Skyscraper Sloth: art, music and a second check of the rules
+
+- **Owner:** tried both tables and said go.
+- **Art:** three looks each. Bunker Bunnies: garden leaflet, green screen, felt patches. Skyscraper Sloth: travel poster, blueprint, neon town.
+- **Music:** 13 tunes each. Two new instruments any table can use: marimba and accordion.
+- **Rules, Bunker Bunnies:** about 15 differences from the reference corrected: what each perk does, the double jackpot in the shelter, supers and extra balls in Burrow Four, the value of the cannon's super, shorter time to run from the shop, things at the places, the clover, eleven treasures.
+- **Rules, Skyscraper Sloth:** about 20 corrected: the logs scene, all four laundry creatures, what the letters give, combos and the red target, a harder and a stronger way to the final, the order of the lamps at the gate.
+- **Second check:** the lists of code changes up to December 2026 as well. Side jobs rebuilt with their real parts, Burrow Four, two balls in the *next* scene after the hidden hole, longer final, both geese count at the gate, pantry multiball grows with the plates.
+- **Fixed:** with one perk the ball save started again for every saved ball, so a game could go on for ever.
+- **Checked:** 77 tests for the two tables, simulated games, every look seen in the game. **Not checked:** listened to, or tried on a phone. New rules are not played by hand.
+- **Next:** the owner plays.

@@ -78,6 +78,8 @@ const flipper = z.object({
   ...onDeck,
   id,
   side: z.enum(["left", "right"]),
+  /** Which button moves it, if not the one on its own side. */
+  button: z.enum(["left", "right"]).optional(),
   pos: vec2,
   /** Pivot centre to tip centre. */
   length: z.number().default(64),
@@ -114,6 +116,10 @@ const target = z.object({
   a: vec2,
   b: vec2,
   switch: id,
+  /** Throws the ball back at this speed, m/s. */
+  kick: z.number().default(0),
+  /** Hinged: balls going this way push it aside. The coils "lower" and "raise" take it away and back. */
+  pass: vec2.optional(),
   color: z.string().optional(),
 });
 const dropTarget = z.object({
@@ -137,7 +143,7 @@ const targetBank = z.object({
   b: vec2,
   switches: z.array(id).min(1),
   moveMs: z.number().default(700),
-  look: z.enum(["bank", "drawbridge", "portcullis", "croc"]).default("bank"),
+  look: z.enum(["bank", "drawbridge", "portcullis", "croc", "gong"]).default("bank"),
   /** Out of the way from the start. */
   lowered: z.boolean().default(false),
   color: z.string().optional(),
@@ -161,6 +167,8 @@ const gate = z.object({
   b: vec2,
   /** Direction in which balls may pass. */
   pass: vec2,
+  /** A log is a bridge: it lies across the lane while the gate is closed. */
+  look: z.enum(["wire", "log"]).default("wire"),
 });
 const spinner = z.object({
   type: z.literal("spinner"),
@@ -169,6 +177,9 @@ const spinner = z.object({
   a: vec2,
   b: vec2,
   switch: id,
+  /** Hangs above the ball until the coil "lower"; "raise" lifts it again. */
+  raised: z.boolean().default(false),
+  color: z.string().optional(),
 });
 /** A target that travels to and fro along a groove. It ducks when it is hit; "raise" and "lower" move it. */
 const roamer = z.object({
@@ -217,6 +228,24 @@ const kicker = z.object({
    * and brings back balls that fell in there by itself. */
   look: z.enum(["hole", "magnet", "shield", "tunnel"]).default("hole"),
   color: z.string().optional(),
+  /**
+   * Swings to and fro and throws the ball the way it points when it fires, instead of the velocity in
+   * `eject`. The coil "<id>.0" lets it swing, "<id>.1" holds it at the first stop, and so on.
+   */
+  aim: z
+    .object({
+      /** Degrees counter-clockwise from the +x axis. */
+      from: z.number(),
+      to: z.number(),
+      periodMs: z.number().default(2000),
+      /** Metres per second along the table, and straight up. */
+      speed: z.number(),
+      up: z.number().default(0),
+      stops: z.array(z.number()).default([]),
+      /** What it looks like: a cannon on a rail, or a round magnet with a mark. */
+      look: z.enum(["cannon", "disc"]).default("cannon"),
+    })
+    .optional(),
   eject: z.union([
     /** Metres per second. */
     z.object({
@@ -263,7 +292,8 @@ const plunger = z.object({
   switch: id.optional(),
 });
 const drain = z.object({ type: z.literal("drain"), id, y: z.number() });
-/** A small playfield above the big one. A ball that rolls over its edge falls down. */
+/** A small playfield above the big one. A ball that rolls over its edge falls down. With a negative
+ * height it lies below, under a window in the playfield. */
 const deck = z.object({
   type: z.literal("deck"),
   id,
@@ -302,6 +332,14 @@ const decor = z.object({
     "crypt",
     "chest",
     "gargoyle",
+    "badger",
+    "mast",
+    "hatch",
+    "wristRadio",
+    "sloth",
+    "wagon",
+    "spider",
+    "kite",
   ]),
   pos: vec3,
   size: vec3,

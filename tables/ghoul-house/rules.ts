@@ -1502,7 +1502,7 @@ for (const [key, run] of Object.entries(on)) {
 }
 
 export default defineRules<State>({
-  ballSaveMs: 12000,
+  ballSaveMs: 20000,
   initial: () => ({
     knocks: 0,
     filmLit: true,

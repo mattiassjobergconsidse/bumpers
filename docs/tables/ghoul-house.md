@@ -48,6 +48,8 @@ This table follows its reference machine as closely as we can: every shot, targe
 | R-GLOOP | Six steps with one ball: house; both ramps and the garage; driveways, house and the crypt; ramps, house, crypt and the chest; driveways, ramps, house and the garage; the cellar. Then everything you built, and six balls. A ball that is lost after the first step gives another party: slime bath, jelly disco, bouncy cellar, goo fight or Gloop hugs, with one to five balls |
 | R-HOUSE | Also waiting at the stairs: extra ball, House Warming (after three films, four balls; the house pays all jackpots again), and They Came for Tea (after six, six balls), which opens the lost films. With nothing waiting, the ball turns left and comes home over the chest |
 
+**A little gentler since 2026-12-28.** All rules are as they were. The flippers are 4 mm longer, so the gap between them is smaller; the outlanes are 3 mm narrower; and the first ball save lasts 20 s instead of 12.
+
 ## Music
 
 The band of a haunted cinema: theatre organ, harpsichord, a xylophone made of bones, double bass, and something that sings in the attic. All tunes are written for this table.

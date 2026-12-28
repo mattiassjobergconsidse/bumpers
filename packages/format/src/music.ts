@@ -22,6 +22,8 @@ export type Instrument =
   | "toyPiano"
   | "harpsichord"
   | "bones"
+  | "marimba"
+  | "accordion"
   | "trumpet";
 export type DrumVoice =
   | "kick"

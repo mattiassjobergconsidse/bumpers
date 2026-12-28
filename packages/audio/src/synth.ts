@@ -460,6 +460,65 @@ function bones(
   for (let i = 0; i < knock; i++) out(at + i, random() * gain * 0.5 * (1 - i / knock));
 }
 
+/** Wooden bars over long pipes: soft, round, and warm at the bottom. */
+function marimba(
+  out: Out,
+  at: number,
+  f: number,
+  sr: number,
+  gain: number,
+  random: () => number,
+): void {
+  const n = Math.round(1.1 * sr);
+  // Low bars ring longer than high ones.
+  const ring = 0.34 * Math.sqrt(262 / Math.max(110, f));
+  for (const [m, g, d] of [
+    [1, 1, 1],
+    [3.93, 0.3, 0.22],
+    [9.5, 0.09, 0.08],
+  ] as const) {
+    if (f * m > sr * 0.45) continue;
+    for (let i = 0; i < n; i++) {
+      const t = i / sr;
+      const v = Math.sin(TAU * f * m * t) * Math.exp(-t / (ring * d)) * Math.min(1, t / 0.002);
+      out(at + i, v * g * gain);
+    }
+  }
+  let soft = 0;
+  const mallet = Math.round(0.014 * sr);
+  for (let i = 0; i < mallet; i++) {
+    soft += (random() - soft) * 0.25;
+    out(at + i, soft * gain * 0.5 * (1 - i / mallet));
+  }
+}
+
+/** An accordion: two reeds that are not quite the same, and a hand that squeezes. */
+function accordion(
+  out: Out,
+  at: number,
+  f: number,
+  seconds: number,
+  sr: number,
+  gain: number,
+): void {
+  const n = Math.round((seconds * 0.93 + 0.05) * sr);
+  let a = 0;
+  let b = 0;
+  let low = 0;
+  const cut = 1 - Math.exp((-TAU * Math.min(sr * 0.4, 900 + f * 3.2)) / sr);
+  for (let i = 0; i < n; i++) {
+    const t = i / sr;
+    a = (a + f / sr) % 1;
+    b = (b + (f * 1.0045) / sr) % 1;
+    // A narrow pulse with rounded corners, for each reed.
+    const reed = (p: number) => Math.tanh(3 * (Math.sin(TAU * p) + 0.45 * Math.sin(2 * TAU * p)));
+    low += (reed(a) + 0.8 * reed(b) - low) * cut;
+    const squeeze = 0.86 + 0.14 * Math.sin(Math.min(1, t / Math.max(0.1, seconds)) * Math.PI);
+    const env = Math.min(1, t / 0.028) * Math.min(1, (n - i) / (0.05 * sr));
+    out(at + i, low * squeeze * env * gain);
+  }
+}
+
 /** A child's tin trumpet: nasal, and it slides up to the note. */
 function trumpet(out: Out, at: number, f: number, seconds: number, sr: number, gain: number): void {
   const n = Math.round((seconds * 0.92 + 0.03) * sr);
@@ -644,6 +703,8 @@ const LEVEL: Record<Instrument, number> = {
   toyPiano: 0.17,
   harpsichord: 0.24,
   bones: 0.26,
+  marimba: 0.2,
+  accordion: 0.085,
   trumpet: 0.1,
 };
 /** How much of each instrument goes into the springs. */
@@ -665,6 +726,8 @@ const WET: Partial<Record<Instrument, number>> = {
   toyPiano: 0.35,
   harpsichord: 0.45,
   bones: 0.4,
+  marimba: 0.45,
+  accordion: 0.35,
   trumpet: 0.35,
 };
 
@@ -795,6 +858,8 @@ export function render(song: Song, sr: number): Rendered {
           else if (instrument === "musicBox") musicBox(out, at, f, sr, g, random);
           else if (instrument === "toyPiano") toyPiano(out, at, f, sr, g, random);
           else if (instrument === "bones") bones(out, at, f, sr, g, random);
+          else if (instrument === "marimba") marimba(out, at, f, sr, g, random);
+          else if (instrument === "accordion") accordion(out, at, f, seconds, sr, g);
           else if (instrument === "harpsichord") {
             // Two thin strings for each key, plucked hard, the second an octave up.
             for (const [m, v] of [
