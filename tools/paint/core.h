@@ -47,5 +47,10 @@ static void *work(void*a){int t=(long)a;V o,dx=cam(rY(v(1,0,0),ROLL)),up=cam(rY(
   float wrap=cl((dot(n,K)+.18f)/1.18f,0,1);q[0]=wrap*sh;q[1]=cl(dot(n,F)*.6f+.4f,0,1);float fr=1-cl(-dot(n,rd),0,1);q[2]=cl(dot(n,R),0,1)*powf(fr,1.6f)*2.2f;q[3]=ao;q[4]=s;q[5]=h.m;
   V hv=nrm(sub(K,rd));q[6]=powf(cl(dot(n,hv),0,1),38)*sh;q[7]=-dot(n,rd);q[8]=dot(n,dx);q[9]=dot(n,up);}
  return 0;}
-int main(int c,char**a){out=calloc(WW*HH*10,4);pthread_t t[2];for(long i=0;i<2;i++)pthread_create(&t[i],0,work,(void*)i);for(int i=0;i<2;i++)pthread_join(t[i],0);
+// Three ways to run it: <out> paints light; "grid" <out> N x0 y0 z0 x1 y1 z1 samples the shape; "at" <points> <out> gives material and shade.
+static float gB[6];static int gN[3];static void*gw(void*a){int t=(long)a;for(int k=t;k<gN[2];k+=2)for(int j=0;j<gN[1];j++)for(int i=0;i<gN[0];i++){V p=v(gB[0]+(gB[3]-gB[0])*i/(gN[0]-1),gB[1]+(gB[4]-gB[1])*j/(gN[1]-1),gB[2]+(gB[5]-gB[2])*k/(gN[2]-1));out[((size_t)k*gN[1]+j)*gN[0]+i]=map(p).d;}return 0;}
+int main(int c,char**a){
+ if(c>2&&!strcmp(a[1],"grid")){for(int i=0;i<6;i++)gB[i]=atof(a[4+i]);float L=0;for(int i=0;i<3;i++)L=fmaxf(L,gB[3+i]-gB[i]);int N=atoi(a[3]);for(int i=0;i<3;i++)gN[i]=(int)(N*(gB[3+i]-gB[i])/L)+2;out=calloc((size_t)gN[0]*gN[1]*gN[2],4);pthread_t t[2];for(long i=0;i<2;i++)pthread_create(&t[i],0,gw,(void*)i);for(int i=0;i<2;i++)pthread_join(t[i],0);FILE*f=fopen(a[2],"wb");fwrite(gN,4,3,f);fwrite(out,4,(size_t)gN[0]*gN[1]*gN[2],f);fclose(f);return 0;}
+ if(c>3&&!strcmp(a[1],"at")){FILE*f=fopen(a[2],"rb"),*g=fopen(a[3],"wb");float q[6];while(fread(q,4,6,f)==6){V p=v(q[0],q[1],q[2]),n=nrm(v(q[3],q[4],q[5]));float ao=0,k=1;for(int j=1;j<=6;j++){float r=.02f*j*j+.02f;ao+=(r-map(add(p,mul(n,r))).d)*k;k*=.72f;}float o[2]={(float)map(p).m,cl(1-1.3f*ao,0,1)};fwrite(o,4,2,g);}fclose(g);return 0;}
+out=calloc(WW*HH*10,4);pthread_t t[2];for(long i=0;i<2;i++)pthread_create(&t[i],0,work,(void*)i);for(int i=0;i<2;i++)pthread_join(t[i],0);
  FILE*f=fopen(a[1],"wb");fwrite(&WW,4,1,f);fwrite(&HH,4,1,f);fwrite(out,4,(size_t)WW*HH*10,f);fclose(f);return 0;}

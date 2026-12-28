@@ -14,3 +14,19 @@ export function save(key: string, value: unknown): void {
     // Private windows may refuse storage.
   }
 }
+/** Scores and settings follow a table that got a new name. */
+export function moveKeys(renamed: Record<string, string>): void {
+  for (const [old, now] of Object.entries(renamed)) {
+    for (const kind of ["scores", "physics"]) {
+      const kept = load<unknown>(`${kind}.${old}`, null);
+      if (kept === null) continue;
+      if (load<unknown>(`${kind}.${now}`, null) === null) save(`${kind}.${now}`, kept);
+      try {
+        localStorage.removeItem(`bumpers.${kind}.${old}`);
+      } catch {
+        // Nothing to clean up without storage.
+      }
+    }
+    if (load("table", "") === old) save("table", now);
+  }
+}

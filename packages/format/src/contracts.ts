@@ -73,6 +73,19 @@ export interface SimSnapshot {
 }
 
 /** How a table is painted and lit. A table can offer several; the player picks one. */
+/** A sculpture made by tools/paint/mesh.py, and the colour of each of its materials. */
+export interface ModelLook {
+  url: string;
+  colors: Record<number, string>;
+  /** Materials that shine by themselves. */
+  glow?: readonly number[];
+  /** Largest width, depth and height in millimetres. Without it, the size of the part. */
+  size?: readonly [number, number, number];
+  /** Degrees; 0 looks at the player. */
+  turn?: number;
+  /** 0 dull – 1 wet. */
+  shine?: number;
+}
 export interface TableLook {
   id: string;
   name: { sv: string; en: string };
@@ -119,6 +132,8 @@ export interface TableLook {
   /** Colours of single parts and lamps, by id. */
   parts?: Record<string, string>;
   lamps?: Record<string, string>;
+  /** Sculpted figures instead of the built-in ones, by the id of their part. */
+  models?: Record<string, ModelLook>;
   /** Extra plastics: outlines in millimetres, and height above the playfield. */
   plates?: { points: [number, number][]; z: number }[];
   /** Order of the ramps in the ramp picture. */

@@ -2,8 +2,8 @@
 import numpy as np,cv2,subprocess,os,sys
 P=os.path.dirname(os.path.abspath(__file__))
 def render(name,tag=None,**defs):
-  tag=tag or name;o=f'/tmp/{tag}.buf';src=f'{P}/{name}.c'
-  subprocess.run(['gcc','-O3','-march=native','-ffast-math','-w',*[f'-D{k}={v}' for k,v in defs.items()],src,'-o',f'/tmp/{tag}.x','-lm','-lpthread'],check=True)
+  tag=tag or name;o=f'/tmp/{tag}.buf';src=next(f'{d}/{name}.c' for d in(os.path.dirname(os.path.abspath(sys.argv[0])),P) if os.path.exists(f'{d}/{name}.c'))
+  subprocess.run(['gcc','-O3','-march=native','-ffast-math','-w','-I'+P,*[f'-D{k}={v}' for k,v in defs.items()],src,'-o',f'/tmp/{tag}.x','-lm','-lpthread'],check=True)
   subprocess.run([f'/tmp/{tag}.x',o],check=True);return load(o)
 def load(o):
   f=open(o,'rb');w,h=np.fromfile(f,'i4',2);return np.fromfile(f,'f4').reshape(h,w,10)
@@ -46,6 +46,7 @@ def grade(b,pal,ink=1.,hatch=1.,seed=1,glow='#fff2b0'):
 def half(a): # smooth: made at double size
   f=a.astype('f4');al=f[...,3:]/255;f[...,:3]*=al;s=cv2.resize(f,None,fx=.5,fy=.5,interpolation=cv2.INTER_AREA);z=s[...,3:]/255;s[...,:3]/=np.maximum(z,1e-4);return np.clip(s,0,255).astype('u1')
 def save(a,f): cv2.imwrite(f,cv2.cvtColor(a,cv2.COLOR_RGBA2BGRA))
+def EYE(i='#3a8a6a',l='#a0f0c0',d='#1a3a30'): return {8:('#5a4a44','#d8ccb8','#fffaf0'),9:(d,i,l),10:('#020202','#080808','#202020')}
 GRIM={1:('#1c2430','#6f8a6a','#e6e2a8'),2:('#000','#fff','#fff'),3:('#3a2a1c','#b89a5a','#f6ecc0'),4:('#0a0204','#3a0608','#7a1210'),5:('#200406','#6a0e10','#c03020'),'key':'#fff0c0','fill':'#2a7a86','rim':'#ff4a1c','ink':'#0a0608'}
 if __name__=='__main__':
   b=render('hollow');a=half(grade(b,GRIM));bg=np.full(a.shape[:2]+(3,),(18,30,36),'u1');al=a[...,3:]/255.;cv2.imwrite('/tmp/h.png',cv2.cvtColor((a[...,:3]*al+bg*(1-al)).astype('u1'),cv2.COLOR_RGB2BGR))

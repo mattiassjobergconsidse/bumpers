@@ -316,3 +316,15 @@ Append-only. Newest entry last. Each entry: date, phase, what was done, deviatio
 - **Checked:** 23 tests for the table, simulated games without a stuck ball, every look seen in the game. **Not checked:** played by hand, listened to, or tried on a phone.
 - **Estimated:** see the end of `docs/tables/rotwood.md`.
 - **Next:** the owner plays it; then tables 1–9, then the Sweden table.
+
+---
+
+## 2026-12-28 — Red Water replaces Turnip Trouble (mood revision, table five)
+
+- **Owner:** approved the new directions and names for tables 1–9. The shark table came first.
+- **Done:** new names, display texts and pictures, a sea thriller instead of a garden show, three looks (film poster, sea chart, night dive) and new music. Layout and rules are the same.
+- **Engine:** sculpted 3D figures. `tools/paint/mesh.py` makes a `.mesh` file from a sculpture; a look says in `models` where it stands and what colours it has.
+- **Renamed tables:** `RENAMED` in `apps/web/src/tables.ts` hides the old folder and moves the high scores to the new name.
+- **The old folder** `tables/turnip-trouble` and `docs/tables/turnip-trouble.md` can be deleted.
+- **Not checked:** played by hand, listened to, or tried on a phone.
+- **Next:** the giant monster table, then the others one at a time.

@@ -143,7 +143,9 @@ const targetBank = z.object({
   b: vec2,
   switches: z.array(id).min(1),
   moveMs: z.number().default(700),
-  look: z.enum(["bank", "drawbridge", "portcullis", "croc", "gong", "head"]).default("bank"),
+  look: z
+    .enum(["bank", "drawbridge", "portcullis", "croc", "gong", "head", "model"])
+    .default("bank"),
   /** Out of the way from the start. */
   lowered: z.boolean().default(false),
   color: z.string().optional(),
@@ -191,7 +193,7 @@ const roamer = z.object({
   /** Millimetres per second. */
   speed: z.number().default(90),
   switch: id,
-  look: z.enum(["mole", "hand"]).default("mole"),
+  look: z.enum(["mole", "hand", "model"]).default("mole"),
   color: z.string().optional(),
 });
 /** A disc that spins when it is hit: the harder, the longer. It reports every quarter of a turn. */
@@ -350,6 +352,8 @@ const decor = z.object({
     "bareTree",
     "oldCar",
     "openBook",
+    /** A sculpture: see `models` in the looks of the table. */
+    "model",
   ]),
   pos: vec3,
   size: vec3,

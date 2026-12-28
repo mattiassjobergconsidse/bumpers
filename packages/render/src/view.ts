@@ -4,6 +4,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { bullseyeTexture, glowTexture, labelTexture, lampOutline, playfieldTexture } from "./art";
 import * as grim from "./grim";
 import { mergeStatic, moving } from "./merge";
+import { model } from "./model";
 
 export type CameraMode = "player" | "top" | "low";
 
@@ -134,6 +135,11 @@ export class TableView {
 
   private material(color: string, metalness = 0, roughness = 0.55): THREE.MeshStandardMaterial {
     return new THREE.MeshStandardMaterial({ color, metalness, roughness });
+  }
+  /** The sculpted figure that this look has for a part, if any. */
+  private sculpture(id: string | undefined, size: readonly [number, number, number]) {
+    const look = this.look?.models?.[id ?? ""];
+    return look ? model(look, size) : undefined;
   }
   /** A picture of the chosen look. Loaded once; it appears when it has arrived. */
   private picture(name: keyof TableLook["art"]): THREE.Texture | undefined {
@@ -644,6 +650,7 @@ export class TableView {
         return;
       case "roamer":
         if (part.look === "hand") this.wallHand(part);
+        else if (part.look === "model") this.traveller(part);
         else this.mole(part);
         return;
       case "reel": {
@@ -1631,6 +1638,50 @@ export class TableView {
   }
 
   /** A mole that pushes a heap of soil along its groove and peeps out of it. */
+  /** A sculpted figure that travels along its path, and sinks when it is hit. */
+  private traveller(part: PartOf<"roamer">): void {
+    const r = part.radius;
+    const size = this.look?.models?.[part.id]?.size ?? [r * 2, r * 2.4, r * 2.6];
+    const place = moving(new THREE.Group());
+    const figure = moving(new THREE.Group());
+    const sculpture = this.sculpture(part.id, size);
+    if (sculpture) figure.add(sculpture);
+    else {
+      const plain = new THREE.Mesh(
+        new THREE.ConeGeometry(r, size[2], 20),
+        this.material(part.color ?? "#6a7480"),
+      );
+      plain.rotation.x = Math.PI / 2;
+      plain.position.z = size[2] / 2;
+      figure.add(plain);
+    }
+    // Rings on the surface show where it is, even below.
+    const rings = [1.1, 1.7].map((k) => {
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(r * k, r * k + 1.6, 40),
+        new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.4 }),
+      );
+      ring.position.z = 0.9;
+      place.add(moving(ring));
+      return ring;
+    });
+    place.add(figure);
+    this.add(place);
+    let duck = 1;
+    this.updaters.push((s, time) => {
+      duck += ((s[part.id] ?? 1) - duck) * 0.2;
+      place.position.set(s[`${part.id}.x`] ?? 0, s[`${part.id}.y`] ?? 0, 0);
+      figure.position.z = -size[2] * duck;
+      figure.visible = duck < 0.97;
+      figure.rotation.y = Math.sin(time * 2.3) * 0.1;
+      figure.rotation.z = Math.sin(time * 1.7) * 0.16;
+      rings.forEach((ring, k) => {
+        const grow = (time * 0.6 + k * 0.5) % 1;
+        ring.scale.setScalar(0.7 + grow * 0.7);
+        ring.material.opacity = 0.45 * (1 - grow);
+      });
+    });
+  }
   /** Climbs along the wall on its stump. */
   private wallHand(part: PartOf<"roamer">): void {
     for (let i = 1; i < part.path.length; i++) {
@@ -2070,6 +2121,15 @@ export class TableView {
       move = (down) => {
         body.position.z = down * 46;
       };
+    } else if (part.look === "model") {
+      const tall = this.look?.models?.[part.id]?.size?.[2] ?? wide * 1.2;
+      const figure = this.sculpture(part.id, [wide, wide, tall]);
+      if (figure) body.add(figure);
+      else box(wide, 10, tall, main, 0, tall / 2);
+      move = (down) => {
+        body.position.z = down * -tall;
+        body.visible = down < 0.97;
+      };
     } else if (part.look === "head") {
       // A trapdoor in the floor, and a head that comes up through it.
       const odd = part.a[0] < this.table.playfield.width / 2;
@@ -2174,7 +2234,9 @@ export class TableView {
       part.shape === "saucer" ? (this.look ? 0.25 : 0.7) : part.metal,
       0.35,
     );
-    if (part.shape === "box") {
+    const sculpture = this.sculpture(part.id, part.size);
+    if (sculpture) group.add(sculpture);
+    else if (part.shape === "box" || part.shape === "model") {
       group.add(new THREE.Mesh(new THREE.BoxGeometry(w, l, h), main));
     } else if (part.shape === "dome") {
       const g = new THREE.SphereGeometry(w / 2, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2);

@@ -81,7 +81,7 @@
 | 2 | Harbour Havoc | Complete, owner is playing it (Phase 12) |
 | 3 | Moat Mayhem | Complete with art and music, owner is playing it (Phase 12) |
 | 4 | Hotel Hullabaloo (working title) | Complete with art and music (Phase 12) |
-| 5 | Turnip Trouble (working title) | Complete with art and music (Phase 12) |
+| 5 | Red Water (working title) | Complete with art and music (Phase 12) |
 | 6 | Dino Daycare (working title) | Complete with art and music (Phase 12) |
 | 7 | Ghoul House (working title) | Complete with art and music (Phase 12) |
 | 8 | Bunker Bunnies (working title) | Complete with art and music (Phase 12) |
@@ -99,7 +99,7 @@
 | Saucer Siege | Comic drive-in poster: sunburst, halftone dots, star bursts | Orange, red, yellow | Slanted comic |
 | Harbour Havoc | Woodblock print: long waves, foam, fine rain, rolled clouds | Indigo, paper, one red | Brush |
 | Hotel Hullabaloo | Art deco, with thin gold lines, fans and tall shapes | Black, rose, jade and gold | Deco capitals |
-| Turnip Trouble | Old seed packets, with big vegetables and lined flowers | Cream, sky blue, tomato, leaf green | Round shop lettering |
+| Red Water | Film poster of the seventies: sculpted figures with ink and airbrush, deep water, blood in the sea | Sea green, sunset orange, blood red | Tall, tight poster capitals |
 | Dino Daycare | Children's crayon drawings: wax strokes, wobbly outlines, hand prints | Sand, violet, coral, mint | Handwriting, every letter its own colour |
 | Ghoul House | Late-night cartoon: thick ink, film strips, slime, webs | Purple, turquoise, magenta, slime green | Dripping horror letters |
 | Bunker Bunnies | Garden leaflet in few inks: a cut through the lawn with rooms and tunnels below | Mustard, leaf green, earth, tomato | Fat round shop letters |

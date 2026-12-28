@@ -1,5 +1,5 @@
 """Backdrops painted in layers: planks, woods, fog, moon, splashes. All arrays are RGBA uint8."""
-import sys,os,math,random,numpy as np,cv2
+import sys,os,math,random,numpy as np,cv2,cairocffi as cairo
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from paint import noise,hexf;from hair import surf,arr,over,strand,rgb,splat
 def canvas(w,h,c): a=np.zeros((h,w,4),'u1');a[...,:3]=rgb(c);a[...,3]=255;return a
@@ -78,3 +78,47 @@ def put(a,fig,x,y,height,rot=0,flip=False,line=None,lw=5,shadow=.6,fade=0):
   tt=c(t);d=d*(1-tt[...,3:]/255)+tt[...,:3];a[y0:y1,x0:x1,:3]=np.clip(d,0,255);return a
 def grit(a,seed,o=.12): h,w=a.shape[:2];n=np.random.default_rng(seed).random((h,w)).astype('f4');n=cv2.GaussianBlur(n,(0,0),.8);n=(n-n.mean())/n.std();a[...,:3]=np.clip(a[...,:3]*(1+n[...,None]*o*.5),0,255);return a
 def vignette(a,o=.6): h,w=a.shape[:2];yy,xx=np.mgrid[0:h,0:w].astype('f4');d=np.maximum(np.abs(xx/w-.5)*2,np.abs(yy/h-.5)*2);a[...,:3]=(a[...,:3]*(1-o*np.clip((d-.6)/.4,0,1)[...,None]**2)).astype('u1');return a
+def big(h,w,s,seed,q=3): return cv2.resize(noise(max(8,h//q),max(8,w//q),max(3,s/q),seed),(w,h),interpolation=cv2.INTER_CUBIC)
+def water(a,y0,y1,stops,light,seed,size=60,o=.5,x0=0,x1=None):
+  """Sea between two rows (top, bottom): colour by depth, and a net of light that fades downwards."""
+  h,w=a.shape[:2];x1=x1 or w;H=y1-y0;W=x1-x0;b=grad(H,W,stops);n=big(H,W,size,seed);m=big(H,W,size*.8,seed+9);c=np.exp(-np.abs(n-m)*26)*.8+np.exp(-np.abs(n-.5)*30)*.35;fade=np.linspace(1,.12,H)[:,None];st=np.floor(np.clip(c,0,1)*4)/4*.6+np.clip(c,0,1)*.4;b=tint(b,st*fade,light,o);a[y0:y1,x0:x1]=b;return a
+def rays(a,x,y,length,col,seed,n=9,spread=.8,o=.35):
+  h,w=a.shape[:2];s,c=surf(w,h);r=random.Random(seed);q=[v/255 for v in rgb(col)]
+  for i in range(n):
+    t=math.pi/2+spread*(i/(n-1)-.5)+r.gauss(0,.04);d=r.uniform(.012,.05);l=length*r.uniform(.6,1);g=cairo.LinearGradient(x,y,x+l*math.cos(t),y+l*math.sin(t));g.add_color_stop_rgba(0,*q,o);g.add_color_stop_rgba(1,*q,0);c.set_source(g);k=length*.03
+    c.move_to(x+(i-n/2)*k-k*.3,y);c.line_to(x+(i-n/2)*k+k*.3,y);c.line_to(x+l*math.cos(t-d),y+l*math.sin(t-d));c.line_to(x+l*math.cos(t+d),y+l*math.sin(t+d));c.close_path();c.fill()
+  return over(a,arr(s))
+def bubbles(a,x0,y0,x1,y1,n,col,size,seed):
+  h,w=a.shape[:2];s,c=surf(w,h);r=random.Random(seed);q=[v/255 for v in rgb(col)]
+  for _ in range(n):
+    x,y,z=r.uniform(x0,x1),r.uniform(y0,y1),size*r.random()**2+1.2;c.set_source_rgba(*q,.16);c.arc(x,y,z,0,7);c.fill();c.set_source_rgba(*q,.8);c.set_line_width(max(.8,z*.13));c.arc(x,y,z,0,7);c.stroke();c.arc(x-z*.3,y-z*.35,z*.2,0,7);c.fill()
+  return over(a,arr(s))
+def swell(a,y,amp,length,cols,seed,foam='#f4fff8',ink='#03141a',rows=1):
+  """Waves drawn as in an old print: cols (dark, light) per row, nearest last."""
+  h,w=a.shape[:2];r=random.Random(seed)
+  for i in range(rows):
+    s,c=surf(w,h);dk,lt=[tuple(v/255 for v in rgb(q)) for q in cols[i%len(cols)]];base=y+i*amp*.9;ph=r.random()*9;L=length*(1+.25*i)
+    f=lambda x:base-amp*(.5*math.sin(x/L*6.283+ph)+.5*abs(math.sin(x/L*3.14+ph*1.7))**.5*.9+.16*math.sin(x/L*19+ph))
+    pts=[(x,f(x)) for x in range(-4,w+5,3)];c.move_to(-4,h)
+    for p in pts:c.line_to(*p)
+    c.line_to(w+4,h);c.close_path();g=cairo.LinearGradient(0,base-amp,0,base+amp*3);g.add_color_stop_rgba(0,*lt,1);g.add_color_stop_rgba(1,*dk,1);c.set_source(g);c.fill()
+    for k in range(int(w/L*16)):
+      x=r.uniform(0,w);yy=f(x)+amp*r.uniform(.15,1.6);l=L*r.uniform(.05,.16);strand(c,((x-l,yy+3),(x-l*.4,yy-amp*.12),(x+l*.4,yy-amp*.12),(x+l,yy+3)),amp*.035,rgb(foam if r.random()<.3 else cols[i%len(cols)][0]),.65)
+    c.set_line_width(max(1.5,amp*.07));c.set_source_rgba(*[v/255 for v in rgb(ink)],1);[c.line_to(*p) for p in pts];c.stroke();c.set_line_width(max(1.2,amp*.06));c.set_source_rgba(*[v/255 for v in rgb(foam)],.95);[c.line_to(x,q+amp*.09) for x,q in pts];c.stroke()
+    a=over(a,arr(s))
+  return a
+def sky(a,y1,stops,cloud,seed,o=.6):
+  h,w=a.shape[:2];a[:y1]=grad(y1,w,stops);n=cv2.resize(noise(max(8,y1//2),max(8,w//10),18,seed),(w,y1),interpolation=cv2.INTER_CUBIC);m=np.clip((n-.52)*5,0,1);m=np.floor(m*3+.5)/3*.7+m*.3;m=m*np.linspace(1,.5,y1)[:,None];M=np.zeros((h,w),'f4');M[:y1]=m;return tint(a,M,cloud,o)
+def town(a,x0,x1,base,size,cols,seed,ink='#050a0c',lit='#ffd070'):
+  """A row of wooden houses by the water, with a church."""
+  h,w=a.shape[:2];s,c=surf(w,h);r=random.Random(seed);x=x0;k=0
+  R=lambda q,al=1:c.set_source_rgba(*[v/255 for v in rgb(q)],al)
+  while x<x1:
+    W=size*r.uniform(.5,.95);H=size*r.uniform(.45,.85);col=r.choice(cols[0]);y=base-r.uniform(0,size*.2);R(col);c.rectangle(x,y-H,W,H+size*.3);c.fill();rf=size*r.uniform(.25,.45);R(r.choice(cols[1]));c.move_to(x-size*.05,y-H);c.line_to(x+W/2,y-H-rf);c.line_to(x+W+size*.05,y-H);c.close_path();c.fill();R(ink);c.set_line_width(size*.02);c.move_to(x-size*.05,y-H);c.line_to(x+W/2,y-H-rf);c.line_to(x+W+size*.05,y-H);c.stroke();c.rectangle(x,y-H,W,H);c.stroke()
+    for i in range(max(1,int(W/size*3.4))):
+      for j in range(max(1,int(H/size*2.6))):
+        X=x+size*.1+i*size*.27;Y=y-H+size*.1+j*size*.32;R(lit if r.random()<.45 else ink);c.rectangle(X,Y,size*.11,size*.16);c.fill()
+    if k==3: # church
+      X=x+W+size*.1;R(cols[0][0]);c.rectangle(X,y-size*1.1,size*.3,size*1.4);c.fill();R(cols[1][0]);c.move_to(X-size*.04,y-size*1.1);c.line_to(X+size*.15,y-size*2);c.line_to(X+size*.34,y-size*1.1);c.close_path();c.fill();R(ink);c.set_line_width(size*.02);c.rectangle(X,y-size*1.1,size*.3,size*1.4);c.stroke();x+=size*.45
+    x+=W*r.uniform(.86,1.05);k+=1
+  return over(a,arr(s))
