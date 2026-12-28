@@ -82,8 +82,8 @@ interface State {
   /** The super jackpot stays a little longer when multiball ends. */
   lastChance: boolean;
   bombs: number;
-  /** Where the stowaway hides. */
-  stowaway: string | null;
+  /** Where the impostor hides. */
+  impostor: string | null;
   blackoutHits: number;
   gunner: Gunner | null;
   holdBonus: boolean;
@@ -341,7 +341,7 @@ function endMode(c: C): void {
   s.lastChance = s.mode === "multiball" && s.superOn >= 0;
   if (s.mode === "blackout") {
     c.ballSave(4000);
-    c.say("LIGHTS ARE BACK", `${s.blackoutHits} SHIELD HITS`, 2500);
+    c.say("POWER RESTORED", `${s.blackoutHits} SHIELD HITS`, 2500);
   }
   s.mode = "none";
   s.jackpots = [];
@@ -384,7 +384,7 @@ function blackoutHit(c: C): void {
   const big = s.blackoutHits >= 20 && s.blackoutHits % 10 === 0;
   const value = c.score((big ? 250 : 50) * M);
   c.sound(big ? "super" : "saucerHit");
-  c.say(big ? "POWER SURGE" : `HIT ${s.blackoutHits}`, short(value));
+  c.say(big ? "DIRECT CONTACT" : `HIT ${s.blackoutHits}`, short(value));
   // Light up the table for a moment, but never often enough to flicker.
   if (c.timeLeft("flashWait") <= 0) {
     c.after("flash", 160);
@@ -415,7 +415,7 @@ function playGunner(c: C): void {
       c.score(2 * M);
       c.sound("target");
     } else if (e === "boss") c.sound("alarm");
-    else if (e === "van") {
+    else if (e === "plane") {
       c.state.extraLit++;
       c.sound("award");
     } else {
@@ -431,7 +431,7 @@ function endGunner(c: C, won: boolean): void {
   s.gunner = null;
   if (won) {
     c.score(500 * M);
-    c.say("SKY IS CLEAR", "500M", 3500);
+    c.say("THE SKY IS CLEAR", "500M", 3500);
     c.sound("super");
   } else {
     c.say("THEY HAVE LANDED", `${hits} SHOT DOWN`, 3000);
@@ -441,32 +441,32 @@ function endGunner(c: C, won: boolean): void {
   c.after("scoopOut", 1800);
 }
 
-// ------------------------------------------------------------------ Stowaway and bombs
+// ------------------------------------------------------------------ Impostor and bombs
 
-const stowawayValue = (c: C) =>
-  Math.max(25, Math.round((150 * c.timeLeft("stowaway")) / STOW_MS)) * M;
-/** R-STOWAWAY: one invader hides behind its targets. */
-function startStowaway(c: C): void {
-  c.state.stowaway = FIGURES[Math.floor(c.random() * FIGURES.length)] ?? "figM";
-  c.after("stowaway", STOW_MS);
-  c.say("STOWAWAY", "HIT FLASHING TARGETS", 2500);
+const impostorValue = (c: C) =>
+  Math.max(25, Math.round((150 * c.timeLeft("impostor")) / STOW_MS)) * M;
+/** R-IMPOSTOR: one invader hides behind its targets. */
+function startImpostor(c: C): void {
+  c.state.impostor = FIGURES[Math.floor(c.random() * FIGURES.length)] ?? "figM";
+  c.after("impostor", STOW_MS);
+  c.say("IMPOSTOR", "HIT FLASHING TARGETS", 2500);
   c.sound("alarm");
 }
-function catchStowaway(c: C): void {
+function catchImpostor(c: C): void {
   const s = c.state;
-  const value = c.score(stowawayValue(c));
-  s.stowaway = null;
+  const value = c.score(impostorValue(c));
+  s.impostor = null;
   s.invadersHit++;
-  c.cancel("stowaway");
+  c.cancel("impostor");
   if (s.attack.length === 0) s.alertReady = true;
-  c.say("STOWAWAY CAUGHT", `${short(value)} + 2 BOMBS`, 3000);
+  c.say("IMPOSTOR CAUGHT", `${short(value)} + 2 BOMBS`, 3000);
   c.sound("explosion");
   addBombs(c, 2);
 }
 const addBombs = (c: C, n: number) => {
   c.state.bombs = Math.min(9, c.state.bombs + n);
 };
-/** R-BOMB: the launch button drops an ice cream bomb on one invader. */
+/** R-BOMB: the launch button drops an H-bomb on one invader. */
 function launchButton(c: C): void {
   const s = c.state;
   if (s.gunner) {
@@ -592,8 +592,8 @@ function letter(c: C, id: Letter): void {
   if (s.mode === "final") s.finalScore += c.score(50 * M);
   if (s.mode === "invaders") c.score(20 * M);
   else c.score(M);
-  if (s.stowaway === figure) {
-    catchStowaway(c);
+  if (s.impostor === figure) {
+    catchImpostor(c);
     return;
   }
   if (s.attack.includes(figure)) {
@@ -606,7 +606,7 @@ function letter(c: C, id: Letter): void {
   s.letters = [];
   if (s.alertReady) {
     addBombs(c, 1);
-    c.say("ICE CREAM BOMB", "SAVE IT FOR THE ALERT", 2500);
+    c.say("H-BOMB", "SAVE IT FOR THE ALERT", 2500);
     c.sound("award");
     return;
   }
@@ -662,13 +662,13 @@ function scoop(c: C): void {
     c.sound("knocker");
     c.say("EXTRA BALL", "", 2500);
     c.sound("award");
-  } else if (s.alertReady && s.mode === "none" && !s.stowaway) {
+  } else if (s.alertReady && s.mode === "none" && !s.impostor) {
     s.alertReady = false;
     s.attack = [...FIGURES];
     c.after("alertTime", 30000);
     c.say("INVADER ALERT", "HIT FOUR IN 30 S", 3000);
     c.sound("alarm");
-  } else if (s.luck && s.mode === "none" && !s.stowaway) {
+  } else if (s.luck && s.mode === "none" && !s.impostor) {
     s.luck = false;
     luckyFind(c);
   } else c.sound("shot");
@@ -701,7 +701,7 @@ function luckyFind(c: C): void {
   if (s.attack.length > 0) awards.push({ name: "BOMB", weight: 30, give: () => giveBomb(c) });
   else {
     awards.push({ name: "BOMB", weight: 1, give: () => giveBomb(c) });
-    awards.push({ name: "STOWAWAY", weight: 4, give: () => startStowaway(c) });
+    awards.push({ name: "IMPOSTOR", weight: 4, give: () => startImpostor(c) });
     if (!s.alertReady) {
       awards.push({
         name: "ALERT IS LIT",
@@ -723,7 +723,7 @@ function luckyFind(c: C): void {
   if (!pick) return;
   s.luckyLast = pick.name;
   if (pick.once) s.luckyGiven.push(pick.name);
-  c.say("LUCKY FIND", pick.name, 2500);
+  c.say("TOP SECRET", pick.name, 2500);
   c.sound("award");
   // Awards that start something show their own message instead.
   pick.give();
@@ -731,7 +731,7 @@ function luckyFind(c: C): void {
 }
 const giveBomb = (c: C) => {
   addBombs(c, 1);
-  c.say("ICE CREAM BOMB", "DROP IT WITH LAUNCH", 2500);
+  c.say("H-BOMB", "DROP IT WITH LAUNCH", 2500);
 };
 const keepBonus = (c: C) => {
   c.state.holdBonus = true;
@@ -795,7 +795,7 @@ function bottomLane(c: C, i: number): void {
     lightExtra(c);
     return;
   }
-  c.say("LUCKY FIND", "IS LIT AT THE SCOOP");
+  c.say("TOP SECRET", "IS LIT AT THE SCOOP");
 }
 function rotate(c: C, by: 1 | -1): void {
   const s = c.state;
@@ -825,10 +825,10 @@ const PEEK = [
   "#############",
 ];
 /** The invader sneaks along the bottom while its value falls. */
-function drawStowaway(c: C): DotDrawing[] {
+function drawImpostor(c: C): DotDrawing[] {
   const walk = Math.floor(c.time / 60) % 260;
   const x = walk < 130 ? walk - 8 : 260 - walk - 8;
-  const value = short(stowawayValue(c));
+  const value = short(impostorValue(c));
   return [
     { t: "text", text: value, x: 64 - value.length * 6, y: 1, big: true },
     { t: "sprite", rows: PEEK, x, y: 17 + (Math.floor(c.time / 240) % 2), level: 190 },
@@ -838,7 +838,7 @@ function drawStowaway(c: C): DotDrawing[] {
       t: "rect",
       x: 0,
       y: 29,
-      w: Math.ceil((128 * c.timeLeft("stowaway")) / STOW_MS),
+      w: Math.ceil((128 * c.timeLeft("impostor")) / STOW_MS),
       h: 2,
       level: 255,
     },
@@ -888,7 +888,7 @@ export default defineRules<State>({
     assaultCount: 0,
     lastChance: false,
     bombs: 0,
-    stowaway: null,
+    impostor: null,
     blackoutHits: 0,
     gunner: null,
     holdBonus: false,
@@ -912,7 +912,7 @@ export default defineRules<State>({
     s.launched = false;
     s.superSkill = false;
     s.lastChance = false;
-    s.stowaway = null;
+    s.impostor = null;
     s.gunner = null;
     s.invadersHit = 0;
     s.shotsMade = 0;
@@ -1004,9 +1004,9 @@ export default defineRules<State>({
     "timer:lastChance": endLastChance,
     "timer:gunner": playGunner,
     "timer:flash": () => {},
-    "timer:stowaway": (c) => {
-      c.state.stowaway = null;
-      c.say("STOWAWAY GOT AWAY");
+    "timer:impostor": (c) => {
+      c.state.impostor = null;
+      c.say("THE IMPOSTOR FLED");
     },
     "timer:hurry": (c) => {
       c.state.hurry = 0;
@@ -1042,7 +1042,7 @@ export default defineRules<State>({
       ];
     }
     if (s.attack.length > 0) return ["hurry", c.timeLeft("alertTime") < 12000 ? 1 : 0];
-    if (s.stowaway) return ["hurry", c.timeLeft("stowaway") < 7000 ? 1 : 0];
+    if (s.impostor) return ["hurry", c.timeLeft("impostor") < 7000 ? 1 : 0];
     if (s.lastChance) return ["hurry", 1];
     if (c.timeLeft("hurry") > 0) return ["hurry", c.timeLeft("hurry") < 8000 ? 1 : 0];
     if (s.waveOn) return ["raid", Math.min(2, s.wavesWon)];
@@ -1063,7 +1063,7 @@ export default defineRules<State>({
   picture: (c) => {
     const s = c.state;
     if (s.gunner) return drawGunner(s.gunner);
-    return s.stowaway ? drawStowaway(c) : null;
+    return s.impostor ? drawImpostor(c) : null;
   },
   status: (c) => {
     const s = c.state;
@@ -1135,9 +1135,9 @@ export default defineRules<State>({
       else l[id] = "blink";
     });
     for (const figure of s.attack) l[figure] = "on";
-    if (s.stowaway) {
-      for (const id of LETTERS) l[id] = GROUP[id] === s.stowaway ? "fast" : "off";
-      l[s.stowaway] = "on";
+    if (s.impostor) {
+      for (const id of LETTERS) l[id] = GROUP[id] === s.impostor ? "fast" : "off";
+      l[s.impostor] = "on";
     }
     if (s.waveOn) l["wave"] = "on";
     LANES.forEach((id, i) => {

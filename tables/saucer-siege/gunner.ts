@@ -2,12 +2,12 @@ import type { DotDrawing } from "@bumpers/format";
 
 /**
  * Rooftop Gunner (R-GUNNER): a small game on the dot display. The flipper buttons move the gun,
- * it fires by itself, and the launch button drops one ice cream bomb. One landed saucer ends it.
+ * it fires by itself, and the launch button drops one H-bomb. One landed saucer ends it.
  */
 export const TICK_MS = 40;
 const FIELD = 96;
 const ROOF = 26;
-const VAN_AT = 30;
+const PLANE_AT = 30;
 const BOSS_AT = 50;
 export const BOSS_HITS = 40;
 
@@ -20,12 +20,12 @@ export interface Gunner {
   hits: number;
   nextShip: number;
   bomb: boolean;
-  /** The ice cream van flies past once. Hitting it gives an extra ball. */
-  van: number | null;
-  vanDone: boolean;
+  /** The newsreel plane flies past once. Hitting it gives an extra ball. */
+  plane: number | null;
+  planeDone: boolean;
   boss: { x: number; y: number; dx: number; left: number } | null;
 }
-export type GunnerEvent = "zap" | "hit" | "van" | "boss" | "bossHit" | "won" | "lost";
+export type GunnerEvent = "zap" | "hit" | "plane" | "boss" | "bossHit" | "won" | "lost";
 
 export const newGunner = (): Gunner => ({
   tick: 0,
@@ -36,22 +36,22 @@ export const newGunner = (): Gunner => ({
   hits: 0,
   nextShip: 10,
   bomb: true,
-  van: null,
-  vanDone: false,
+  plane: null,
+  planeDone: false,
   boss: null,
 });
 
 const SHIP = ["...###...", ".#######.", "##.#.#.##", "..#####.."];
 const GUN = ["...#...", "...#...", "..###..", ".#####.", "#######"];
 const POP = ["#...#", ".#.#.", "..#..", ".#.#.", "#...#"];
-const VAN = [
-  "...#.........",
-  "..###........",
-  "...#.........",
-  ".#########...",
-  ".#.#.#.#.##..",
-  ".###########.",
-  "..##.....##..",
+const PLANE = [
+  "##...........",
+  "###...####...",
+  "#############",
+  "#############",
+  "...#######...",
+  "......####...",
+  ".......##....",
 ];
 const BOSS = [
   ".........#######.........",
@@ -120,10 +120,10 @@ export function stepGunner(
       g.hits++;
       pop(g, ship.x, ship.y);
       out.push("hit");
-    } else if (g.van !== null && Math.abs(g.van - shot.x) <= 7 && shot.y < 8) {
-      pop(g, g.van, 3);
-      g.van = null;
-      out.push("van");
+    } else if (g.plane !== null && Math.abs(g.plane - shot.x) <= 7 && shot.y < 8) {
+      pop(g, g.plane, 3);
+      g.plane = null;
+      out.push("plane");
     } else if (
       g.boss &&
       Math.abs(g.boss.x - shot.x) <= 12 &&
@@ -137,13 +137,13 @@ export function stepGunner(
   }
   g.shots = alive;
 
-  if (g.hits >= VAN_AT && !g.vanDone) {
-    g.vanDone = true;
-    g.van = -7;
+  if (g.hits >= PLANE_AT && !g.planeDone) {
+    g.planeDone = true;
+    g.plane = -7;
   }
-  if (g.van !== null) {
-    g.van += 0.9;
-    if (g.van > FIELD + 7) g.van = null;
+  if (g.plane !== null) {
+    g.plane += 0.9;
+    if (g.plane > FIELD + 7) g.plane = null;
   }
   if (g.hits >= BOSS_AT && !g.boss && g.ships.length === 0) {
     g.boss = { x: FIELD / 2, y: -9, dx: 0.7, left: BOSS_HITS };
@@ -189,7 +189,7 @@ export function drawGunner(g: Gunner): DotDrawing[] {
   if (g.boss) {
     sprite(BOSS, g.boss.x, g.boss.y, 190);
   }
-  if (g.van !== null) sprite(VAN, g.van, 1);
+  if (g.plane !== null) sprite(PLANE, g.plane, 1);
   for (const p of g.pops) sprite(POP, p.x, p.y);
   sprite(GUN, g.x, ROOF + 1);
   out.push({ t: "rect", x: FIELD, y: 0, w: 32, h: 32, level: 0 });

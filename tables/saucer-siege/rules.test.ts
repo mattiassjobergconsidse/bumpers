@@ -136,7 +136,7 @@ function superSkill() {
   g.hit("rightLoopTop", "leftLoopTop", "leftLoopLow");
   return g;
 }
-/** Makes the scoop give exactly this lucky find. */
+/** Makes the scoop give exactly this secret file. */
 function lucky(g: ReturnType<typeof game>, name: string) {
   for (let i = 0; i < 400; i++) {
     const copy = structuredClone(g.r.state);
@@ -264,17 +264,17 @@ it("R-GUNNER: the ball waits in the scoop until a saucer lands", () => {
   expect(g.out).toContainEqual({ t: "flippers", on: true });
   expect(g.out).toContainEqual({ t: "coil", id: "scoop", action: "fire" });
 });
-it("R-STOWAWAY: a falling value, two bombs and a lit alert", () => {
+it("R-IMPOSTOR: a falling value, two bombs and a lit alert", () => {
   const g = game();
-  lucky(g, "STOWAWAY");
+  lucky(g, "IMPOSTOR");
   const target = { figM: "inv1", figT: "inv4", figI: "inv5", figN: "inv7" }[
-    g.state().stowaway as "figM"
+    g.state().impostor as "figM"
   ];
   g.wait(7500);
   const before = g.score();
   g.hit(target);
   expect(g.score() - before).toBe(76 * M);
-  expect(g.state()).toMatchObject({ bombs: 2, alertReady: true, stowaway: null });
+  expect(g.state()).toMatchObject({ bombs: 2, alertReady: true, impostor: null });
 });
 it("R-BOMB: the launch button removes invaders during the alert only", () => {
   const g = game();

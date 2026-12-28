@@ -80,9 +80,9 @@
 | 1 | **Saucer Siege** | Playable, no final art |
 | 2 | Black Tide | Complete, owner is playing it (Phase 12) |
 | 3 | Moat Mayhem | Complete with art and music, owner is playing it (Phase 12) |
-| 4 | Hotel Hullabaloo (working title) | Complete with art and music (Phase 12) |
+| 4 | Ravenmoor (working title) | Complete with art and music (Phase 12) |
 | 5 | Red Water (working title) | Complete with art and music (Phase 12) |
-| 6 | Dino Daycare (working title) | Complete with art and music (Phase 12) |
+| 6 | Broken Fence (working title) | Complete with art and music (Phase 12) |
 | 7 | Ghoul House (working title) | Complete with art and music (Phase 12) |
 | 8 | Bunker Bunnies (working title) | Complete with art and music (Phase 12) |
 | 9 | Skyscraper Sloth (working title) | Complete with art and music (Phase 12) |
@@ -96,11 +96,11 @@
 
 | Table | Drawing style | Main colours of the default look | Lettering |
 |---|---|---|---|
-| Saucer Siege | Comic drive-in poster: sunburst, halftone dots, star bursts | Orange, red, yellow | Slanted comic |
+| Saucer Siege | Paperback cover of the fifties: riveted chrome, rays, a city from straight above, invaders in space suits | Grey chrome, black space, enamel red and yellow, ray green | Drive-in letters, tall at the ends, with a deep side |
 | Black Tide | Cover of a monster comic: black ink, flat strong colours, every corner filled; burning city, jets, tanks | Fire red and orange against cobalt blue, sea green, yellow | Hand-cut poster letters with a colour fade, comic capitals |
-| Hotel Hullabaloo | Art deco, with thin gold lines, fans and tall shapes | Black, rose, jade and gold | Deco capitals |
+| Ravenmoor | Film poster: soft light and fog, no outlines, thin gold ornaments, a lit school across a lake | Deep teal against ember orange, old gold | Thin Roman capitals in gold |
 | Red Water | Film poster of the seventies: sculpted figures with ink and airbrush, deep water, blood in the sea | Sea green, sunset orange, blood red | Tall, tight poster capitals |
-| Dino Daycare | Children's crayon drawings: wax strokes, wobbly outlines, hand prints | Sand, violet, coral, mint | Handwriting, every letter its own colour |
+| Broken Fence | Field-guide plates: lifelike animals in natural light with fine brown lines, big leaves, an island map | Leaf green, turquoise, orange earth, warning yellow, red cabinet | Stencil letters on warning signs |
 | Ghoul House | Late-night cartoon: thick ink, film strips, slime, webs | Purple, turquoise, magenta, slime green | Dripping horror letters |
 | Bunker Bunnies | Garden leaflet in few inks: a cut through the lawn with rooms and tunnels below | Mustard, leaf green, earth, tomato | Fat round shop letters |
 | Skyscraper Sloth | Travel poster with airbrush shade: sunset, big leaves, stepped towers | Violet, orange, deep jungle green | Heavy poster capitals |

@@ -29,7 +29,8 @@ def oil(b,pal,light=None,seed=1,stroke=.07,glow=None):
   edge=np.clip(1-face,0,1)**2.2*np.clip(fill-.35,0,1)*2.2*(.3+.7*ao);img+=e(edge)*C['cold']*q['colds']*.9
   img+=e(np.clip(spec,0,1)**.8*gl*1.1)*(.6*C['high']+.4)
   img*=e(.35+.65*np.clip(ao*1.5,0,1))
-  if 'line' not in q: pass
+  if 'line' in q: # a fine drawn line, as in a field guide
+    d=np.where(on,dep,30.).astype('f4');gg=np.hypot(cv2.Sobel(d,cv2.CV_32F,1,0),cv2.Sobel(d,cv2.CV_32F,0,1));e1=np.clip((gg*s-.16)*4,0,1);bx,bz=g(nx,.8),g(nz,.8);cr=sum(np.hypot(cv2.Sobel(v,cv2.CV_32F,1,0),cv2.Sobel(v,cv2.CV_32F,0,1)) for v in(bx,bz));e2=np.clip((cr*s-.62)*1.1,0,.6);me=(cv2.morphologyEx(mat,cv2.MORPH_GRADIENT,np.ones((3,3)))>0)*.7;L=np.maximum(np.maximum(cv2.dilate(e1.astype('f4'),np.ones((2,2))),e2),me).astype('f4');L=cv2.GaussianBlur(L,(0,0),.6)*.85;img=img*(1-e(L))+hexf(q['line'])*e(L)
   ang=np.arctan2(g(nx,2.5),g(nz,2.5))+n*.7;st=lic(h,w,ang,seed+5,int(18*s)+4,1.5*s);img*=1+e(st)*stroke;img=img/(1+np.maximum(img-.75,0)*.55)
   z=mat==2;gc=hexf(glow or pal.get('glow','#ffb43a'))
   if z.any():

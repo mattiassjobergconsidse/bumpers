@@ -1,79 +1,9 @@
-import type { TableLook } from "@bumpers/format";
+import type { ModelLook, TableLook } from "@bumpers/format";
 
 /** Same table, three ways to paint it. The first one is the default. */
-
-const SHOTS = ["leftLoop", "leftRamp", "rightRamp", "rightLoop"];
-const LETTERS = [1, 2, 3, 4, 5, 6, 7].map((n) => `inv${n}`);
-const GOALS = ["Super", "Jets", "Invaders", "Assault", "Mothership", "Combo"].map(
-  (g) => `goal${g}`,
-);
-
-function lampColors(c: {
-  arrow: string;
-  step: string;
-  lock: string;
-  letter: string;
-  raid: string;
-  ship: string;
-  goal: string;
-  lane: string;
-  final: string;
-  again: string;
-}): Record<string, string> {
-  const out: Record<string, string> = {
-    lockRampArrow: c.arrow,
-    city1: c.ship,
-    battle: c.final,
-    shootAgain: c.again,
-    scoopInvaders: c.letter,
-    scoopLucky: c.lane,
-    scoopExtra: c.again,
-    scoopFinal: c.goal,
-  };
-  for (const shot of SHOTS) {
-    out[`${shot}Arrow`] = c.arrow;
-    for (const n of [1, 2, 3]) out[`${shot}${n}`] = c.step;
-  }
-  for (const n of [1, 2, 3]) {
-    out[`lock${n}`] = c.lock;
-    out[`shield${n}`] = c.raid;
-  }
-  for (const n of [2, 3, 4, 5, 6]) out[`city${n}`] = c.raid;
-  for (const id of LETTERS) out[id] = c.letter;
-  for (const id of GOALS) out[id] = c.goal;
-  for (const id of ["outL", "inL", "inR", "outR", "laneA", "laneB"]) out[id] = c.lane;
-  return out;
-}
-
-function partColors(c: {
-  target: string;
-  shield: string;
-  drop: string;
-  creature: string;
-  saucer: string;
-  ramps: [string, string, string];
-}): Record<string, string> {
-  const out: Record<string, string> = {
-    shield: c.shield,
-    saucerL: c.shield,
-    saucerR: c.shield,
-    saucerDrop: c.drop,
-    mothership: c.saucer,
-    leftRamp: c.ramps[0],
-    lockRamp: c.ramps[1],
-    rightRamp: c.ramps[2],
-  };
-  for (const id of ["bankL1", "bankL2", "bankL3", "inv4", "inv5", "bankR1", "bankR2"]) {
-    out[id] = c.target;
-  }
-  for (const id of ["figM", "figT", "figI", "figN"]) out[id] = c.creature;
-  for (const n of [1, 2, 3, 4, 5, 6]) out[`saucer${n}`] = c.saucer;
-  return out;
-}
-
 const ramps = ["leftRamp", "lockRamp", "rightRamp"];
+/** Outlines match PLATES in art/source/make-art.py. */
 const plates: TableLook["plates"] = [
-  // Over the targets, left and right.
   {
     z: 37,
     points: [
@@ -96,7 +26,6 @@ const plates: TableLook["plates"] = [
       [472, 760],
     ],
   },
-  // Beside the saucer.
   {
     z: 37,
     points: [
@@ -118,7 +47,6 @@ const plates: TableLook["plates"] = [
       [273, 902],
     ],
   },
-  // Back corners.
   {
     z: 39,
     points: [
@@ -138,11 +66,90 @@ const plates: TableLook["plates"] = [
     ],
   },
 ];
+/** One colour for each group of parts. */
+const partGroups: Record<string, readonly string[]> = {
+  shield: ["shield", "saucerL", "saucerR"],
+  drop: ["saucerDrop"],
+  target: ["bankL1", "bankL2", "bankL3", "inv4", "inv5", "bankR1", "bankR2"],
+  skyHook: ["leftRamp"],
+  lock: ["lockRamp"],
+  rocket: ["rightRamp"],
+};
+/** One colour for each group of lamps. */
+const lampGroups: Record<string, readonly string[]> = {
+  arrow: ["lockRampArrow", "leftLoopArrow", "leftRampArrow", "rightRampArrow", "rightLoopArrow"],
+  step: [
+    "leftLoop1",
+    "leftLoop2",
+    "leftLoop3",
+    "leftRamp1",
+    "leftRamp2",
+    "leftRamp3",
+    "rightRamp1",
+    "rightRamp2",
+    "rightRamp3",
+    "rightLoop1",
+    "rightLoop2",
+    "rightLoop3",
+  ],
+  lock: ["lock1", "lock2", "lock3"],
+  raid: ["shield1", "shield2", "shield3", "city2", "city3", "city4", "city5", "city6"],
+  ship: ["city1"],
+  letter: ["scoopInvaders", "inv1", "inv2", "inv3", "inv4", "inv5", "inv6", "inv7"],
+  secret: ["scoopLucky", "outL", "inL", "inR", "outR", "laneA", "laneB"],
+  extra: ["scoopExtra", "shootAgain"],
+  goal: [
+    "scoopFinal",
+    "goalSuper",
+    "goalJets",
+    "goalInvaders",
+    "goalAssault",
+    "goalMothership",
+    "goalCombo",
+  ],
+  final: ["battle"],
+};
+const paint = (
+  groups: Record<string, readonly string[]>,
+  colors: Record<string, string>,
+): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries(groups).flatMap(([group, ids]) =>
+      ids.map((id) => [id, colors[group] ?? "#ffffff"]),
+    ),
+  );
+/** Sculpted figures: which file stands at which part, and its colours in each look. */
+const files: Record<string, string> = {
+  invader: new URL("./art/models/invader.mesh", import.meta.url).href,
+  mother: new URL("./art/models/mother.mesh", import.meta.url).href,
+  saucer: new URL("./art/models/saucer.mesh", import.meta.url).href,
+};
+const places: Record<string, Omit<ModelLook, "url" | "colors"> & { file: string }> = {
+  mothership: { file: "mother", size: [146, 146, 84], turn: 0, shine: 0.9, glow: [2, 9] },
+  saucer1: { file: "saucer", size: [74, 74, 30], turn: 0, shine: 0.9, glow: [2, 9] },
+  saucer2: { file: "saucer", size: [74, 74, 30], turn: 0, shine: 0.9, glow: [2, 9] },
+  saucer3: { file: "saucer", size: [74, 74, 30], turn: 0, shine: 0.9, glow: [2, 9] },
+  saucer4: { file: "saucer", size: [68, 68, 30], turn: 0, shine: 0.9, glow: [2, 9] },
+  saucer5: { file: "saucer", size: [74, 74, 30], turn: 0, shine: 0.9, glow: [2, 9] },
+  saucer6: { file: "saucer", size: [68, 68, 30], turn: 0, shine: 0.9, glow: [2, 9] },
+  figM: { file: "invader", size: [40, 30, 58], turn: -24, shine: 0.5, glow: [2] },
+  figT: { file: "invader", size: [40, 30, 58], turn: -14, shine: 0.5, glow: [2] },
+  figI: { file: "invader", size: [40, 30, 58], turn: 14, shine: 0.5, glow: [2] },
+  figN: { file: "invader", size: [40, 30, 58], turn: 24, shine: 0.5, glow: [2] },
+};
+const figures = (colors: Record<string, Record<number, string>>): Record<string, ModelLook> =>
+  Object.fromEntries(
+    Object.entries(places).map(([id, { file, ...place }]) => [
+      id,
+      { ...place, url: files[file] ?? "", colors: colors[file] ?? {} },
+    ]),
+  );
 
 const looks: TableLook[] = [
+  // The cover of a paperback from 1956: chrome, black space, red and yellow rays.
   {
-    id: "poster",
-    name: { sv: "Bioaffisch", en: "Drive-in poster" },
+    id: "pulp",
+    name: { sv: "Kioskroman", en: "Paperback" },
     art: {
       playfield: new URL("./art/playfield-a.webp", import.meta.url).href,
       plastics: new URL("./art/plastics-a.webp", import.meta.url).href,
@@ -153,54 +160,72 @@ const looks: TableLook[] = [
       side: new URL("./art/side-a.webp", import.meta.url).href,
     },
     colors: {
-      cabinet: "#c5281f",
-      wood: "#7a4a26",
-      metal: "#c9ced3",
-      accent: "#ffc23a",
-      rubber: "#f7f0df",
-      flipper: "#fbf3dc",
-      flipperBand: "#c5281f",
-      edge: "#fff3d6",
-      bumper: "#d23a2a",
-      bumperGlow: "#ff5a2e",
-      saucerRim: "#d23a2a",
-      saucerDome: "#59cfc0",
-      bulbs: "#ffd27a",
+      cabinet: "#a8100c",
+      wood: "#1c1c22",
+      metal: "#c8d0d4",
+      accent: "#f8c018",
+      rubber: "#17171c",
+      flipper: "#f4f0e0",
+      flipperBand: "#c8140c",
+      edge: "#f8c018",
+      bumper: "#c8140c",
+      bumperGlow: "#ffd060",
+      saucerRim: "#c8d0d8",
+      saucerDome: "#1c9a4a",
+      bulbs: "#fff0c8",
     },
     light: {
-      key: "#ffe9c8",
-      keyStrength: 1.2,
-      ambient: 0.25,
-      exposure: 0.95,
-      lamps: 0.5,
-      art: 0.2,
+      key: "#fff8ec",
+      keyStrength: 1.05,
+      ambient: 0.28,
+      exposure: 0.96,
+      lamps: 0.6,
+      art: 0.22,
     },
-    parts: partColors({
-      target: "#2f9c8c",
-      shield: "#d23a2a",
-      drop: "#ffc23a",
-      creature: "#58b7a5",
-      saucer: "#efe3c8",
-      ramps: ["#ff8a22", "#e9dcb8", "#23657d"],
+    parts: paint(partGroups, {
+      shield: "#c8140c",
+      drop: "#f8c018",
+      target: "#2aa04a",
+      skyHook: "#2a7ac0",
+      lock: "#aab4b8",
+      rocket: "#1c2c6a",
     }),
-    lamps: lampColors({
-      arrow: "#ff3b1f",
-      step: "#ffb800",
-      lock: "#27d07a",
-      letter: "#2fd8c4",
-      raid: "#ff4a26",
-      ship: "#ffd23f",
-      goal: "#4ac3ff",
-      lane: "#fff2a8",
-      final: "#ff3b1f",
-      again: "#ff8a1f",
+    lamps: paint(lampGroups, {
+      arrow: "#ff4a3a",
+      step: "#ffc83a",
+      lock: "#5aff7a",
+      raid: "#ff4a3a",
+      ship: "#ffe060",
+      letter: "#6aff8a",
+      secret: "#ffe060",
+      extra: "#ff9a3a",
+      goal: "#6ac8ff",
+      final: "#ff4a3a",
+    }),
+    models: figures({
+      invader: {
+        "1": "#3c8a34",
+        "2": "#ffb01c",
+        "3": "#f0e4b8",
+        "4": "#0c0c10",
+        "5": "#c8d0d8",
+        "6": "#a01c28",
+        "7": "#3a4048",
+        "8": "#1c1c20",
+        "10": "#c81c14",
+        "11": "#2c5a2c",
+        "12": "#a8b87a",
+      },
+      saucer: { "2": "#a8ff6a", "5": "#c8d0d8", "9": "#1c9a4a", "10": "#c81c14", "11": "#3a4a50" },
+      mother: { "2": "#a8ff6a", "5": "#c8d0d8", "9": "#1c9a4a", "10": "#c81c14", "11": "#3a4a50" },
     }),
     plates,
     ramps,
   },
+  // Curfew. The only light comes from above, and it is green.
   {
     id: "night",
-    name: { sv: "Nattattack", en: "Night raid" },
+    name: { sv: "Nattanfall", en: "Night raid" },
     art: {
       playfield: new URL("./art/playfield-b.webp", import.meta.url).href,
       plastics: new URL("./art/plastics-b.webp", import.meta.url).href,
@@ -211,54 +236,72 @@ const looks: TableLook[] = [
       side: new URL("./art/side-b.webp", import.meta.url).href,
     },
     colors: {
-      cabinet: "#351a6e",
-      wood: "#2a1c4a",
-      metal: "#8d93b8",
-      accent: "#ff4fa3",
-      rubber: "#2b2350",
-      flipper: "#e9e6ff",
-      flipperBand: "#ff4fa3",
-      edge: "#ff4fa3",
-      bumper: "#5a24c0",
-      bumperGlow: "#ff4fa3",
-      saucerRim: "#ff4fa3",
-      saucerDome: "#6dffb0",
-      bulbs: "#ff8fd6",
+      cabinet: "#08181c",
+      wood: "#0c1018",
+      metal: "#6a90b0",
+      accent: "#6ae02a",
+      rubber: "#0a0e16",
+      flipper: "#c8ffb0",
+      flipperBand: "#1c6a2a",
+      edge: "#6ae02a",
+      bumper: "#1c6a3a",
+      bumperGlow: "#a8ff6a",
+      saucerRim: "#6a90b0",
+      saucerDome: "#4aff3a",
+      bulbs: "#c8ffd0",
     },
     light: {
-      key: "#a9b4ff",
-      keyStrength: 0.75,
-      ambient: 0.2,
-      exposure: 1.1,
-      lamps: 0.85,
-      art: 0.42,
+      key: "#a8c8f0",
+      keyStrength: 0.8,
+      ambient: 0.22,
+      exposure: 1.12,
+      lamps: 0.88,
+      art: 0.38,
     },
-    parts: partColors({
-      target: "#6dffb0",
-      shield: "#ff4fa3",
-      drop: "#ffb35c",
-      creature: "#7dff9e",
-      saucer: "#9aa6cf",
-      ramps: ["#ff4fa3", "#6dffb0", "#4bd0ff"],
+    parts: paint(partGroups, {
+      shield: "#a01028",
+      drop: "#6ae02a",
+      target: "#1c9a3a",
+      skyHook: "#142c5a",
+      lock: "#34507a",
+      rocket: "#0c1c44",
     }),
-    lamps: lampColors({
-      arrow: "#ff3f8f",
-      step: "#ffb547",
-      lock: "#4dffa0",
-      letter: "#7dff9e",
-      raid: "#ff4fa3",
-      ship: "#ffd35c",
-      goal: "#4bd0ff",
-      lane: "#c9b8ff",
-      final: "#ff3f8f",
-      again: "#ff9440",
+    lamps: paint(lampGroups, {
+      arrow: "#ff5a5a",
+      step: "#ffd85a",
+      lock: "#5affa0",
+      raid: "#ff5a5a",
+      ship: "#e8ff7a",
+      letter: "#7aff7a",
+      secret: "#c8ff5a",
+      extra: "#ffa04a",
+      goal: "#6ad0ff",
+      final: "#ff5a5a",
+    }),
+    models: figures({
+      invader: {
+        "1": "#3a7a4a",
+        "2": "#ff5a2a",
+        "3": "#f0e4b8",
+        "4": "#0c0c10",
+        "5": "#7a9ab8",
+        "6": "#a01c28",
+        "7": "#1c2a3a",
+        "8": "#1c1c20",
+        "10": "#a01028",
+        "11": "#143a3a",
+        "12": "#a8b87a",
+      },
+      saucer: { "2": "#8aff5a", "5": "#7a9ab8", "9": "#2aff4a", "10": "#a01028", "11": "#1c3a4a" },
+      mother: { "2": "#8aff5a", "5": "#7a9ab8", "9": "#2aff4a", "10": "#a01028", "11": "#1c3a4a" },
     }),
     plates,
     ramps,
   },
+  // Somebody pressed the button. The whole sky is orange.
   {
-    id: "atomic",
-    name: { sv: "Atomålder", en: "Atomic age" },
+    id: "doom",
+    name: { sv: "Domedag", en: "Doomsday" },
     art: {
       playfield: new URL("./art/playfield-c.webp", import.meta.url).href,
       plastics: new URL("./art/plastics-c.webp", import.meta.url).href,
@@ -269,47 +312,64 @@ const looks: TableLook[] = [
       side: new URL("./art/side-c.webp", import.meta.url).href,
     },
     colors: {
-      cabinet: "#1f6f78",
-      wood: "#b98a55",
-      metal: "#d5d2c6",
-      accent: "#f2a541",
-      rubber: "#fff8e6",
-      flipper: "#fff8e6",
-      flipperBand: "#e4573d",
-      edge: "#fff8e6",
-      bumper: "#2f9c95",
-      bumperGlow: "#ffcf6b",
-      saucerRim: "#e4573d",
-      saucerDome: "#f2a541",
-      bulbs: "#ffe0a0",
+      cabinet: "#2c0808",
+      wood: "#3a140c",
+      metal: "#e0b080",
+      accent: "#ffb818",
+      rubber: "#1c0c0a",
+      flipper: "#ffe0a0",
+      flipperBand: "#a80c14",
+      edge: "#ffb818",
+      bumper: "#a80c14",
+      bumperGlow: "#ffc850",
+      saucerRim: "#e0b080",
+      saucerDome: "#c8ff3a",
+      bulbs: "#ffd890",
     },
     light: {
-      key: "#fff6e6",
-      keyStrength: 1.05,
-      ambient: 0.22,
-      exposure: 0.88,
-      lamps: 0.45,
-      art: 0.16,
+      key: "#ffe0b0",
+      keyStrength: 1.0,
+      ambient: 0.25,
+      exposure: 1.0,
+      lamps: 0.66,
+      art: 0.26,
     },
-    parts: partColors({
-      target: "#2f9c95",
-      shield: "#e4573d",
-      drop: "#f2a541",
-      creature: "#ef7d6b",
-      saucer: "#fff4da",
-      ramps: ["#f2a541", "#fff8e6", "#2f9c95"],
+    parts: paint(partGroups, {
+      shield: "#a80c14",
+      drop: "#ffb818",
+      target: "#6a8a1c",
+      skyHook: "#8a1408",
+      lock: "#e0a050",
+      rocket: "#4a080c",
     }),
-    lamps: lampColors({
-      arrow: "#ff5a3c",
-      step: "#ffb52e",
-      lock: "#2fc7a8",
-      letter: "#ff8f7a",
-      raid: "#ff5a3c",
-      ship: "#ffc64a",
-      goal: "#38c9cf",
-      lane: "#ffe9a8",
-      final: "#ff5a3c",
-      again: "#ff9a3c",
+    lamps: paint(lampGroups, {
+      arrow: "#ff5a2a",
+      step: "#ffd040",
+      lock: "#c8ff5a",
+      raid: "#ff4a2a",
+      ship: "#fff0a0",
+      letter: "#c8ff5a",
+      secret: "#ffe060",
+      extra: "#ff9a3a",
+      goal: "#ffb84a",
+      final: "#ff4a2a",
+    }),
+    models: figures({
+      invader: {
+        "1": "#7a8a2c",
+        "2": "#ff4a1c",
+        "3": "#f0e4b8",
+        "4": "#0c0c10",
+        "5": "#e0b888",
+        "6": "#a01c28",
+        "7": "#4a2418",
+        "8": "#1c1c20",
+        "10": "#a80c14",
+        "11": "#4a4a14",
+        "12": "#a8b87a",
+      },
+      saucer: { "2": "#ffe05a", "5": "#e0b888", "9": "#a8e01c", "10": "#a80c14", "11": "#5a2c1c" },
+      mother: { "2": "#ffe05a", "5": "#e0b888", "9": "#a8e01c", "10": "#a80c14", "11": "#5a2c1c" },
     }),
     plates,
     ramps,

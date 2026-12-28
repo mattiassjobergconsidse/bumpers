@@ -7,7 +7,7 @@ function playGunner(seed: number, delay: number) {
   const rng = new Rng(seed);
   const g = newGunner();
   const seen: Gunner["ships"][] = [];
-  let van = false;
+  let plane = false;
   for (let i = 0; i < 8000; i++) {
     seen.push(structuredClone(g.ships));
     const old = seen[Math.max(0, seen.length - 1 - delay)] ?? [];
@@ -15,9 +15,9 @@ function playGunner(seed: number, delay: number) {
     const goal = g.boss?.x ?? low?.x ?? 48;
     if ((low?.y ?? 0) > 17) gunnerBomb(g);
     const events = stepGunner(g, goal < g.x - 2, goal > g.x + 2, () => rng.next());
-    if (events.includes("van")) van = true;
-    if (events.includes("won")) return { won: true, hits: g.hits, van, ticks: g.tick };
-    if (events.includes("lost")) return { won: false, hits: g.hits, van, ticks: g.tick };
+    if (events.includes("plane")) plane = true;
+    if (events.includes("won")) return { won: true, hits: g.hits, plane, ticks: g.tick };
+    if (events.includes("lost")) return { won: false, hits: g.hits, plane, ticks: g.tick };
   }
   throw new Error("The game never ended");
 }

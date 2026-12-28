@@ -351,3 +351,30 @@ Append-only. Newest entry last. Each entry: date, phase, what was done, deviatio
 - **The old file** `tables/moat-mayhem/geese.ts` is now `rats.ts` and can be deleted.
 - **Not checked:** played by hand, listened to, or tried on a phone.
 - **Next:** the school of magic.
+
+---
+
+## 2026-12-28 — Ravenmoor replaces Hotel Hullabaloo (table four)
+
+- **Owner:** go on with this and the remaining five tables without stopping between them.
+- **Done:** new names, texts and pictures; a warden, a raven, scholars, a wraith, a cauldron and the school; three looks (the mist, embers, midwinter); new film music; sculpted 3D figures. Layout and rules are the same.
+- **Tools:** `tools/paint/world.py`: skies, fog, fire, stone, water, crowds and threads of light, shared by the tables.
+- **Found by a test:** a rename had also changed the height that the side-lane ward lifts the ball.
+- **The old folder** `tables/hotel-hullabaloo` and `docs/tables/hotel-hullabaloo.md` can be deleted.
+- **Not checked:** played by hand, listened to, or tried on a phone.
+
+---
+
+## 2026-12-28 — Broken Fence replaces Dino Daycare (table six)
+
+- **Done:** new names, texts and pictures; lifelike dinosaurs, a jeep, a watchtower, an island map; three looks (field guide, storm night, fire dusk); new adventure music; sculpted 3D figures. Layout and rules are the same.
+- **Tools:** `oil.py` can add a fine drawn line, as in a field guide.
+- **The old folder** `tables/dino-daycare` and `docs/tables/dino-daycare.md` can be deleted.
+- **Not checked:** played by hand, listened to, or tried on a phone.
+
+---
+
+## 2026-12-28 — Saucer Siege repainted (table one)
+
+- **Done:** new pictures in three looks (paperback, night raid, doomsday), sculpted invaders and saucers in 3D, new texts (H-bomb, top secret, impostor, newsreel plane). Layout, rules and music are the same.
+- **Not checked:** played by hand or tried on a phone.

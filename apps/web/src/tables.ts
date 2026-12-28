@@ -25,6 +25,8 @@ const art = import.meta.glob<string>("../../../tables/[!_]*/art/{back,playfield}
 const RENAMED: Record<string, string> = {
   "turnip-trouble": "red-water",
   "harbour-havoc": "black-tide",
+  "hotel-hullabaloo": "ravenmoor",
+  "dino-daycare": "broken-fence",
 };
 moveKeys(RENAMED);
 
