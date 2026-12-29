@@ -1,4 +1,7 @@
 const sv = {
+  mainTables: "Vanliga bord",
+  kidsTables: "För barn",
+  whichTables: "Vilka bord",
   previous: "Föregående bord",
   next: "Nästa bord",
   loading: "Laddar",
@@ -50,6 +53,9 @@ const sv = {
 };
 type Key = keyof typeof sv;
 const en: Record<Key, string> = {
+  mainTables: "Main tables",
+  kidsTables: "For kids",
+  whichTables: "Which tables",
   previous: "Previous table",
   next: "Next table",
   loading: "Loading",

@@ -90,6 +90,8 @@
 | 11 | **Midvinter** | Our own table, about Sweden. Complete with art and music (Phase 12) |
 | Later | More reference machines | The owner picks |
 
+**Tables for kids** (owner, 2026-12-29): the six first versions with friendly art are kept and have their own heading, "For kids", in the menu: Turnip Trouble (Red Water), Harbour Havoc (Black Tide), Hotel Hullabaloo (Ravenmoor), Dino Daycare (Broken Fence), Bunker Bunnies (Ash County), Skyscraper Sloth (The Last Titan). The table in brackets is the grown-up sister with the same layout and rules. A table lands there with `"kids": true` in its `table.json`.
+
 **The mood of a table follows its reference machine** (owner, 2026-12-28): a grim machine gives a grim table, a tense one a tense table, and a funny one may be funny. Only names, characters and artwork are our own. Tables 1–9 are being revised with this in mind. Grown-up does not mean alike: each table takes its drawing style, colours, detail and light from its own reference machine, not from the other tables.
 
 **Every table has its own art direction** (owner, 2026-12-27). Layout and rules follow the reference machine, but no two tables share drawing style, main colours, lettering or materials:

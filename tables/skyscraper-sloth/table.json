@@ -4,6 +4,7 @@
   "title": "Skyscraper Sloth",
   "description": "The film crew wanted a quiet sloth. He would rather climb the tallest house in town.",
   "descriptionSv": "Filmteamet ville ha en lugn sengångare. Han klättrar hellre upp på stans högsta hus.",
+  "kids": true,
   "era": "video",
   "playfield": {"width": 514, "length": 1168},
   "theme": {"playfield": "#3a6a8a", "playfieldEdge": "#2a3a4a", "accent": "#ff9a2a", "cabinet": "#3a2a5a", "wall": "#9aa0a8"},

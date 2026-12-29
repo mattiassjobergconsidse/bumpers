@@ -1,5 +1,7 @@
 # Skyscraper Sloth
 
+**For kids.** This is the friendly sister of The Last Titan: same layout and rules, its own art, names and music. The menu shows it under "For kids" (`"kids": true` in `table.json`).
+
 **Status:** complete with artwork in three looks and its own music. The owner has tried the layout and rules, not yet the art and music.
 
 **Looks:** travel poster (default), blueprint, neon town.

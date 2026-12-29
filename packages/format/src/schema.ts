@@ -436,6 +436,8 @@ export const tableSchema = z.object({
   description: z.string().default(""),
   /** The same in Swedish. */
   descriptionSv: z.string().optional(),
+  /** Shown under its own heading in the menu. */
+  kids: z.boolean().default(false),
   era: z.enum(["em", "solidState", "dmd", "video"]),
   playfield: z.object({
     width: z.number().positive(),

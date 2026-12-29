@@ -3,7 +3,7 @@ import { format } from "@bumpers/rules";
 import { button, element } from "./element";
 import { type Language, t } from "./i18n";
 import { attractDots, messageDots, only } from "./menuDots";
-import { load } from "./store";
+import { load, save } from "./store";
 import { type TableEntry, tables } from "./tables";
 
 /** Everything the menus need from the game. */
@@ -48,6 +48,8 @@ export class Menu {
   private readonly root: HTMLElement;
   private readonly host: MenuHost;
   private chosen = 0;
+  /** Which of the two rows of machines is shown. */
+  private kids = false;
   private sheet: Sheet | null = null;
   private loading = false;
   private error = "";
@@ -57,10 +59,8 @@ export class Menu {
     this.root = root;
     this.host = host;
     const last = load("table", "");
-    this.chosen = Math.max(
-      0,
-      tables.findIndex((e) => e.id === last),
-    );
+    const entry = tables.find((e) => e.id === last);
+    if (entry) this.select(entry);
   }
 
   show(error = ""): void {
@@ -78,7 +78,8 @@ export class Menu {
   }
   /** Shows the table that was just left. */
   select(entry: TableEntry): void {
-    this.chosen = Math.max(0, tables.indexOf(entry));
+    this.kids = entry.kids;
+    this.chosen = Math.max(0, this.row.indexOf(entry));
   }
 
   /** The dot display, as long as a menu is open. */
@@ -105,7 +106,10 @@ export class Menu {
   }
 
   private get entry(): TableEntry {
-    return tables[this.chosen] as TableEntry;
+    return this.row[this.chosen] as TableEntry;
+  }
+  private get row(): TableEntry[] {
+    return tables.filter((e) => e.kids === this.kids);
   }
   private readonly scores = (e: TableEntry) => load<number[]>(`scores.${e.id}`, []);
 
@@ -207,12 +211,40 @@ export class Menu {
 
   private turn(by: number): void {
     if (this.loading) return;
-    this.chosen = (this.chosen + by + tables.length) % tables.length;
+    const n = this.row.length;
+    this.chosen = (this.chosen + by + n) % n;
     this.error = "";
     this.host.click("flipper");
     this.build();
     this.focusFirst();
     this.root.querySelector(".hall")?.classList.add(by < 0 ? "fromLeft" : "fromRight");
+  }
+  /** Walks over to the other row, back to the machine that was chosen there. */
+  private walk(kids: boolean): void {
+    if (this.loading || this.kids === kids) return;
+    save(this.kids ? "rowKids" : "rowMain", this.entry.id);
+    this.kids = kids;
+    const was = load(kids ? "rowKids" : "rowMain", "");
+    this.chosen = Math.max(
+      0,
+      this.row.findIndex((e) => e.id === was),
+    );
+    this.error = "";
+    this.host.click("target");
+    this.build();
+    this.focusFirst();
+  }
+  private rows(): HTMLElement[] {
+    if (!tables.some((e) => e.kids)) return [];
+    const rows = element("div", "", "rows");
+    rows.setAttribute("role", "group");
+    rows.setAttribute("aria-label", t("whichTables"));
+    for (const kids of [false, true]) {
+      const b = button(t(kids ? "kidsTables" : "mainTables"), () => this.walk(kids));
+      b.setAttribute("aria-pressed", String(kids === this.kids));
+      rows.append(b);
+    }
+    return [rows];
   }
   private async play(): Promise<void> {
     if (this.loading) return;
@@ -249,13 +281,14 @@ export class Menu {
   }
   private startMenu(): HTMLElement[] {
     const { entry } = this;
-    const n = tables.length;
+    const { row } = this;
+    const n = row.length;
     const heading = element("h1", "Bumpers", "hidden");
     const cover = entry.cover(load(`cover.${entry.id}`, 0));
     const glow = element("div", "", "glow");
     if (cover.back) glow.style.backgroundImage = `url("${cover.back}")`;
     const hall = element("div", "", "hall");
-    const at = (by: number) => tables[(this.chosen + by + n) % n] as TableEntry;
+    const at = (by: number) => row[(this.chosen + by + n) % n] as TableEntry;
     if (n > 2) hall.append(this.machine(at(-1), "left"));
     hall.append(this.machine(entry, "middle"));
     if (n > 1) hall.append(this.machine(at(1), "right"));
@@ -285,7 +318,7 @@ export class Menu {
       this.opener(t("controls"), "controls"),
       this.opener(t("settings"), "settings"),
     );
-    return [heading, glow, hall, info, ...this.alert(), bar, deck];
+    return [heading, glow, ...this.rows(), hall, info, ...this.alert(), bar, deck];
   }
 
   // ---------------------------------------------------------------- the pause menu

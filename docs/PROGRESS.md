@@ -415,3 +415,13 @@ Append-only. Newest entry last. Each entry: date, phase, what was done, deviatio
 - **Tools:** `saga.py` paints figures as watercolour under a brown pen line. `pnpm balance midvinter` measures its shots.
 - **Not checked:** played by hand, listened to, or tried on a phone.
 - **Next:** the owner plays it. Then balance after his notes.
+
+---
+
+## 2026-12-29 — For kids in the menu
+
+- **Owner:** keep the friendly first versions, under their own heading "For kids".
+- **Done:** Turnip Trouble, Harbour Havoc, Hotel Hullabaloo, Dino Daycare, Bunker Bunnies and Skyscraper Sloth are back in `tables/`. `"kids": true` in `table.json` puts a table under the heading. The start menu has two signs, and remembers the last machine in each row.
+- **Changed:** `RENAMED` and the moving of high scores are gone, because the old tables exist again. Scores that already moved stay with the new table.
+- **This replaces** the earlier notes that the old folders can be deleted.
+- **Tip:** a fix to layout or rules in one sister table is probably needed in the other one too.

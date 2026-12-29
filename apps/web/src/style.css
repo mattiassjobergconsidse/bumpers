@@ -118,12 +118,41 @@ button:hover {
 /* The start menu: a dark arcade with one machine switched on. */
 .start {
   display: grid;
-  grid-template-rows: minmax(230px, 1fr) auto auto auto;
+  grid-template-rows: auto minmax(230px, 1fr) auto auto auto;
   justify-items: center;
   gap: 10px;
   padding-inline: 12px;
   padding-bottom: max(14px, env(safe-area-inset-bottom));
   background: #07090c;
+}
+/* Signs over the two rows of machines. The lit one is the row that is shown. */
+.rows {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid #ffffff2b;
+  border-radius: 24px;
+  background: #0b0e12c8;
+}
+.rows button {
+  min-height: 40px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 20px;
+  background: none;
+  color: #c3cbd3;
+  font-weight: 700;
+}
+.rows button:hover {
+  color: #fff;
+}
+.rows [aria-pressed="true"] {
+  background: linear-gradient(#fff3b8, #ffc928);
+  color: #2b1800;
+  box-shadow: 0 0 18px #ffcf4070;
+}
+.rows [aria-pressed="true"]:hover {
+  color: #2b1800;
 }
 .glow {
   position: fixed;
@@ -134,7 +163,7 @@ button:hover {
 }
 .hall {
   /* Size of the machine in the middle; everything else follows. */
-  --w: min(70vw, (100dvh - 385px) / 1.25, 620px);
+  --w: min(70vw, (100dvh - 435px) / 1.25, 620px);
   align-self: center;
   position: relative;
   display: grid;

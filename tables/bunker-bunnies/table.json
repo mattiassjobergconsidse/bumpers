@@ -4,6 +4,7 @@
   "title": "Bunker Bunnies",
   "description": "Two hundred rabbits have lived under the lawn for far too long. Time to look outside.",
   "descriptionSv": "Tvåhundra kaniner har bott under gräsmattan alldeles för länge. Dags att titta ut.",
+  "kids": true,
   "era": "video",
   "playfield": {"width": 514, "length": 1168},
   "theme": {"playfield": "#7a8a70", "playfieldEdge": "#4a3a2a", "accent": "#ffd21f", "cabinet": "#e0b010", "wall": "#9aa0a8"},

@@ -1,6 +1,6 @@
 # How to add a table
 
-1. Copy `tables/_template` to `tables/<id>` (lower-case letters, digits, hyphens). Use our own name, never a real machine's. Set `id` and `title` in `table.json`. It shows up in the menu at once.
+1. Copy `tables/_template` to `tables/<id>` (lower-case letters, digits, hyphens). Use our own name, never a real machine's. Set `id` and `title` in `table.json`. It shows up in the menu at once; with `"kids": true` it stands under "For kids".
 2. Write `docs/tables/<id>.md` in our own words: layout, what feeds what, scoring.
 3. Build the layout in `table.json`. Millimetres; x to the right, y towards the back, origin at the front left corner.
 4. Run `pnpm shots <id>`: can each shot be made from the right flipper?
