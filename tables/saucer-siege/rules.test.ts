@@ -182,7 +182,7 @@ it("R-JACKPOT: a lit super jackpot stays ten seconds after multiball", () => {
     const g = game();
     g.hit("lockRampMade", "lockHole", "lockHole", "lockHole");
     g.state().superOn = 1;
-    g.wait(12_100);
+    g.wait(16_100);
     g.r.handle([{ t: "drain" }], []);
     g.r.handle([{ t: "drain" }], []);
     expect(g.state().lastChance).toBe(true);
@@ -307,7 +307,7 @@ it("R-LUCK: bonus X can be kept for the next ball, once", () => {
   g.state().bonusX = 7;
   g.state().holdBonus = true;
   const next = () => {
-    g.wait(11_000);
+    g.wait(16_000);
     g.r.handle([{ t: "drain" }], []);
     g.wait(2500);
     g.r.handle([{ t: "fire", part: "plunger", kind: "plunger" }], []);
@@ -324,4 +324,43 @@ it("R-EXTRA: ten sets of bottom lanes light an extra ball", () => {
   g.hit("scoop");
   expect(g.r.state.players[0]?.extraBalls).toBe(1);
   expect(g.r.state.lamps["shootAgain"]).toBeDefined();
+});
+it("R-HURRY: a finished shot starts a hurry-up that falls until the saucer is hit", () => {
+  const g = game();
+  g.hit("leftRampMade", "leftRampMade", "leftRampMade");
+  expect(g.state().hurry).toBe(1);
+  g.wait(10_000);
+  const before = g.score();
+  g.hit("saucerL");
+  const won = g.score() - before;
+  expect(won).toBeGreaterThan(40 * M);
+  expect(won).toBeLessThan(70 * M);
+  expect(g.state().hurry).toBe(0);
+});
+it("R-MOTHERSHIP: after five saucers the hole ten times", () => {
+  const g = game();
+  g.state().wavesWon = 5;
+  g.hit("shield1", "shield2", "shield3");
+  for (let i = 0; i < 9; i++) g.hit("saucerHole");
+  const before = g.score();
+  g.hit("saucerHole");
+  expect(g.score() - before).toBeGreaterThanOrEqual(2500 * M);
+  expect(g.state().wavesWon).toBe(0);
+});
+it("R-BONUS: invaders and shots, times bonus X", () => {
+  const g = game();
+  Object.assign(g.state(), { invadersHit: 4, shotsMade: 10, bonusX: 3 });
+  g.wait(16_000);
+  const before = g.score();
+  g.r.handle([{ t: "drain" }], []);
+  expect(g.score() - before).toBe((5 * M + M + M) * 3);
+});
+it("the shield waits until the ball has left the saucer", () => {
+  const g = game();
+  g.hit("saucerHole");
+  g.wait(950);
+  const coils = g.out.flatMap((c) => (c.t === "coil" ? [`${c.id} ${c.action}`] : []));
+  expect(coils.slice(-2)).toEqual(["shield lower", "saucerHole fire"]);
+  g.wait(1400);
+  expect(g.out).toContainEqual({ t: "coil", id: "shield", action: "raise" });
 });

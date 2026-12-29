@@ -1,207 +1,3346 @@
 {
-  "formatVersion": 1,
-  "id": "rotwood",
-  "title": "Rotwood",
-  "description": "Four friends borrowed a cabin. The hymnal was already open on the table.",
-  "descriptionSv": "Fyra vänner lånade en stuga. Psalmboken låg redan uppslagen på bordet.",
-  "era": "video",
-  "playfield": {"width": 590, "length": 1168, "apron": 486},
-  "theme": {"playfield": "#3a2c24", "playfieldEdge": "#120c0a", "accent": "#c8201c", "cabinet": "#1c2428", "wall": "#7a7f84"},
-  "parts": [
-    {"type": "wall", "id": "leftLow", "path": [[27, 214], [27, 352], [44, 380]], "material": "wood"},
-    {"type": "wall", "id": "leftWall", "path": [[44, 380], [44, 830], [24, 900], [14, 960], [14, 1036]], "material": "wood"},
-    {"type": "arc", "id": "outerArcL", "center": [112, 1036], "arcRadius": 98, "from": 90, "to": 180},
-    {"type": "wall", "id": "outerTop", "path": [[112, 1134], [456, 1134]]},
-    {"type": "arc", "id": "outerArcR", "center": [456, 1026], "arcRadius": 108, "from": 0, "to": 90},
-    {"type": "wall", "id": "orbitOuter", "path": [[564, 1026], [564, 960], [562, 880], [551, 790], [532, 700], [508, 625], [496, 590]]},
-    {"type": "wall", "id": "leftApron", "path": [[27, 214], [245, 62]], "material": "wood"},
-    {"type": "wall", "id": "rightApron", "path": [[486, 190], [306, 56]], "material": "wood"},
-    {"type": "drain", "id": "drain", "y": 48},
-    {"type": "wall", "id": "laneIn", "path": [[488, 133], [488, 390], [487.7, 393.8], [486.9, 396.8], [485.8, 399.6], [484.2, 402.3], [482.3, 404.7], [480.1, 406.9], [477.7, 408.7], [474.9, 410.1], [472.1, 411.1], [469.1, 411.8], [466.0, 412.0]]},
-    {"type": "wall", "id": "laneMid", "path": [[525, 133], [525, 390], [524.4, 398.2], [522.7, 406.4], [519.8, 414.2], [515.9, 421.6], [510.9, 428.3], [505.1, 434.2], [498.4, 439.3], [491.1, 443.4], [483.4, 446.4], [475.2, 448.3], [472, 449]]},
-    {"type": "wall", "id": "laneOut", "path": [[562, 133], [562, 390], [561.5, 400.0], [559.0, 413.8], [554.6, 427.0], [548.3, 439.4], [540.3, 450.8], [530.7, 461.0], [519.7, 469.6], [507.6, 476.5], [494.6, 481.6], [481.0, 484.8]]},
-    {"type": "wall", "id": "laneFloor", "path": [[488, 133], [562, 133]]},
-    {"type": "plunger", "id": "plunger", "pos": [543, 150], "mode": "manual", "speed": 3.0, "switch": "shooterLane"},
-    {"type": "kicker", "id": "tubeL", "pos": [506, 152], "captureRadius": 15, "switch": "tubeL", "eject": {"velocity": [0, 2.7, 0], "jitter": 0.03}},
-    {"type": "gate", "id": "gateL", "a": [466, 414], "b": [469, 449], "pass": [-1, 0.1]},
-    {"type": "gate", "id": "gateR", "a": [476, 451], "b": [481, 484], "pass": [-0.99, 0.15]},
-    {"type": "wall", "id": "elbow", "path": [[466, 412], [476, 374], [487, 345]]},
-    {"type": "post", "id": "elbowPost", "pos": [474, 376], "radius": 7},
-    {"type": "flipper", "id": "flipperL", "side": "left", "pos": [195, 155], "length": 64, "baseRadius": 11.5, "tipRadius": 6.5, "restDeg": -30, "strokeDeg": 52},
-    {"type": "flipper", "id": "flipperR", "side": "right", "pos": [360, 155], "length": 64, "baseRadius": 11.5, "tipRadius": 6.5, "restDeg": -30, "strokeDeg": 52},
-    {"type": "wall", "id": "guideL", "path": [[60, 328], [60, 266], [184, 170]]},
-    {"type": "wall", "id": "guideR", "path": [[451, 328], [451, 266], [371, 170]]},
-    {"type": "wall", "id": "laneL", "path": [[101, 328], [101, 290]]},
-    {"type": "slingshot", "id": "slingL", "a": [146, 340], "b": [180, 230], "c": [141, 266], "switch": "slingL"},
-    {"type": "flipper", "id": "flipperS", "side": "right", "pos": [397, 322], "length": 60, "baseRadius": 9.5, "tipRadius": 6.5, "restDeg": -78, "strokeDeg": 58},
-    {"type": "wall", "id": "slingR", "path": [[409, 342], [411, 300], [394, 262], [391, 267], [407, 318]], "closed": true, "material": "rubber"},
-    {"type": "rollover", "id": "outL", "pos": [44, 300], "size": [13, 11], "switch": "outL"},
-    {"type": "rollover", "id": "inA", "pos": [82, 300], "size": [13, 11], "switch": "inA"},
-    {"type": "rollover", "id": "inB", "pos": [121, 300], "size": [13, 11], "switch": "inB"},
-    {"type": "rollover", "id": "inR", "pos": [431, 300], "size": [13, 11], "switch": "inR"},
-    {"type": "rollover", "id": "outR", "pos": [470, 300], "size": [13, 11], "switch": "outR"},
-    {"type": "dropTarget", "id": "blood1", "a": [112.0, 600], "b": [112.5, 574], "switch": "blood1", "color": "#e8402c"},
-    {"type": "dropTarget", "id": "blood2", "a": [112.6, 570], "b": [113.1, 544], "switch": "blood2", "color": "#e8402c"},
-    {"type": "dropTarget", "id": "blood3", "a": [113.2, 540], "b": [113.7, 514], "switch": "blood3", "color": "#e8402c"},
-    {"type": "dropTarget", "id": "blood4", "a": [113.8, 510], "b": [114.3, 484], "switch": "blood4", "color": "#e8402c"},
-    {"type": "dropTarget", "id": "blood5", "a": [114.4, 480], "b": [114.9, 454], "switch": "blood5", "color": "#e8402c"},
-    {"type": "dropTarget", "id": "blood6", "a": [115.0, 450], "b": [115.5, 424], "switch": "blood6", "color": "#e8402c"},
-    {"type": "wall", "id": "bankEnd", "path": [[115, 422], [118, 408]], "material": "plastic"},
-    {"type": "roamer", "id": "hand", "path": [[52, 440], [52, 742]], "radius": 13, "speed": 55, "look": "hand", "switch": "hand", "color": "#c8a48c"},
-    {"type": "wall", "id": "rampLSide", "path": [[127, 698], [113, 760], [104, 802]], "material": "plastic"},
-    {"type": "ramp", "id": "rampL", "width": 52, "wireFrom": 0.42, "color": "#8a6a48", "path": [[154, 692, 0], [140, 760, 22], [119, 850, 50], [96, 950, 70], [70, 1060, 86], [66, 1108, 90], [96, 1140, 90], [134, 1132, 88], [154, 1090, 84], [166, 1030, 80], [180, 950, 76], [203, 870, 70], [203, 815, 64], [160, 762, 58], [126, 718, 54], [118, 650, 50], [120, 500, 42], [121, 400, 30], [121, 338, 14]], "switches": [{"at": 0.03, "switch": "rampLEnter"}, {"at": 0.2, "switch": "rampLMade"}]},
-    {"type": "rollover", "id": "orbitL", "pos": [62, 860], "size": [20, 8], "switch": "orbitL", "hidden": true},
-    {"type": "rollover", "id": "orbitTop", "pos": [380, 1112], "size": [8, 22], "switch": "orbitTop", "hidden": true},
-    {"type": "wall", "id": "shotgun", "path": [[183, 692], [168, 760], [158, 808]], "material": "plastic"},
-    {"type": "target", "id": "shellA", "a": [184, 692], "b": [208, 692], "switch": "shellA", "color": "#f4f0e4"},
-    {"type": "target", "id": "shellB", "a": [211, 692], "b": [232, 692], "switch": "shellB", "color": "#f4f0e4"},
-    {"type": "wall", "id": "shotgunR", "path": [[234, 694], [229, 826]], "material": "plastic"},
-    {"type": "wall", "id": "shotgunTop", "path": [[229, 826], [106, 804]], "material": "plastic"},
-    {"type": "popBumper", "id": "popA", "pos": [118, 935], "radius": 24, "strength": 1.0, "switch": "popA"},
-    {"type": "popBumper", "id": "popB", "pos": [183, 1003], "radius": 24, "strength": 1.0, "switch": "popB"},
-    {"type": "popBumper", "id": "popC", "pos": [193, 888], "radius": 24, "strength": 1.0, "switch": "popC"},
-    {"type": "target", "id": "flood1", "a": [240, 1030], "b": [242, 1054], "switch": "flood1", "color": "#ffd23a"},
-    {"type": "wall", "id": "popR", "path": [[229, 826], [231, 904]], "material": "plastic"},
-    {"type": "target", "id": "flood2", "a": [234, 962], "b": [236, 988], "switch": "flood2", "color": "#ffd23a"},
-    {"type": "wall", "id": "popR2", "path": [[234, 958], [232, 948]], "material": "plastic"},
-    {"type": "wall", "id": "popR3", "path": [[236, 992], [240, 1026]], "material": "plastic"},
-    {"type": "target", "id": "flood3", "a": [146, 1072], "b": [174, 1077], "switch": "flood3", "color": "#ffd23a"},
-    {"type": "spinner", "id": "spinner", "a": [234, 935], "b": [268, 935], "switch": "spinner", "color": "#38d8c8"},
-    {"type": "wall", "id": "bookL", "path": [[270, 862], [270, 985], [272, 1036], [263, 1062], [246, 1080]], "material": "plastic"},
-    {"type": "wall", "id": "bookR", "path": [[302, 862], [302, 985]], "material": "plastic"},
-    {"type": "wall", "id": "bookTop", "path": [[270, 912], [302, 912]], "hidden": true},
-    {"type": "captiveBall", "id": "book", "pos": [286, 867], "direction": [0, 1], "travel": 26, "switch": "book"},
-    {"type": "wall", "id": "roomTop", "path": [[302, 985], [352, 985]], "material": "plastic"},
-    {"type": "kicker", "id": "room", "pos": [326, 966], "captureRadius": 17, "switch": "room", "eject": {"ramp": "wireL", "at": 0, "speed": 0.6}},
-    {"type": "ramp", "id": "wireL", "width": 38, "wireFrom": 0, "color": "#3a4ac0", "path": [[326, 966, 90], [322, 1060, 96], [296, 1092, 94], [272, 1060, 92], [262, 985, 88], [222, 930, 86], [172, 893, 84], [160, 840, 80], [166, 800, 74], [120, 752, 66], [94, 700, 60], [88, 600, 50], [86, 480, 40], [84, 400, 28], [82, 340, 14]]},
-    {"type": "wall", "id": "roomR", "path": [[336, 802], [352, 985]], "material": "plastic"},
-    {"type": "target", "id": "charm1", "a": [335, 799], "b": [351, 792], "switch": "charm1", "color": "#ffd23a"},
-    {"type": "wall", "id": "cabinL", "path": [[352, 792], [371, 925]], "material": "plastic"},
-    {"type": "wall", "id": "cabinR", "path": [[393, 700], [400, 790], [414, 925], [414, 952], [372, 962], [371, 925]], "material": "plastic"},
-    {"type": "dropTarget", "id": "cabinDoor", "a": [373, 908], "b": [409, 903], "switch": "cabinDoor", "color": "#c88a4a"},
-    {"type": "kicker", "id": "cabin", "pos": [392, 935], "captureRadius": 17, "switch": "cabin", "eject": {"ramp": "rampR", "at": 0.38, "speed": 0.5}},
-    {"type": "target", "id": "charm2", "a": [366, 684], "b": [389, 678], "switch": "charm2", "color": "#ffd23a"},
-    {"type": "wall", "id": "rampRL", "path": [[389, 678], [393, 700]], "material": "plastic"},
-    {"type": "wall", "id": "charm2Back", "path": [[366, 686], [396, 748]], "material": "plastic"},
-    {"type": "ramp", "id": "rampR", "width": 50, "wireFrom": 0.36, "color": "#b8583a", "flap": true, "path": [[421, 690, 0], [438, 760, 22], [460, 840, 46], [478, 905, 62], [503, 937, 68], [532, 918, 66], [540, 860, 62], [540, 790, 58], [528, 720, 54], [498, 640, 50], [456, 560, 46], [436, 480, 40], [431, 400, 28], [430, 338, 14]], "switches": [{"at": 0.03, "switch": "rampREnter"}, {"at": 0.24, "switch": "rampRMade"}], "diverter": {"id": "under", "at": 0.05, "to": "underRamp"}},
-    {"type": "kicker", "id": "underRamp", "pos": [433, 745], "switch": "underRamp", "onPlayfield": false, "eject": {"velocity": [-0.1, -0.9, 0], "from": [418, 665], "jitter": 0.05}},
-    {"type": "wall", "id": "rampRR", "path": [[447, 690], [443, 662]], "material": "plastic"},
-    {"type": "target", "id": "charm3", "a": [442, 660], "b": [463, 650], "switch": "charm3", "color": "#ffd23a"},
-    {"type": "wall", "id": "orbitInner", "path": [[465, 650], [474, 690], [500, 780], [517, 870], [521, 960], [510, 1040], [476, 1102], [246, 1082]], "material": "plastic"},
-    {"type": "rollover", "id": "orbitR", "pos": [531, 830], "size": [20, 8], "switch": "orbitR", "hidden": true},
-    {"type": "kicker", "id": "scoop", "pos": [511, 543], "captureRadius": 19, "switch": "scoop", "eject": {"ramp": "wireR", "at": 0, "speed": 0.5}},
-    {"type": "wall", "id": "scoopBox", "path": [[481, 485], [519, 503], [532, 540], [522, 574], [496, 590]], "material": "plastic"},
-    {"type": "ramp", "id": "wireR", "width": 36, "wireFrom": 0, "color": "#3a4ac0", "path": [[511, 560, 70], [500, 622, 66], [470, 610, 62], [420, 540, 56], [396, 480, 48], [390, 410, 40], [388, 356, 30]], "exits": {"id": "cupEnd", "to": [{"part": "cup"}]}},
-    {"type": "kicker", "id": "cup", "pos": [388, 352], "switch": "cup", "onPlayfield": false, "eject": {"velocity": [-0.03, -0.1, 0], "from": [374, 340], "jitter": 0.02}},
-    {"type": "targetBank", "id": "eli", "a": [166, 615], "b": [208, 602], "switches": ["eli"], "look": "head", "lowered": true, "moveMs": 350, "color": "#9aa890"},
-    {"type": "targetBank", "id": "june", "a": [380, 588], "b": [422, 601], "switches": ["june"], "look": "head", "lowered": true, "moveMs": 350, "color": "#a89a80"},
-    {"type": "targetBank", "id": "hatchBank", "a": [272, 712], "b": [346, 712], "switches": ["hatch1", "hatch2", "hatch3"], "lowered": true, "moveMs": 500, "color": "#7a9a4a"},
-    {"type": "kicker", "id": "hatch", "pos": [306, 682], "captureRadius": 26, "switch": "hatch", "enabled": false, "eject": {"velocity": [0.02, -0.25, 0], "from": [336, 452], "lift": -58, "jitter": 0.1}},
-    {"type": "deck", "id": "cellar", "z": -58, "outline": [[204, 492], [220, 503], [336, 503], [354, 490], [351, 440], [296, 302], [262, 302], [218, 322], [214, 356], [206, 420]], "color": "#6a4a3a"},
-    {"type": "wall", "id": "cWall", "path": [[204, 492], [220, 503], [336, 503], [354, 490], [351, 440], [296, 302], [262, 302], [218, 322], [214, 356], [206, 420]], "deck": "cellar", "closed": true, "height": 56, "hidden": true},
-    {"type": "flipper", "id": "flipperC", "deck": "cellar", "side": "left", "pos": [228, 346], "length": 42, "baseRadius": 8.5, "tipRadius": 5.5, "restDeg": -36, "strokeDeg": 54},
-    {"type": "wall", "id": "cGuide", "path": [[208, 400], [212, 366], [221, 355]], "deck": "cellar", "material": "plastic"},
-    {"type": "wall", "id": "cSlope", "path": [[350, 438], [304, 320]], "deck": "cellar", "material": "wood"},
-    {"type": "target", "id": "load", "deck": "cellar", "a": [211, 458], "b": [226, 480], "switch": "load", "color": "#f4f0e4"},
-    {"type": "wall", "id": "cStep", "path": [[227, 481], [240, 484], [242, 501]], "deck": "cellar", "material": "plastic"},
-    {"type": "target", "id": "page", "deck": "cellar", "a": [288, 452], "b": [312, 446], "switch": "page", "color": "#e8c070"},
-    {"type": "wall", "id": "cBook", "path": [[288, 455], [293, 472], [311, 468], [312, 449]], "deck": "cellar", "material": "plastic"},
-    {"type": "rollover", "id": "stairs", "deck": "cellar", "pos": [262, 484], "size": [17, 8], "switch": "stairs", "hidden": true},
-    {"type": "rollover", "id": "cLoop", "deck": "cellar", "pos": [333, 470], "size": [16, 8], "switch": "cLoop", "hidden": true},
-    {"type": "kicker", "id": "cellarDrain", "deck": "cellar", "pos": [284, 309], "captureRadius": 17, "switch": "cellarDrain", "look": "tunnel", "eject": {"velocity": [0.02, -0.25, 0], "from": [336, 452], "jitter": 0.1}},
-    {"type": "kicker", "id": "cellarUp", "deck": "cellar", "pos": [284, 309], "captureRadius": 20, "switch": "cellarUp", "enabled": false, "eject": {"velocity": [0, -0.1, 0], "from": [506, 175], "lift": 58, "jitter": 0}},
-    {"type": "kicker", "id": "lostA", "pos": [209, 712], "captureRadius": 20, "switch": "lost", "look": "tunnel", "eject": {"velocity": [0, -0.25, 0], "from": [250, 660], "jitter": 0.05}},
-    {"type": "kicker", "id": "lostB", "pos": [470, 790], "captureRadius": 24, "switch": "lost", "look": "tunnel", "eject": {"velocity": [0, -0.25, 0], "from": [250, 660], "jitter": 0.05}},
-    {"type": "kicker", "id": "lostC", "pos": [440, 1030], "captureRadius": 30, "switch": "lost", "look": "tunnel", "eject": {"velocity": [0, -0.25, 0], "from": [250, 660], "jitter": 0.05}},
-    {"type": "kicker", "id": "lostD", "pos": [330, 1040], "captureRadius": 30, "switch": "lost", "look": "tunnel", "eject": {"velocity": [0, -0.25, 0], "from": [250, 660], "jitter": 0.05}},
-    {"type": "kicker", "id": "lostE", "pos": [550, 660], "captureRadius": 22, "switch": "lost", "look": "tunnel", "eject": {"velocity": [0, -0.25, 0], "from": [250, 660], "jitter": 0.05}},
-    {"type": "kicker", "id": "lostF", "pos": [286, 960], "captureRadius": 14, "switch": "lost", "look": "tunnel", "eject": {"velocity": [0, -0.25, 0], "from": [250, 660], "jitter": 0.05}},
-    {"type": "kicker", "id": "lostG", "pos": [540, 560], "captureRadius": 18, "switch": "lost", "look": "tunnel", "eject": {"velocity": [0, -0.25, 0], "from": [250, 660], "jitter": 0.05}},
-    {"type": "decor", "id": "cabinHouse", "shape": "cabin", "pos": [405, 1040, 44], "size": [176, 120, 92], "color": "#6a4a30"},
-    {"type": "decor", "id": "doubleBarrel", "shape": "shotgun", "pos": [206, 770, 2], "size": [46, 128, 30], "color": "#5a3018"},
-    {"type": "decor", "id": "roseHead", "shape": "head", "pos": [545, 540, 26], "size": [40, 40, 62], "color": "#e0bca0", "follows": {"id": "rose", "angles": [-30, 330]}},
-    {"type": "decor", "id": "viseBase", "shape": "box", "pos": [545, 542, 12], "size": [34, 26, 24], "color": "#2e3438", "metal": 0.7},
-    {"type": "decor", "id": "car", "shape": "oldCar", "pos": [96, 955, 80], "size": [34, 78, 26], "color": "#c8b050", "turn": 12},
-    {"type": "decor", "id": "treeL", "shape": "bareTree", "pos": [30, 1090, 0], "size": [60, 60, 150], "color": "#2a201a"},
-    {"type": "decor", "id": "treeR", "shape": "bareTree", "pos": [556, 985, 40], "size": [52, 52, 120], "color": "#2a201a", "turn": 150},
-    {"type": "decor", "id": "treeM", "shape": "bareTree", "pos": [286, 1070, 20], "size": [40, 40, 120], "color": "#2a201a", "turn": 60},
-    {"type": "decor", "id": "hymnal", "shape": "openBook", "pos": [286, 948, 30], "size": [40, 56, 8], "color": "#4a2418", "turn": 0}
-  ],
-  "lamps": [
-    {"id": "orbitLArrow", "pos": [64, 785], "shape": "arrow", "size": 11, "color": "#ffffff", "angle": 2},
-    {"id": "rampLArrow", "pos": [160, 657], "shape": "arrow", "size": 11, "color": "#ffffff", "angle": 14},
-    {"id": "spinArrow", "pos": [251, 842], "shape": "arrow", "size": 11, "color": "#ffffff", "angle": 0},
-    {"id": "roomArrow", "pos": [319, 795], "shape": "arrow", "size": 11, "color": "#ffffff", "angle": -7},
-    {"id": "cabinArrow", "pos": [372, 762], "shape": "arrow", "size": 11, "color": "#ffffff", "angle": -8},
-    {"id": "rampRArrow", "pos": [403, 634], "shape": "arrow", "size": 11, "color": "#ffffff", "angle": -14},
-    {"id": "orbitRArrow", "pos": [497, 670], "shape": "arrow", "size": 11, "color": "#ffffff", "angle": -22},
-    {"id": "scoopArrow", "pos": [462, 500], "shape": "arrow", "size": 11, "color": "#ffffff", "angle": -40},
-    {"id": "underArrow", "pos": [421, 662], "shape": "arrow", "size": 9, "color": "#38d8c8", "angle": -14},
-    {"id": "orbitLHollow", "pos": [58, 828], "shape": "round", "size": 7, "color": "#ff9a3a", "angle": 0},
-    {"id": "rampLHollow", "pos": [171, 632], "shape": "round", "size": 7, "color": "#ff9a3a", "angle": 0},
-    {"id": "rampRHollow", "pos": [394, 612], "shape": "round", "size": 7, "color": "#ff9a3a", "angle": 0},
-    {"id": "orbitRHollow", "pos": [516, 716], "shape": "round", "size": 7, "color": "#ff9a3a", "angle": 0},
-    {"id": "bloodLamp1", "pos": [132, 559], "shape": "round", "size": 11, "color": "#ff4a3a", "angle": 0, "label": "B"},
-    {"id": "bloodLamp2", "pos": [132, 532], "shape": "round", "size": 11, "color": "#ff4a3a", "angle": 0, "label": "L"},
-    {"id": "bloodLamp3", "pos": [132, 505], "shape": "round", "size": 11, "color": "#ff4a3a", "angle": 0, "label": "O"},
-    {"id": "bloodLamp4", "pos": [132, 478], "shape": "round", "size": 11, "color": "#ff4a3a", "angle": 0, "label": "O"},
-    {"id": "bloodLamp5", "pos": [132, 451], "shape": "round", "size": 11, "color": "#ff4a3a", "angle": 0, "label": "D"},
-    {"id": "bloodLamp6", "pos": [132, 424], "shape": "round", "size": 11, "color": "#ff4a3a", "angle": 0, "label": "Y"},
-    {"id": "knifeLampL", "pos": [70, 745], "shape": "round", "size": 9, "color": "#38d8c8", "angle": 0, "label": "KNIFE"},
-    {"id": "bonusLit", "pos": [79, 713], "shape": "round", "size": 9, "color": "#ff9a3a", "angle": 0, "label": "BONUS"},
-    {"id": "superPops", "pos": [88, 681], "shape": "round", "size": 9, "color": "#ff4a3a", "angle": 0, "label": "POPS"},
-    {"id": "handLit", "pos": [70, 630], "shape": "round", "size": 9, "color": "#ffd23a", "angle": 0, "label": "HAND"},
-    {"id": "shell1", "pos": [196, 664], "shape": "round", "size": 8, "color": "#ffffff", "angle": 0, "label": "1"},
-    {"id": "shell2", "pos": [222, 664], "shape": "round", "size": 8, "color": "#ffffff", "angle": 0, "label": "2"},
-    {"id": "hatch1Lamp", "pos": [276, 636], "shape": "round", "size": 6, "color": "#ff4a3a", "angle": 0},
-    {"id": "hatch2Lamp", "pos": [304, 636], "shape": "round", "size": 6, "color": "#ff4a3a", "angle": 0},
-    {"id": "hatch3Lamp", "pos": [332, 636], "shape": "round", "size": 6, "color": "#ff4a3a", "angle": 0},
-    {"id": "sister", "pos": [272, 612], "shape": "round", "size": 9, "color": "#4ae06a", "angle": 0, "label": "SISTER"},
-    {"id": "hatchLit", "pos": [303, 606], "shape": "round", "size": 11, "color": "#ff9a3a", "angle": 0, "label": "HATCH"},
-    {"id": "mother", "pos": [334, 612], "shape": "round", "size": 9, "color": "#4ae06a", "angle": 0, "label": "MOTHER"},
-    {"id": "hollowEyeL", "pos": [210, 533], "shape": "round", "size": 11, "color": "#ffd23a", "angle": 0, "label": "HOLLOW"},
-    {"id": "hollowEyeR", "pos": [370, 518], "shape": "round", "size": 11, "color": "#ffd23a", "angle": 0, "label": "FRENZY"},
-    {"id": "spinWalk", "pos": [251, 892], "shape": "round", "size": 7, "color": "#ffffff", "angle": 0},
-    {"id": "bookLit", "pos": [286, 826], "shape": "round", "size": 8, "color": "#b070ff", "angle": 0, "label": "BOOK"},
-    {"id": "nerve1", "pos": [286, 802], "shape": "round", "size": 6, "color": "#38d8c8", "angle": 0},
-    {"id": "nerve2", "pos": [286, 787], "shape": "round", "size": 6, "color": "#ffd23a", "angle": 0},
-    {"id": "nerve3", "pos": [286, 772], "shape": "round", "size": 6, "color": "#ff4a3a", "angle": 0},
-    {"id": "mirrorLamp", "pos": [286, 747], "shape": "round", "size": 10, "color": "#ff9a3a", "angle": 0, "label": "MIRROR"},
-    {"id": "lostLamp", "pos": [250, 790], "shape": "round", "size": 7, "color": "#4aa8ff", "angle": 0, "label": "PAGES"},
-    {"id": "cabinLock", "pos": [383, 832], "shape": "round", "size": 8, "color": "#4aa8ff", "angle": 0, "label": "CABIN"},
-    {"id": "charm1Lamp", "pos": [338, 766], "shape": "round", "size": 6, "color": "#ffd23a", "angle": 0},
-    {"id": "charm2Lamp", "pos": [372, 655], "shape": "round", "size": 6, "color": "#ffd23a", "angle": 0},
-    {"id": "charm3Lamp", "pos": [444, 630], "shape": "round", "size": 6, "color": "#ffd23a", "angle": 0},
-    {"id": "knifeLampR", "pos": [474, 625], "shape": "round", "size": 9, "color": "#38d8c8", "angle": 0, "label": "KNIFE"},
-    {"id": "extraLamp", "pos": [462, 592], "shape": "round", "size": 9, "color": "#ff9a3a", "angle": 0, "label": "EXTRA"},
-    {"id": "mysteryLamp", "pos": [450, 560], "shape": "round", "size": 9, "color": "#ff4a3a", "angle": 0, "label": "MYSTERY"},
-    {"id": "goodLamp", "pos": [448, 474], "shape": "round", "size": 8, "color": "#4ae06a", "angle": 0, "label": "ASLEEP"},
-    {"id": "badLamp", "pos": [438, 450], "shape": "round", "size": 8, "color": "#ff4a3a", "angle": 0, "label": "AWAKE"},
-    {"id": "saveL", "pos": [44, 316], "shape": "round", "size": 7, "color": "#ffffff", "angle": 0, "label": "SAVE"},
-    {"id": "saveR", "pos": [470, 318], "shape": "round", "size": 7, "color": "#ffffff", "angle": 0, "label": "SAVE"},
-    {"id": "hollowLaneL", "pos": [101, 346], "shape": "round", "size": 7, "color": "#ff9a3a", "angle": 0},
-    {"id": "hollowLaneR", "pos": [431, 320], "shape": "round", "size": 7, "color": "#ff9a3a", "angle": 0},
-    {"id": "fakeLamp", "pos": [436, 362], "shape": "round", "size": 7, "color": "#4ae06a", "angle": 0, "label": "SAVE"},
-    {"id": "floodLamp1", "pos": [226, 1046], "shape": "round", "size": 6, "color": "#ff4a3a", "angle": 0},
-    {"id": "floodLamp2", "pos": [220, 972], "shape": "round", "size": 6, "color": "#ff4a3a", "angle": 0},
-    {"id": "floodLamp3", "pos": [160, 1056], "shape": "round", "size": 6, "color": "#ff4a3a", "angle": 0},
-    {"id": "floodLit", "pos": [152, 900], "shape": "round", "size": 9, "color": "#ff4a3a", "angle": 0, "label": "TIDE"},
-    {"id": "shootAgain", "pos": [278, 120], "shape": "round", "size": 11, "color": "#ff9a3a", "angle": 0, "label": "AGAIN"},
-    {"id": "crownLamp", "pos": [214, 196], "shape": "round", "size": 11, "color": "#ffd23a", "angle": 0, "label": "ALIVE"},
-    {"id": "superFlipper", "pos": [336, 240], "shape": "round", "size": 11, "color": "#ff4a3a", "angle": 0, "label": "SUPER"},
-    {"id": "loadLit", "pos": [234, 448], "shape": "round", "size": 7, "color": "#ff4a3a", "angle": 0, "label": "LOAD", "deck": "cellar"},
-    {"id": "stairsLit", "pos": [256, 462], "shape": "arrow", "size": 7, "color": "#38d8c8", "angle": -6, "deck": "cellar"},
-    {"id": "page1", "pos": [272, 438], "shape": "round", "size": 5, "color": "#ffd23a", "angle": 0, "deck": "cellar"},
-    {"id": "page2", "pos": [278, 420], "shape": "round", "size": 5, "color": "#ffd23a", "angle": 0, "deck": "cellar"},
-    {"id": "page3", "pos": [296, 428], "shape": "round", "size": 5, "color": "#ffd23a", "angle": 0, "deck": "cellar"},
-    {"id": "page4", "pos": [314, 430], "shape": "round", "size": 5, "color": "#ffd23a", "angle": 0, "deck": "cellar"},
-    {"id": "page5", "pos": [326, 444], "shape": "round", "size": 5, "color": "#ffd23a", "angle": 0, "deck": "cellar"},
-    {"id": "page6", "pos": [328, 424], "shape": "round", "size": 5, "color": "#ffd23a", "angle": 0, "deck": "cellar"},
-    {"id": "page7", "pos": [322, 404], "shape": "round", "size": 5, "color": "#ffd23a", "angle": 0, "deck": "cellar"},
-    {"id": "tube1", "pos": [506, 300], "shape": "arrow", "size": 9, "color": "#4aa8ff", "angle": 0},
-    {"id": "tube2", "pos": [543, 300], "shape": "arrow", "size": 9, "color": "#4aa8ff", "angle": 0},
-    {"id": "tube3", "pos": [506, 255], "shape": "arrow", "size": 9, "color": "#4aa8ff", "angle": 0},
-    {"id": "tube4", "pos": [543, 255], "shape": "arrow", "size": 9, "color": "#4aa8ff", "angle": 0}
-  ],
-  "decals": []
+ "formatVersion": 1,
+ "id": "rotwood",
+ "title": "Rotwood",
+ "description": "Four friends borrowed a cabin. The hymnal was already open on the table.",
+ "descriptionSv": "Fyra vänner lånade en stuga. Psalmboken låg redan uppslagen på bordet.",
+ "era": "video",
+ "playfield": {
+  "width": 590,
+  "length": 1168,
+  "apron": 486
+ },
+ "theme": {
+  "playfield": "#3a2c24",
+  "playfieldEdge": "#120c0a",
+  "accent": "#c8201c",
+  "cabinet": "#1c2428",
+  "wall": "#7a7f84"
+ },
+ "parts": [
+  {
+   "type": "wall",
+   "id": "leftLow",
+   "path": [
+    [
+     27,
+     214
+    ],
+    [
+     27,
+     352
+    ],
+    [
+     44,
+     380
+    ]
+   ],
+   "material": "wood"
+  },
+  {
+   "type": "wall",
+   "id": "leftWall",
+   "path": [
+    [
+     44,
+     380
+    ],
+    [
+     44,
+     830
+    ],
+    [
+     24,
+     900
+    ],
+    [
+     14,
+     960
+    ],
+    [
+     14,
+     1036
+    ]
+   ],
+   "material": "wood"
+  },
+  {
+   "type": "arc",
+   "id": "outerArcL",
+   "center": [
+    112,
+    1036
+   ],
+   "arcRadius": 98,
+   "from": 90,
+   "to": 180
+  },
+  {
+   "type": "wall",
+   "id": "outerTop",
+   "path": [
+    [
+     112,
+     1134
+    ],
+    [
+     456,
+     1134
+    ]
+   ]
+  },
+  {
+   "type": "arc",
+   "id": "outerArcR",
+   "center": [
+    456,
+    1026
+   ],
+   "arcRadius": 108,
+   "from": 0,
+   "to": 90
+  },
+  {
+   "type": "wall",
+   "id": "orbitOuter",
+   "path": [
+    [
+     564,
+     1026
+    ],
+    [
+     564,
+     960
+    ],
+    [
+     562,
+     880
+    ],
+    [
+     551,
+     790
+    ],
+    [
+     532,
+     700
+    ],
+    [
+     508,
+     625
+    ],
+    [
+     496,
+     590
+    ]
+   ]
+  },
+  {
+   "type": "wall",
+   "id": "leftApron",
+   "path": [
+    [
+     27,
+     214
+    ],
+    [
+     245,
+     62
+    ]
+   ],
+   "material": "wood"
+  },
+  {
+   "type": "wall",
+   "id": "rightApron",
+   "path": [
+    [
+     486,
+     190
+    ],
+    [
+     306,
+     56
+    ]
+   ],
+   "material": "wood"
+  },
+  {
+   "type": "drain",
+   "id": "drain",
+   "y": 48
+  },
+  {
+   "type": "wall",
+   "id": "laneIn",
+   "path": [
+    [
+     488,
+     133
+    ],
+    [
+     488,
+     390
+    ],
+    [
+     487.7,
+     393.8
+    ],
+    [
+     486.9,
+     396.8
+    ],
+    [
+     485.8,
+     399.6
+    ],
+    [
+     484.2,
+     402.3
+    ],
+    [
+     482.3,
+     404.7
+    ],
+    [
+     480.1,
+     406.9
+    ],
+    [
+     477.7,
+     408.7
+    ],
+    [
+     474.9,
+     410.1
+    ],
+    [
+     472.1,
+     411.1
+    ],
+    [
+     469.1,
+     411.8
+    ],
+    [
+     466.0,
+     412.0
+    ]
+   ]
+  },
+  {
+   "type": "wall",
+   "id": "laneMid",
+   "path": [
+    [
+     525,
+     133
+    ],
+    [
+     525,
+     390
+    ],
+    [
+     524.4,
+     398.2
+    ],
+    [
+     522.7,
+     406.4
+    ],
+    [
+     519.8,
+     414.2
+    ],
+    [
+     515.9,
+     421.6
+    ],
+    [
+     510.9,
+     428.3
+    ],
+    [
+     505.1,
+     434.2
+    ],
+    [
+     498.4,
+     439.3
+    ],
+    [
+     491.1,
+     443.4
+    ],
+    [
+     483.4,
+     446.4
+    ],
+    [
+     475.2,
+     448.3
+    ],
+    [
+     472,
+     449
+    ]
+   ]
+  },
+  {
+   "type": "wall",
+   "id": "laneOut",
+   "path": [
+    [
+     562,
+     133
+    ],
+    [
+     562,
+     390
+    ],
+    [
+     561.5,
+     400.0
+    ],
+    [
+     559.0,
+     413.8
+    ],
+    [
+     554.6,
+     427.0
+    ],
+    [
+     548.3,
+     439.4
+    ],
+    [
+     540.3,
+     450.8
+    ],
+    [
+     530.7,
+     461.0
+    ],
+    [
+     519.7,
+     469.6
+    ],
+    [
+     507.6,
+     476.5
+    ],
+    [
+     494.6,
+     481.6
+    ],
+    [
+     481.0,
+     484.8
+    ]
+   ]
+  },
+  {
+   "type": "wall",
+   "id": "laneFloor",
+   "path": [
+    [
+     488,
+     133
+    ],
+    [
+     562,
+     133
+    ]
+   ]
+  },
+  {
+   "type": "plunger",
+   "id": "plunger",
+   "pos": [
+    543,
+    150
+   ],
+   "mode": "manual",
+   "speed": 3.0,
+   "switch": "shooterLane"
+  },
+  {
+   "type": "kicker",
+   "id": "tubeL",
+   "pos": [
+    506,
+    152
+   ],
+   "captureRadius": 15,
+   "switch": "tubeL",
+   "eject": {
+    "velocity": [
+     0,
+     2.7,
+     0
+    ],
+    "jitter": 0.03
+   }
+  },
+  {
+   "type": "gate",
+   "id": "gateL",
+   "a": [
+    466,
+    414
+   ],
+   "b": [
+    469,
+    449
+   ],
+   "pass": [
+    -1,
+    0.1
+   ]
+  },
+  {
+   "type": "gate",
+   "id": "gateR",
+   "a": [
+    476,
+    451
+   ],
+   "b": [
+    481,
+    484
+   ],
+   "pass": [
+    -0.99,
+    0.15
+   ]
+  },
+  {
+   "type": "wall",
+   "id": "elbow",
+   "path": [
+    [
+     466,
+     412
+    ],
+    [
+     476,
+     374
+    ],
+    [
+     487,
+     345
+    ]
+   ]
+  },
+  {
+   "type": "post",
+   "id": "elbowPost",
+   "pos": [
+    474,
+    376
+   ],
+   "radius": 7
+  },
+  {
+   "type": "flipper",
+   "id": "flipperL",
+   "side": "left",
+   "pos": [
+    195,
+    155
+   ],
+   "length": 64,
+   "baseRadius": 11.5,
+   "tipRadius": 6.5,
+   "restDeg": -30,
+   "strokeDeg": 52
+  },
+  {
+   "type": "flipper",
+   "id": "flipperR",
+   "side": "right",
+   "pos": [
+    360,
+    155
+   ],
+   "length": 64,
+   "baseRadius": 11.5,
+   "tipRadius": 6.5,
+   "restDeg": -30,
+   "strokeDeg": 52
+  },
+  {
+   "type": "wall",
+   "id": "guideL",
+   "path": [
+    [
+     60,
+     328
+    ],
+    [
+     60,
+     266
+    ],
+    [
+     184,
+     170
+    ]
+   ]
+  },
+  {
+   "type": "wall",
+   "id": "guideR",
+   "path": [
+    [
+     451,
+     328
+    ],
+    [
+     451,
+     266
+    ],
+    [
+     371,
+     170
+    ]
+   ]
+  },
+  {
+   "type": "wall",
+   "id": "laneL",
+   "path": [
+    [
+     101,
+     328
+    ],
+    [
+     101,
+     290
+    ]
+   ]
+  },
+  {
+   "type": "slingshot",
+   "id": "slingL",
+   "a": [
+    146,
+    340
+   ],
+   "b": [
+    180,
+    230
+   ],
+   "c": [
+    141,
+    266
+   ],
+   "switch": "slingL"
+  },
+  {
+   "type": "flipper",
+   "id": "flipperS",
+   "side": "right",
+   "pos": [
+    397,
+    322
+   ],
+   "length": 60,
+   "baseRadius": 9.5,
+   "tipRadius": 6.5,
+   "restDeg": -78,
+   "strokeDeg": 58
+  },
+  {
+   "type": "wall",
+   "id": "slingR",
+   "path": [
+    [
+     409,
+     342
+    ],
+    [
+     411,
+     300
+    ],
+    [
+     394,
+     262
+    ],
+    [
+     391,
+     267
+    ],
+    [
+     407,
+     318
+    ]
+   ],
+   "closed": true,
+   "material": "rubber"
+  },
+  {
+   "type": "rollover",
+   "id": "outL",
+   "pos": [
+    44,
+    300
+   ],
+   "size": [
+    13,
+    11
+   ],
+   "switch": "outL"
+  },
+  {
+   "type": "rollover",
+   "id": "inA",
+   "pos": [
+    82,
+    300
+   ],
+   "size": [
+    13,
+    11
+   ],
+   "switch": "inA"
+  },
+  {
+   "type": "rollover",
+   "id": "inB",
+   "pos": [
+    121,
+    300
+   ],
+   "size": [
+    13,
+    11
+   ],
+   "switch": "inB"
+  },
+  {
+   "type": "rollover",
+   "id": "inR",
+   "pos": [
+    431,
+    300
+   ],
+   "size": [
+    13,
+    11
+   ],
+   "switch": "inR"
+  },
+  {
+   "type": "rollover",
+   "id": "outR",
+   "pos": [
+    470,
+    300
+   ],
+   "size": [
+    13,
+    11
+   ],
+   "switch": "outR"
+  },
+  {
+   "type": "dropTarget",
+   "id": "blood1",
+   "a": [
+    112.0,
+    600
+   ],
+   "b": [
+    112.5,
+    574
+   ],
+   "switch": "blood1",
+   "color": "#e8402c"
+  },
+  {
+   "type": "dropTarget",
+   "id": "blood2",
+   "a": [
+    112.6,
+    570
+   ],
+   "b": [
+    113.1,
+    544
+   ],
+   "switch": "blood2",
+   "color": "#e8402c"
+  },
+  {
+   "type": "dropTarget",
+   "id": "blood3",
+   "a": [
+    113.2,
+    540
+   ],
+   "b": [
+    113.7,
+    514
+   ],
+   "switch": "blood3",
+   "color": "#e8402c"
+  },
+  {
+   "type": "dropTarget",
+   "id": "blood4",
+   "a": [
+    113.8,
+    510
+   ],
+   "b": [
+    114.3,
+    484
+   ],
+   "switch": "blood4",
+   "color": "#e8402c"
+  },
+  {
+   "type": "dropTarget",
+   "id": "blood5",
+   "a": [
+    114.4,
+    480
+   ],
+   "b": [
+    114.9,
+    454
+   ],
+   "switch": "blood5",
+   "color": "#e8402c"
+  },
+  {
+   "type": "dropTarget",
+   "id": "blood6",
+   "a": [
+    115.0,
+    450
+   ],
+   "b": [
+    115.5,
+    424
+   ],
+   "switch": "blood6",
+   "color": "#e8402c"
+  },
+  {
+   "type": "wall",
+   "id": "bankEnd",
+   "path": [
+    [
+     115,
+     422
+    ],
+    [
+     118,
+     408
+    ]
+   ],
+   "material": "plastic"
+  },
+  {
+   "type": "roamer",
+   "id": "hand",
+   "path": [
+    [
+     52,
+     440
+    ],
+    [
+     52,
+     742
+    ]
+   ],
+   "radius": 13,
+   "speed": 55,
+   "look": "hand",
+   "switch": "hand",
+   "color": "#c8a48c"
+  },
+  {
+   "type": "wall",
+   "id": "rampLSide",
+   "path": [
+    [
+     127,
+     698
+    ],
+    [
+     113,
+     760
+    ],
+    [
+     104,
+     802
+    ]
+   ],
+   "material": "plastic"
+  },
+  {
+   "type": "ramp",
+   "id": "rampL",
+   "width": 52,
+   "wireFrom": 0.42,
+   "color": "#8a6a48",
+   "path": [
+    [
+     154,
+     692,
+     0
+    ],
+    [
+     140,
+     760,
+     22
+    ],
+    [
+     119,
+     850,
+     50
+    ],
+    [
+     96,
+     950,
+     70
+    ],
+    [
+     70,
+     1060,
+     86
+    ],
+    [
+     66,
+     1108,
+     90
+    ],
+    [
+     96,
+     1140,
+     90
+    ],
+    [
+     134,
+     1132,
+     88
+    ],
+    [
+     154,
+     1090,
+     84
+    ],
+    [
+     166,
+     1030,
+     80
+    ],
+    [
+     180,
+     950,
+     76
+    ],
+    [
+     203,
+     870,
+     70
+    ],
+    [
+     203,
+     815,
+     64
+    ],
+    [
+     160,
+     762,
+     58
+    ],
+    [
+     126,
+     718,
+     54
+    ],
+    [
+     118,
+     650,
+     50
+    ],
+    [
+     120,
+     500,
+     42
+    ],
+    [
+     121,
+     400,
+     30
+    ],
+    [
+     121,
+     338,
+     14
+    ]
+   ],
+   "switches": [
+    {
+     "at": 0.03,
+     "switch": "rampLEnter"
+    },
+    {
+     "at": 0.2,
+     "switch": "rampLMade"
+    }
+   ]
+  },
+  {
+   "type": "rollover",
+   "id": "orbitL",
+   "pos": [
+    62,
+    860
+   ],
+   "size": [
+    20,
+    8
+   ],
+   "switch": "orbitL",
+   "hidden": true
+  },
+  {
+   "type": "rollover",
+   "id": "orbitTop",
+   "pos": [
+    380,
+    1112
+   ],
+   "size": [
+    8,
+    22
+   ],
+   "switch": "orbitTop",
+   "hidden": true
+  },
+  {
+   "type": "wall",
+   "id": "shotgun",
+   "path": [
+    [
+     183,
+     692
+    ],
+    [
+     168,
+     760
+    ],
+    [
+     158,
+     808
+    ]
+   ],
+   "material": "plastic"
+  },
+  {
+   "type": "target",
+   "id": "shellA",
+   "a": [
+    184,
+    692
+   ],
+   "b": [
+    208,
+    692
+   ],
+   "switch": "shellA",
+   "color": "#f4f0e4"
+  },
+  {
+   "type": "target",
+   "id": "shellB",
+   "a": [
+    211,
+    692
+   ],
+   "b": [
+    232,
+    692
+   ],
+   "switch": "shellB",
+   "color": "#f4f0e4"
+  },
+  {
+   "type": "wall",
+   "id": "shotgunR",
+   "path": [
+    [
+     234,
+     694
+    ],
+    [
+     229,
+     826
+    ]
+   ],
+   "material": "plastic"
+  },
+  {
+   "type": "wall",
+   "id": "shotgunTop",
+   "path": [
+    [
+     229,
+     826
+    ],
+    [
+     106,
+     804
+    ]
+   ],
+   "material": "plastic"
+  },
+  {
+   "type": "popBumper",
+   "id": "popA",
+   "pos": [
+    118,
+    935
+   ],
+   "radius": 24,
+   "strength": 1.0,
+   "switch": "popA"
+  },
+  {
+   "type": "popBumper",
+   "id": "popB",
+   "pos": [
+    183,
+    1003
+   ],
+   "radius": 24,
+   "strength": 1.0,
+   "switch": "popB"
+  },
+  {
+   "type": "popBumper",
+   "id": "popC",
+   "pos": [
+    193,
+    888
+   ],
+   "radius": 24,
+   "strength": 1.0,
+   "switch": "popC"
+  },
+  {
+   "type": "target",
+   "id": "flood1",
+   "a": [
+    240,
+    1030
+   ],
+   "b": [
+    242,
+    1054
+   ],
+   "switch": "flood1",
+   "color": "#ffd23a"
+  },
+  {
+   "type": "wall",
+   "id": "popR",
+   "path": [
+    [
+     229,
+     826
+    ],
+    [
+     231,
+     904
+    ]
+   ],
+   "material": "plastic"
+  },
+  {
+   "type": "target",
+   "id": "flood2",
+   "a": [
+    234,
+    962
+   ],
+   "b": [
+    236,
+    988
+   ],
+   "switch": "flood2",
+   "color": "#ffd23a"
+  },
+  {
+   "type": "wall",
+   "id": "popR2",
+   "path": [
+    [
+     234,
+     958
+    ],
+    [
+     232,
+     948
+    ]
+   ],
+   "material": "plastic"
+  },
+  {
+   "type": "wall",
+   "id": "popR3",
+   "path": [
+    [
+     236,
+     992
+    ],
+    [
+     240,
+     1026
+    ]
+   ],
+   "material": "plastic"
+  },
+  {
+   "type": "target",
+   "id": "flood3",
+   "a": [
+    146,
+    1072
+   ],
+   "b": [
+    174,
+    1077
+   ],
+   "switch": "flood3",
+   "color": "#ffd23a"
+  },
+  {
+   "type": "spinner",
+   "id": "spinner",
+   "a": [
+    234,
+    935
+   ],
+   "b": [
+    268,
+    935
+   ],
+   "switch": "spinner",
+   "color": "#38d8c8"
+  },
+  {
+   "type": "wall",
+   "id": "bookL",
+   "path": [
+    [
+     270,
+     862
+    ],
+    [
+     270,
+     985
+    ],
+    [
+     272,
+     1036
+    ],
+    [
+     263,
+     1062
+    ],
+    [
+     246,
+     1080
+    ]
+   ],
+   "material": "plastic"
+  },
+  {
+   "type": "wall",
+   "id": "bookR",
+   "path": [
+    [
+     302,
+     862
+    ],
+    [
+     302,
+     985
+    ]
+   ],
+   "material": "plastic"
+  },
+  {
+   "type": "wall",
+   "id": "bookTop",
+   "path": [
+    [
+     270,
+     912
+    ],
+    [
+     302,
+     912
+    ]
+   ],
+   "hidden": true
+  },
+  {
+   "type": "captiveBall",
+   "id": "book",
+   "pos": [
+    286,
+    867
+   ],
+   "direction": [
+    0,
+    1
+   ],
+   "travel": 26,
+   "switch": "book"
+  },
+  {
+   "type": "wall",
+   "id": "roomTop",
+   "path": [
+    [
+     302,
+     985
+    ],
+    [
+     352,
+     985
+    ]
+   ],
+   "material": "plastic"
+  },
+  {
+   "type": "kicker",
+   "id": "room",
+   "pos": [
+    326,
+    966
+   ],
+   "captureRadius": 17,
+   "switch": "room",
+   "eject": {
+    "ramp": "wireL",
+    "at": 0,
+    "speed": 0.6
+   }
+  },
+  {
+   "type": "ramp",
+   "id": "wireL",
+   "width": 38,
+   "wireFrom": 0,
+   "color": "#3a4ac0",
+   "path": [
+    [
+     326,
+     966,
+     90
+    ],
+    [
+     322,
+     1060,
+     96
+    ],
+    [
+     296,
+     1092,
+     94
+    ],
+    [
+     272,
+     1060,
+     92
+    ],
+    [
+     262,
+     985,
+     88
+    ],
+    [
+     222,
+     930,
+     86
+    ],
+    [
+     172,
+     893,
+     84
+    ],
+    [
+     160,
+     840,
+     80
+    ],
+    [
+     166,
+     800,
+     74
+    ],
+    [
+     120,
+     752,
+     66
+    ],
+    [
+     94,
+     700,
+     60
+    ],
+    [
+     88,
+     600,
+     50
+    ],
+    [
+     86,
+     480,
+     40
+    ],
+    [
+     84,
+     400,
+     28
+    ],
+    [
+     82,
+     340,
+     14
+    ]
+   ]
+  },
+  {
+   "type": "wall",
+   "id": "roomR",
+   "path": [
+    [
+     336,
+     802
+    ],
+    [
+     352,
+     985
+    ]
+   ],
+   "material": "plastic"
+  },
+  {
+   "type": "target",
+   "id": "charm1",
+   "a": [
+    335,
+    799
+   ],
+   "b": [
+    351,
+    792
+   ],
+   "switch": "charm1",
+   "color": "#ffd23a"
+  },
+  {
+   "type": "wall",
+   "id": "cabinL",
+   "path": [
+    [
+     352,
+     792
+    ],
+    [
+     371,
+     925
+    ]
+   ],
+   "material": "plastic"
+  },
+  {
+   "type": "wall",
+   "id": "cabinR",
+   "path": [
+    [
+     393,
+     700
+    ],
+    [
+     400,
+     790
+    ],
+    [
+     414,
+     925
+    ],
+    [
+     414,
+     952
+    ],
+    [
+     372,
+     962
+    ],
+    [
+     371,
+     925
+    ]
+   ],
+   "material": "plastic"
+  },
+  {
+   "type": "dropTarget",
+   "id": "cabinDoor",
+   "a": [
+    373,
+    908
+   ],
+   "b": [
+    409,
+    903
+   ],
+   "switch": "cabinDoor",
+   "color": "#c88a4a"
+  },
+  {
+   "type": "kicker",
+   "id": "cabin",
+   "pos": [
+    392,
+    935
+   ],
+   "captureRadius": 17,
+   "switch": "cabin",
+   "eject": {
+    "ramp": "rampR",
+    "at": 0.38,
+    "speed": 0.5
+   }
+  },
+  {
+   "type": "target",
+   "id": "charm2",
+   "a": [
+    366,
+    684
+   ],
+   "b": [
+    389,
+    678
+   ],
+   "switch": "charm2",
+   "color": "#ffd23a"
+  },
+  {
+   "type": "wall",
+   "id": "rampRL",
+   "path": [
+    [
+     389,
+     678
+    ],
+    [
+     393,
+     700
+    ]
+   ],
+   "material": "plastic"
+  },
+  {
+   "type": "wall",
+   "id": "charm2Back",
+   "path": [
+    [
+     366,
+     686
+    ],
+    [
+     396,
+     748
+    ]
+   ],
+   "material": "plastic"
+  },
+  {
+   "type": "ramp",
+   "id": "rampR",
+   "width": 50,
+   "wireFrom": 0.36,
+   "color": "#b8583a",
+   "flap": true,
+   "path": [
+    [
+     421,
+     690,
+     0
+    ],
+    [
+     438,
+     760,
+     22
+    ],
+    [
+     460,
+     840,
+     46
+    ],
+    [
+     478,
+     905,
+     62
+    ],
+    [
+     503,
+     937,
+     68
+    ],
+    [
+     532,
+     918,
+     66
+    ],
+    [
+     540,
+     860,
+     62
+    ],
+    [
+     540,
+     790,
+     58
+    ],
+    [
+     528,
+     720,
+     54
+    ],
+    [
+     498,
+     640,
+     50
+    ],
+    [
+     456,
+     560,
+     46
+    ],
+    [
+     436,
+     480,
+     40
+    ],
+    [
+     431,
+     400,
+     28
+    ],
+    [
+     430,
+     338,
+     14
+    ]
+   ],
+   "switches": [
+    {
+     "at": 0.03,
+     "switch": "rampREnter"
+    },
+    {
+     "at": 0.24,
+     "switch": "rampRMade"
+    }
+   ],
+   "diverter": {
+    "id": "under",
+    "at": 0.05,
+    "to": "underRamp"
+   }
+  },
+  {
+   "type": "kicker",
+   "id": "underRamp",
+   "pos": [
+    433,
+    745
+   ],
+   "switch": "underRamp",
+   "onPlayfield": false,
+   "eject": {
+    "velocity": [
+     -0.19,
+     -0.9,
+     0
+    ],
+    "from": [
+     418,
+     665
+    ],
+    "jitter": 0.05
+   }
+  },
+  {
+   "type": "wall",
+   "id": "rampRR",
+   "path": [
+    [
+     447,
+     690
+    ],
+    [
+     443,
+     662
+    ]
+   ],
+   "material": "plastic"
+  },
+  {
+   "type": "target",
+   "id": "charm3",
+   "a": [
+    442,
+    660
+   ],
+   "b": [
+    463,
+    650
+   ],
+   "switch": "charm3",
+   "color": "#ffd23a"
+  },
+  {
+   "type": "wall",
+   "id": "orbitInner",
+   "path": [
+    [
+     465,
+     650
+    ],
+    [
+     474,
+     690
+    ],
+    [
+     500,
+     780
+    ],
+    [
+     517,
+     870
+    ],
+    [
+     521,
+     960
+    ],
+    [
+     510,
+     1040
+    ],
+    [
+     476,
+     1102
+    ],
+    [
+     246,
+     1082
+    ]
+   ],
+   "material": "plastic"
+  },
+  {
+   "type": "rollover",
+   "id": "orbitR",
+   "pos": [
+    531,
+    830
+   ],
+   "size": [
+    20,
+    8
+   ],
+   "switch": "orbitR",
+   "hidden": true
+  },
+  {
+   "type": "kicker",
+   "id": "scoop",
+   "pos": [
+    511,
+    543
+   ],
+   "captureRadius": 19,
+   "switch": "scoop",
+   "eject": {
+    "ramp": "wireR",
+    "at": 0,
+    "speed": 0.5
+   }
+  },
+  {
+   "type": "wall",
+   "id": "scoopBox",
+   "path": [
+    [
+     481,
+     485
+    ],
+    [
+     519,
+     503
+    ],
+    [
+     532,
+     540
+    ],
+    [
+     522,
+     574
+    ],
+    [
+     496,
+     590
+    ]
+   ],
+   "material": "plastic"
+  },
+  {
+   "type": "ramp",
+   "id": "wireR",
+   "width": 36,
+   "wireFrom": 0,
+   "color": "#3a4ac0",
+   "path": [
+    [
+     511,
+     560,
+     70
+    ],
+    [
+     500,
+     622,
+     66
+    ],
+    [
+     470,
+     610,
+     62
+    ],
+    [
+     420,
+     540,
+     56
+    ],
+    [
+     396,
+     480,
+     48
+    ],
+    [
+     390,
+     410,
+     40
+    ],
+    [
+     388,
+     356,
+     30
+    ]
+   ],
+   "exits": {
+    "id": "cupEnd",
+    "to": [
+     {
+      "part": "cup"
+     }
+    ]
+   }
+  },
+  {
+   "type": "kicker",
+   "id": "cup",
+   "pos": [
+    388,
+    352
+   ],
+   "switch": "cup",
+   "onPlayfield": false,
+   "eject": {
+    "velocity": [
+     -0.03,
+     -0.1,
+     0
+    ],
+    "from": [
+     374,
+     340
+    ],
+    "jitter": 0.02
+   }
+  },
+  {
+   "type": "targetBank",
+   "id": "eli",
+   "a": [
+    166,
+    615
+   ],
+   "b": [
+    208,
+    602
+   ],
+   "switches": [
+    "eli"
+   ],
+   "look": "head",
+   "lowered": true,
+   "moveMs": 350,
+   "color": "#9aa890"
+  },
+  {
+   "type": "targetBank",
+   "id": "june",
+   "a": [
+    380,
+    588
+   ],
+   "b": [
+    422,
+    601
+   ],
+   "switches": [
+    "june"
+   ],
+   "look": "head",
+   "lowered": true,
+   "moveMs": 350,
+   "color": "#a89a80"
+  },
+  {
+   "type": "targetBank",
+   "id": "hatchBank",
+   "a": [
+    272,
+    712
+   ],
+   "b": [
+    346,
+    712
+   ],
+   "switches": [
+    "hatch1",
+    "hatch2",
+    "hatch3"
+   ],
+   "lowered": true,
+   "moveMs": 500,
+   "color": "#7a9a4a"
+  },
+  {
+   "type": "kicker",
+   "id": "hatch",
+   "pos": [
+    306,
+    682
+   ],
+   "captureRadius": 26,
+   "switch": "hatch",
+   "enabled": false,
+   "eject": {
+    "velocity": [
+     -0.3,
+     -0.05,
+     0
+    ],
+    "from": [
+     250,
+     440
+    ],
+    "lift": -58,
+    "jitter": 0.1
+   }
+  },
+  {
+   "type": "deck",
+   "id": "cellar",
+   "z": -58,
+   "outline": [
+    [
+     204,
+     492
+    ],
+    [
+     220,
+     503
+    ],
+    [
+     336,
+     503
+    ],
+    [
+     354,
+     490
+    ],
+    [
+     351,
+     440
+    ],
+    [
+     296,
+     302
+    ],
+    [
+     262,
+     302
+    ],
+    [
+     218,
+     322
+    ],
+    [
+     214,
+     356
+    ],
+    [
+     206,
+     420
+    ]
+   ],
+   "color": "#6a4a3a"
+  },
+  {
+   "type": "wall",
+   "id": "cWall",
+   "path": [
+    [
+     204,
+     492
+    ],
+    [
+     220,
+     503
+    ],
+    [
+     336,
+     503
+    ],
+    [
+     354,
+     490
+    ],
+    [
+     351,
+     440
+    ],
+    [
+     296,
+     302
+    ],
+    [
+     262,
+     302
+    ],
+    [
+     218,
+     322
+    ],
+    [
+     214,
+     356
+    ],
+    [
+     206,
+     420
+    ]
+   ],
+   "deck": "cellar",
+   "closed": true,
+   "height": 56,
+   "hidden": true
+  },
+  {
+   "type": "flipper",
+   "id": "flipperC",
+   "deck": "cellar",
+   "side": "left",
+   "pos": [
+    228,
+    346
+   ],
+   "length": 42,
+   "baseRadius": 8.5,
+   "tipRadius": 5.5,
+   "restDeg": -36,
+   "strokeDeg": 54
+  },
+  {
+   "type": "wall",
+   "id": "cGuide",
+   "path": [
+    [
+     208,
+     400
+    ],
+    [
+     212,
+     366
+    ],
+    [
+     221,
+     355
+    ]
+   ],
+   "deck": "cellar",
+   "material": "plastic"
+  },
+  {
+   "type": "wall",
+   "id": "cSlope",
+   "path": [
+    [
+     350,
+     438
+    ],
+    [
+     304,
+     320
+    ]
+   ],
+   "deck": "cellar",
+   "material": "wood"
+  },
+  {
+   "type": "target",
+   "id": "load",
+   "deck": "cellar",
+   "a": [
+    211,
+    458
+   ],
+   "b": [
+    226,
+    480
+   ],
+   "switch": "load",
+   "color": "#f4f0e4"
+  },
+  {
+   "type": "wall",
+   "id": "cStep",
+   "path": [
+    [
+     227,
+     481
+    ],
+    [
+     240,
+     484
+    ],
+    [
+     242,
+     501
+    ]
+   ],
+   "deck": "cellar",
+   "material": "plastic"
+  },
+  {
+   "type": "target",
+   "id": "page",
+   "deck": "cellar",
+   "a": [
+    288,
+    452
+   ],
+   "b": [
+    312,
+    446
+   ],
+   "switch": "page",
+   "color": "#e8c070"
+  },
+  {
+   "type": "wall",
+   "id": "cBook",
+   "path": [
+    [
+     288,
+     455
+    ],
+    [
+     293,
+     472
+    ],
+    [
+     311,
+     468
+    ],
+    [
+     312,
+     449
+    ]
+   ],
+   "deck": "cellar",
+   "material": "plastic"
+  },
+  {
+   "type": "rollover",
+   "id": "stairs",
+   "deck": "cellar",
+   "pos": [
+    262,
+    484
+   ],
+   "size": [
+    17,
+    8
+   ],
+   "switch": "stairs",
+   "hidden": true
+  },
+  {
+   "type": "rollover",
+   "id": "cLoop",
+   "deck": "cellar",
+   "pos": [
+    333,
+    470
+   ],
+   "size": [
+    16,
+    8
+   ],
+   "switch": "cLoop",
+   "hidden": true
+  },
+  {
+   "type": "kicker",
+   "id": "cellarDrain",
+   "deck": "cellar",
+   "pos": [
+    284,
+    309
+   ],
+   "captureRadius": 17,
+   "switch": "cellarDrain",
+   "look": "tunnel",
+   "eject": {
+    "velocity": [
+     -0.3,
+     -0.05,
+     0
+    ],
+    "from": [
+     250,
+     440
+    ],
+    "jitter": 0.1
+   }
+  },
+  {
+   "type": "kicker",
+   "id": "cellarUp",
+   "deck": "cellar",
+   "pos": [
+    284,
+    309
+   ],
+   "captureRadius": 20,
+   "switch": "cellarUp",
+   "enabled": false,
+   "eject": {
+    "velocity": [
+     0,
+     -0.1,
+     0
+    ],
+    "from": [
+     506,
+     175
+    ],
+    "lift": 58,
+    "jitter": 0
+   }
+  },
+  {
+   "type": "kicker",
+   "id": "lostA",
+   "pos": [
+    209,
+    712
+   ],
+   "captureRadius": 20,
+   "switch": "lost",
+   "look": "tunnel",
+   "eject": {
+    "velocity": [
+     0,
+     -0.25,
+     0
+    ],
+    "from": [
+     235,
+     340
+    ],
+    "jitter": 0.05
+   }
+  },
+  {
+   "type": "kicker",
+   "id": "lostB",
+   "pos": [
+    470,
+    790
+   ],
+   "captureRadius": 24,
+   "switch": "lost",
+   "look": "tunnel",
+   "eject": {
+    "velocity": [
+     0,
+     -0.25,
+     0
+    ],
+    "from": [
+     235,
+     340
+    ],
+    "jitter": 0.05
+   }
+  },
+  {
+   "type": "kicker",
+   "id": "lostC",
+   "pos": [
+    440,
+    1030
+   ],
+   "captureRadius": 30,
+   "switch": "lost",
+   "look": "tunnel",
+   "eject": {
+    "velocity": [
+     0,
+     -0.25,
+     0
+    ],
+    "from": [
+     235,
+     340
+    ],
+    "jitter": 0.05
+   }
+  },
+  {
+   "type": "kicker",
+   "id": "lostD",
+   "pos": [
+    330,
+    1040
+   ],
+   "captureRadius": 30,
+   "switch": "lost",
+   "look": "tunnel",
+   "eject": {
+    "velocity": [
+     0,
+     -0.25,
+     0
+    ],
+    "from": [
+     235,
+     340
+    ],
+    "jitter": 0.05
+   }
+  },
+  {
+   "type": "kicker",
+   "id": "lostE",
+   "pos": [
+    550,
+    660
+   ],
+   "captureRadius": 22,
+   "switch": "lost",
+   "look": "tunnel",
+   "eject": {
+    "velocity": [
+     0,
+     -0.25,
+     0
+    ],
+    "from": [
+     235,
+     340
+    ],
+    "jitter": 0.05
+   }
+  },
+  {
+   "type": "kicker",
+   "id": "lostF",
+   "pos": [
+    286,
+    960
+   ],
+   "captureRadius": 14,
+   "switch": "lost",
+   "look": "tunnel",
+   "eject": {
+    "velocity": [
+     0,
+     -0.25,
+     0
+    ],
+    "from": [
+     235,
+     340
+    ],
+    "jitter": 0.05
+   }
+  },
+  {
+   "type": "kicker",
+   "id": "lostG",
+   "pos": [
+    540,
+    560
+   ],
+   "captureRadius": 18,
+   "switch": "lost",
+   "look": "tunnel",
+   "eject": {
+    "velocity": [
+     0,
+     -0.25,
+     0
+    ],
+    "from": [
+     235,
+     340
+    ],
+    "jitter": 0.05
+   }
+  },
+  {
+   "type": "decor",
+   "id": "cabinHouse",
+   "shape": "cabin",
+   "pos": [
+    405,
+    1040,
+    44
+   ],
+   "size": [
+    176,
+    120,
+    92
+   ],
+   "color": "#6a4a30"
+  },
+  {
+   "type": "decor",
+   "id": "doubleBarrel",
+   "shape": "shotgun",
+   "pos": [
+    206,
+    770,
+    2
+   ],
+   "size": [
+    46,
+    128,
+    30
+   ],
+   "color": "#5a3018"
+  },
+  {
+   "type": "decor",
+   "id": "roseHead",
+   "shape": "head",
+   "pos": [
+    545,
+    540,
+    26
+   ],
+   "size": [
+    40,
+    40,
+    62
+   ],
+   "color": "#e0bca0",
+   "follows": {
+    "id": "rose",
+    "angles": [
+     -30,
+     330
+    ]
+   }
+  },
+  {
+   "type": "decor",
+   "id": "viseBase",
+   "shape": "box",
+   "pos": [
+    545,
+    542,
+    12
+   ],
+   "size": [
+    34,
+    26,
+    24
+   ],
+   "color": "#2e3438",
+   "metal": 0.7
+  },
+  {
+   "type": "decor",
+   "id": "car",
+   "shape": "oldCar",
+   "pos": [
+    96,
+    955,
+    80
+   ],
+   "size": [
+    34,
+    78,
+    26
+   ],
+   "color": "#c8b050",
+   "turn": 12
+  },
+  {
+   "type": "decor",
+   "id": "treeL",
+   "shape": "bareTree",
+   "pos": [
+    30,
+    1090,
+    0
+   ],
+   "size": [
+    60,
+    60,
+    150
+   ],
+   "color": "#2a201a"
+  },
+  {
+   "type": "decor",
+   "id": "treeR",
+   "shape": "bareTree",
+   "pos": [
+    556,
+    985,
+    40
+   ],
+   "size": [
+    52,
+    52,
+    120
+   ],
+   "color": "#2a201a",
+   "turn": 150
+  },
+  {
+   "type": "decor",
+   "id": "treeM",
+   "shape": "bareTree",
+   "pos": [
+    286,
+    1070,
+    20
+   ],
+   "size": [
+    40,
+    40,
+    120
+   ],
+   "color": "#2a201a",
+   "turn": 60
+  },
+  {
+   "type": "decor",
+   "id": "hymnal",
+   "shape": "openBook",
+   "pos": [
+    286,
+    948,
+    30
+   ],
+   "size": [
+    40,
+    56,
+    8
+   ],
+   "color": "#4a2418",
+   "turn": 0
+  }
+ ],
+ "lamps": [
+  {
+   "id": "orbitLArrow",
+   "pos": [
+    64,
+    785
+   ],
+   "shape": "arrow",
+   "size": 11,
+   "color": "#ffffff",
+   "angle": 2
+  },
+  {
+   "id": "rampLArrow",
+   "pos": [
+    160,
+    657
+   ],
+   "shape": "arrow",
+   "size": 11,
+   "color": "#ffffff",
+   "angle": 14
+  },
+  {
+   "id": "spinArrow",
+   "pos": [
+    251,
+    842
+   ],
+   "shape": "arrow",
+   "size": 11,
+   "color": "#ffffff",
+   "angle": 0
+  },
+  {
+   "id": "roomArrow",
+   "pos": [
+    319,
+    795
+   ],
+   "shape": "arrow",
+   "size": 11,
+   "color": "#ffffff",
+   "angle": -7
+  },
+  {
+   "id": "cabinArrow",
+   "pos": [
+    372,
+    762
+   ],
+   "shape": "arrow",
+   "size": 11,
+   "color": "#ffffff",
+   "angle": -8
+  },
+  {
+   "id": "rampRArrow",
+   "pos": [
+    403,
+    634
+   ],
+   "shape": "arrow",
+   "size": 11,
+   "color": "#ffffff",
+   "angle": -14
+  },
+  {
+   "id": "orbitRArrow",
+   "pos": [
+    497,
+    670
+   ],
+   "shape": "arrow",
+   "size": 11,
+   "color": "#ffffff",
+   "angle": -22
+  },
+  {
+   "id": "scoopArrow",
+   "pos": [
+    462,
+    500
+   ],
+   "shape": "arrow",
+   "size": 11,
+   "color": "#ffffff",
+   "angle": -40
+  },
+  {
+   "id": "underArrow",
+   "pos": [
+    421,
+    662
+   ],
+   "shape": "arrow",
+   "size": 9,
+   "color": "#38d8c8",
+   "angle": -14
+  },
+  {
+   "id": "orbitLHollow",
+   "pos": [
+    58,
+    828
+   ],
+   "shape": "round",
+   "size": 7,
+   "color": "#ff9a3a",
+   "angle": 0
+  },
+  {
+   "id": "rampLHollow",
+   "pos": [
+    171,
+    632
+   ],
+   "shape": "round",
+   "size": 7,
+   "color": "#ff9a3a",
+   "angle": 0
+  },
+  {
+   "id": "rampRHollow",
+   "pos": [
+    394,
+    612
+   ],
+   "shape": "round",
+   "size": 7,
+   "color": "#ff9a3a",
+   "angle": 0
+  },
+  {
+   "id": "orbitRHollow",
+   "pos": [
+    516,
+    716
+   ],
+   "shape": "round",
+   "size": 7,
+   "color": "#ff9a3a",
+   "angle": 0
+  },
+  {
+   "id": "bloodLamp1",
+   "pos": [
+    132,
+    559
+   ],
+   "shape": "round",
+   "size": 11,
+   "color": "#ff4a3a",
+   "angle": 0,
+   "label": "B"
+  },
+  {
+   "id": "bloodLamp2",
+   "pos": [
+    132,
+    532
+   ],
+   "shape": "round",
+   "size": 11,
+   "color": "#ff4a3a",
+   "angle": 0,
+   "label": "L"
+  },
+  {
+   "id": "bloodLamp3",
+   "pos": [
+    132,
+    505
+   ],
+   "shape": "round",
+   "size": 11,
+   "color": "#ff4a3a",
+   "angle": 0,
+   "label": "O"
+  },
+  {
+   "id": "bloodLamp4",
+   "pos": [
+    132,
+    478
+   ],
+   "shape": "round",
+   "size": 11,
+   "color": "#ff4a3a",
+   "angle": 0,
+   "label": "O"
+  },
+  {
+   "id": "bloodLamp5",
+   "pos": [
+    132,
+    451
+   ],
+   "shape": "round",
+   "size": 11,
+   "color": "#ff4a3a",
+   "angle": 0,
+   "label": "D"
+  },
+  {
+   "id": "bloodLamp6",
+   "pos": [
+    132,
+    424
+   ],
+   "shape": "round",
+   "size": 11,
+   "color": "#ff4a3a",
+   "angle": 0,
+   "label": "Y"
+  },
+  {
+   "id": "knifeLampL",
+   "pos": [
+    70,
+    745
+   ],
+   "shape": "round",
+   "size": 9,
+   "color": "#38d8c8",
+   "angle": 0,
+   "label": "KNIFE"
+  },
+  {
+   "id": "bonusLit",
+   "pos": [
+    79,
+    713
+   ],
+   "shape": "round",
+   "size": 9,
+   "color": "#ff9a3a",
+   "angle": 0,
+   "label": "BONUS"
+  },
+  {
+   "id": "superPops",
+   "pos": [
+    88,
+    681
+   ],
+   "shape": "round",
+   "size": 9,
+   "color": "#ff4a3a",
+   "angle": 0,
+   "label": "POPS"
+  },
+  {
+   "id": "handLit",
+   "pos": [
+    70,
+    630
+   ],
+   "shape": "round",
+   "size": 9,
+   "color": "#ffd23a",
+   "angle": 0,
+   "label": "HAND"
+  },
+  {
+   "id": "shell1",
+   "pos": [
+    196,
+    664
+   ],
+   "shape": "round",
+   "size": 8,
+   "color": "#ffffff",
+   "angle": 0,
+   "label": "1"
+  },
+  {
+   "id": "shell2",
+   "pos": [
+    222,
+    664
+   ],
+   "shape": "round",
+   "size": 8,
+   "color": "#ffffff",
+   "angle": 0,
+   "label": "2"
+  },
+  {
+   "id": "hatch1Lamp",
+   "pos": [
+    276,
+    636
+   ],
+   "shape": "round",
+   "size": 6,
+   "color": "#ff4a3a",
+   "angle": 0
+  },
+  {
+   "id": "hatch2Lamp",
+   "pos": [
+    304,
+    636
+   ],
+   "shape": "round",
+   "size": 6,
+   "color": "#ff4a3a",
+   "angle": 0
+  },
+  {
+   "id": "hatch3Lamp",
+   "pos": [
+    332,
+    636
+   ],
+   "shape": "round",
+   "size": 6,
+   "color": "#ff4a3a",
+   "angle": 0
+  },
+  {
+   "id": "sister",
+   "pos": [
+    272,
+    612
+   ],
+   "shape": "round",
+   "size": 9,
+   "color": "#4ae06a",
+   "angle": 0,
+   "label": "SISTER"
+  },
+  {
+   "id": "hatchLit",
+   "pos": [
+    303,
+    606
+   ],
+   "shape": "round",
+   "size": 11,
+   "color": "#ff9a3a",
+   "angle": 0,
+   "label": "HATCH"
+  },
+  {
+   "id": "mother",
+   "pos": [
+    334,
+    612
+   ],
+   "shape": "round",
+   "size": 9,
+   "color": "#4ae06a",
+   "angle": 0,
+   "label": "MOTHER"
+  },
+  {
+   "id": "hollowEyeL",
+   "pos": [
+    210,
+    533
+   ],
+   "shape": "round",
+   "size": 11,
+   "color": "#ffd23a",
+   "angle": 0,
+   "label": "HOLLOW"
+  },
+  {
+   "id": "hollowEyeR",
+   "pos": [
+    370,
+    518
+   ],
+   "shape": "round",
+   "size": 11,
+   "color": "#ffd23a",
+   "angle": 0,
+   "label": "FRENZY"
+  },
+  {
+   "id": "spinWalk",
+   "pos": [
+    251,
+    892
+   ],
+   "shape": "round",
+   "size": 7,
+   "color": "#ffffff",
+   "angle": 0
+  },
+  {
+   "id": "bookLit",
+   "pos": [
+    286,
+    826
+   ],
+   "shape": "round",
+   "size": 8,
+   "color": "#b070ff",
+   "angle": 0,
+   "label": "BOOK"
+  },
+  {
+   "id": "nerve1",
+   "pos": [
+    286,
+    802
+   ],
+   "shape": "round",
+   "size": 6,
+   "color": "#38d8c8",
+   "angle": 0
+  },
+  {
+   "id": "nerve2",
+   "pos": [
+    286,
+    787
+   ],
+   "shape": "round",
+   "size": 6,
+   "color": "#ffd23a",
+   "angle": 0
+  },
+  {
+   "id": "nerve3",
+   "pos": [
+    286,
+    772
+   ],
+   "shape": "round",
+   "size": 6,
+   "color": "#ff4a3a",
+   "angle": 0
+  },
+  {
+   "id": "mirrorLamp",
+   "pos": [
+    286,
+    747
+   ],
+   "shape": "round",
+   "size": 10,
+   "color": "#ff9a3a",
+   "angle": 0,
+   "label": "MIRROR"
+  },
+  {
+   "id": "lostLamp",
+   "pos": [
+    250,
+    790
+   ],
+   "shape": "round",
+   "size": 7,
+   "color": "#4aa8ff",
+   "angle": 0,
+   "label": "PAGES"
+  },
+  {
+   "id": "cabinLock",
+   "pos": [
+    383,
+    832
+   ],
+   "shape": "round",
+   "size": 8,
+   "color": "#4aa8ff",
+   "angle": 0,
+   "label": "CABIN"
+  },
+  {
+   "id": "charm1Lamp",
+   "pos": [
+    338,
+    766
+   ],
+   "shape": "round",
+   "size": 6,
+   "color": "#ffd23a",
+   "angle": 0
+  },
+  {
+   "id": "charm2Lamp",
+   "pos": [
+    372,
+    655
+   ],
+   "shape": "round",
+   "size": 6,
+   "color": "#ffd23a",
+   "angle": 0
+  },
+  {
+   "id": "charm3Lamp",
+   "pos": [
+    444,
+    630
+   ],
+   "shape": "round",
+   "size": 6,
+   "color": "#ffd23a",
+   "angle": 0
+  },
+  {
+   "id": "knifeLampR",
+   "pos": [
+    474,
+    625
+   ],
+   "shape": "round",
+   "size": 9,
+   "color": "#38d8c8",
+   "angle": 0,
+   "label": "KNIFE"
+  },
+  {
+   "id": "extraLamp",
+   "pos": [
+    462,
+    592
+   ],
+   "shape": "round",
+   "size": 9,
+   "color": "#ff9a3a",
+   "angle": 0,
+   "label": "EXTRA"
+  },
+  {
+   "id": "mysteryLamp",
+   "pos": [
+    450,
+    560
+   ],
+   "shape": "round",
+   "size": 9,
+   "color": "#ff4a3a",
+   "angle": 0,
+   "label": "MYSTERY"
+  },
+  {
+   "id": "goodLamp",
+   "pos": [
+    448,
+    474
+   ],
+   "shape": "round",
+   "size": 8,
+   "color": "#4ae06a",
+   "angle": 0,
+   "label": "ASLEEP"
+  },
+  {
+   "id": "badLamp",
+   "pos": [
+    438,
+    450
+   ],
+   "shape": "round",
+   "size": 8,
+   "color": "#ff4a3a",
+   "angle": 0,
+   "label": "AWAKE"
+  },
+  {
+   "id": "saveL",
+   "pos": [
+    44,
+    316
+   ],
+   "shape": "round",
+   "size": 7,
+   "color": "#ffffff",
+   "angle": 0,
+   "label": "SAVE"
+  },
+  {
+   "id": "saveR",
+   "pos": [
+    470,
+    318
+   ],
+   "shape": "round",
+   "size": 7,
+   "color": "#ffffff",
+   "angle": 0,
+   "label": "SAVE"
+  },
+  {
+   "id": "hollowLaneL",
+   "pos": [
+    101,
+    346
+   ],
+   "shape": "round",
+   "size": 7,
+   "color": "#ff9a3a",
+   "angle": 0
+  },
+  {
+   "id": "hollowLaneR",
+   "pos": [
+    431,
+    320
+   ],
+   "shape": "round",
+   "size": 7,
+   "color": "#ff9a3a",
+   "angle": 0
+  },
+  {
+   "id": "fakeLamp",
+   "pos": [
+    436,
+    362
+   ],
+   "shape": "round",
+   "size": 7,
+   "color": "#4ae06a",
+   "angle": 0,
+   "label": "SAVE"
+  },
+  {
+   "id": "floodLamp1",
+   "pos": [
+    226,
+    1046
+   ],
+   "shape": "round",
+   "size": 6,
+   "color": "#ff4a3a",
+   "angle": 0
+  },
+  {
+   "id": "floodLamp2",
+   "pos": [
+    220,
+    972
+   ],
+   "shape": "round",
+   "size": 6,
+   "color": "#ff4a3a",
+   "angle": 0
+  },
+  {
+   "id": "floodLamp3",
+   "pos": [
+    160,
+    1056
+   ],
+   "shape": "round",
+   "size": 6,
+   "color": "#ff4a3a",
+   "angle": 0
+  },
+  {
+   "id": "floodLit",
+   "pos": [
+    152,
+    900
+   ],
+   "shape": "round",
+   "size": 9,
+   "color": "#ff4a3a",
+   "angle": 0,
+   "label": "TIDE"
+  },
+  {
+   "id": "shootAgain",
+   "pos": [
+    278,
+    120
+   ],
+   "shape": "round",
+   "size": 11,
+   "color": "#ff9a3a",
+   "angle": 0,
+   "label": "AGAIN"
+  },
+  {
+   "id": "crownLamp",
+   "pos": [
+    214,
+    196
+   ],
+   "shape": "round",
+   "size": 11,
+   "color": "#ffd23a",
+   "angle": 0,
+   "label": "ALIVE"
+  },
+  {
+   "id": "superFlipper",
+   "pos": [
+    336,
+    240
+   ],
+   "shape": "round",
+   "size": 11,
+   "color": "#ff4a3a",
+   "angle": 0,
+   "label": "SUPER"
+  },
+  {
+   "id": "loadLit",
+   "pos": [
+    234,
+    448
+   ],
+   "shape": "round",
+   "size": 7,
+   "color": "#ff4a3a",
+   "angle": 0,
+   "label": "LOAD",
+   "deck": "cellar"
+  },
+  {
+   "id": "stairsLit",
+   "pos": [
+    256,
+    462
+   ],
+   "shape": "arrow",
+   "size": 7,
+   "color": "#38d8c8",
+   "angle": -6,
+   "deck": "cellar"
+  },
+  {
+   "id": "page1",
+   "pos": [
+    272,
+    438
+   ],
+   "shape": "round",
+   "size": 5,
+   "color": "#ffd23a",
+   "angle": 0,
+   "deck": "cellar"
+  },
+  {
+   "id": "page2",
+   "pos": [
+    278,
+    420
+   ],
+   "shape": "round",
+   "size": 5,
+   "color": "#ffd23a",
+   "angle": 0,
+   "deck": "cellar"
+  },
+  {
+   "id": "page3",
+   "pos": [
+    296,
+    428
+   ],
+   "shape": "round",
+   "size": 5,
+   "color": "#ffd23a",
+   "angle": 0,
+   "deck": "cellar"
+  },
+  {
+   "id": "page4",
+   "pos": [
+    314,
+    430
+   ],
+   "shape": "round",
+   "size": 5,
+   "color": "#ffd23a",
+   "angle": 0,
+   "deck": "cellar"
+  },
+  {
+   "id": "page5",
+   "pos": [
+    326,
+    444
+   ],
+   "shape": "round",
+   "size": 5,
+   "color": "#ffd23a",
+   "angle": 0,
+   "deck": "cellar"
+  },
+  {
+   "id": "page6",
+   "pos": [
+    328,
+    424
+   ],
+   "shape": "round",
+   "size": 5,
+   "color": "#ffd23a",
+   "angle": 0,
+   "deck": "cellar"
+  },
+  {
+   "id": "page7",
+   "pos": [
+    322,
+    404
+   ],
+   "shape": "round",
+   "size": 5,
+   "color": "#ffd23a",
+   "angle": 0,
+   "deck": "cellar"
+  },
+  {
+   "id": "tube1",
+   "pos": [
+    506,
+    300
+   ],
+   "shape": "arrow",
+   "size": 9,
+   "color": "#4aa8ff",
+   "angle": 0
+  },
+  {
+   "id": "tube2",
+   "pos": [
+    543,
+    300
+   ],
+   "shape": "arrow",
+   "size": 9,
+   "color": "#4aa8ff",
+   "angle": 0
+  },
+  {
+   "id": "tube3",
+   "pos": [
+    506,
+    255
+   ],
+   "shape": "arrow",
+   "size": 9,
+   "color": "#4aa8ff",
+   "angle": 0
+  },
+  {
+   "id": "tube4",
+   "pos": [
+    543,
+    255
+   ],
+   "shape": "arrow",
+   "size": 9,
+   "color": "#4aa8ff",
+   "angle": 0
+  }
+ ],
+ "decals": []
 }

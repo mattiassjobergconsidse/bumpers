@@ -3,7 +3,7 @@
  "id": "ghoul-house",
  "title": "Ghoul House",
  "description": "Madame Morgue presents a night of very bad films. Nobody leaves early.",
- "descriptionSv": "Madame Morgue bjuder p\u00e5 en natt av usla filmer. Ingen g\u00e5r i f\u00f6rtid.",
+ "descriptionSv": "Madame Morgue bjuder på en natt av usla filmer. Ingen går i förtid.",
  "era": "video",
  "playfield": {
   "width": 514,
@@ -130,13 +130,13 @@
    "look": "tunnel",
    "eject": {
     "velocity": [
-     0.1,
+     0,
      -0.25,
      0
     ],
     "from": [
-     230,
-     600
+     174,
+     340
     ],
     "jitter": 0.05
    }
@@ -242,7 +242,7 @@
     133.8,
     165.0
    ],
-   "length": 74,
+   "length": 76.0,
    "baseRadius": 11.5,
    "tipRadius": 7,
    "restDeg": -33,
@@ -256,7 +256,7 @@
     320.5,
     165.0
    ],
-   "length": 74,
+   "length": 76.0,
    "baseRadius": 11.5,
    "tipRadius": 7,
    "restDeg": -33,
@@ -473,7 +473,7 @@
      597.8
     ],
     [
-     50.8,
+     38.8,
      677.9
     ],
     [
@@ -700,7 +700,7 @@
    "switch": "garage",
    "eject": {
     "velocity": [
-     -0.6,
+     -0.36,
      -0.35,
      0
     ],
@@ -889,7 +889,7 @@
    "onPlayfield": false,
    "eject": {
     "velocity": [
-     -0.6,
+     -0.36,
      -0.35,
      0
     ],
@@ -930,7 +930,7 @@
    "switch": "cellar",
    "eject": {
     "velocity": [
-     -0.6,
+     -0.36,
      -0.35,
      0
     ],
@@ -1033,7 +1033,7 @@
   {
    "type": "ramp",
    "id": "rampR",
-   "width": 50,
+   "width": 62,
    "wireFrom": 0.4,
    "color": "#c8a060",
    "path": [
@@ -1069,7 +1069,7 @@
     ],
     [
      429.9,
-     928.0,
+     928,
      76
     ],
     [
@@ -1089,7 +1089,7 @@
     ],
     [
      454.3,
-     590.0,
+     590,
      56
     ],
     [
@@ -1157,19 +1157,19 @@
    "id": "cryptL",
    "path": [
     [
-     326.3,
+     330.3,
      691.6
     ],
     [
-     338.0,
+     342,
      726.8
     ],
     [
-     348.8,
+     352.8,
      761.9
     ],
     [
-     357.6,
+     361.6,
      785.4
     ]
    ],
@@ -1303,7 +1303,7 @@
      603.7
     ],
     [
-     427.9,
+     432.7,
      636.9
     ],
     [
@@ -1423,7 +1423,7 @@
    "switch": "backDoor",
    "eject": {
     "velocity": [
-     -0.6,
+     -0.36,
      -0.35,
      0
     ],

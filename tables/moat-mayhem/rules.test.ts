@@ -245,3 +245,24 @@ it("R-SKILL: a held left flipper lights all shots and starts a rush", () => {
   r.handle([{ t: "switch", id: "dragonMade", closed: true }], []);
   expect(r.state.players[0]?.state).toMatchObject({ rush: 1, bold: false, skill: null });
 });
+it("R-JETS: forty hits pay 5M and make the forge hotter, up to 200,000", () => {
+  const g = game();
+  for (let i = 0; i < 40; i++) g.hit("jet");
+  expect(g.score()).toBe(40 * 50_000 + 5 * M);
+  expect(g.state().jetValue).toBe(75_000);
+  for (let i = 0; i < 400; i++) g.hit("jet");
+  expect(g.state().jetValue).toBe(200_000);
+});
+it("R-WITCH: she always has something to say, and lets the ball go", () => {
+  const g = game();
+  const seen = new Set<string>();
+  for (let i = 0; i < 40; i++) {
+    g.hit("witch");
+    seen.add(`${g.r.view().title} ${g.r.view().sub}`);
+    g.wait(3000);
+    Object.assign(g.state(), { mode: "none", crocsReady: false, crocs: false, locks: 0 });
+    g.state().extraLit = 0;
+  }
+  expect(seen.size).toBeGreaterThan(4);
+  expect(g.coil("witch")).toBe("fire");
+});

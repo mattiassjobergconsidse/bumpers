@@ -1,154 +1,2219 @@
 {
-  "formatVersion": 1,
-  "id": "dino-daycare",
-  "title": "Dino Daycare",
-  "description": "The babies have run off, and their mother is hungry.",
-  "descriptionSv": "Ungarna har rymt från dagis, och mamma är hungrig.",
-  "kids": true,
-  "era": "video",
-  "playfield": {"width": 514, "length": 1168},
-  "theme": {"playfield": "#e8b98a", "playfieldEdge": "#b9764f", "accent": "#ff7a59", "cabinet": "#5b3f8f", "wall": "#f4ead6"},
-  "parts": [
-    {"type": "wall", "id": "leftWall", "path": [[7, 996], [6, 214]], "material": "wood"},
-    {"type": "wall", "id": "laneDivider", "path": [[474, 45], [474, 930]], "material": "wood"},
-    {"type": "wall", "id": "rightWall", "path": [[511, 996], [511, 45], [474, 45]], "material": "wood"},
-    {"type": "arc", "id": "outerArcL", "center": [166, 996], "arcRadius": 159, "from": 90, "to": 180},
-    {"type": "wall", "id": "outerTop", "path": [[166, 1155], [352, 1155]]},
-    {"type": "arc", "id": "outerArcR", "center": [352, 996], "arcRadius": 159, "from": 0, "to": 90},
-    {"type": "gate", "id": "laneGate", "a": [474, 934], "b": [509, 978], "pass": [-0.2, 1]},
-    {"type": "wall", "id": "rightApron", "path": [[474, 222], [288, 92]], "material": "wood"},
-    {"type": "wall", "id": "leftApron", "path": [[6, 214], [180, 92]], "material": "wood"},
-    {"type": "plunger", "id": "plunger", "pos": [493, 62], "mode": "auto", "speed": 3.1, "switch": "shooterLane"},
-    {"type": "drain", "id": "drain", "y": 62},
-    {"type": "flipper", "id": "flipperL", "side": "left", "pos": [146, 201]},
-    {"type": "flipper", "id": "flipperR", "side": "right", "pos": [319, 201]},
-    {"type": "wall", "id": "guideL", "path": [[38, 384], [38, 275], [134, 219]]},
-    {"type": "wall", "id": "guideR", "path": [[427, 384], [427, 275], [331, 219]]},
-    {"type": "slingshot", "id": "slingL", "a": [78, 398], "b": [134, 274], "c": [77, 310], "switch": "slingL"},
-    {"type": "slingshot", "id": "slingR", "a": [331, 274], "b": [387, 398], "c": [388, 310], "switch": "slingR"},
-    {"type": "rollover", "id": "outL", "pos": [22, 334], "size": [13, 12], "switch": "outL"},
-    {"type": "rollover", "id": "inL", "pos": [56, 334], "size": [13, 12], "switch": "inL"},
-    {"type": "rollover", "id": "inR", "pos": [409, 334], "size": [13, 12], "switch": "inR"},
-    {"type": "rollover", "id": "outR", "pos": [449, 334], "size": [13, 12], "switch": "outR"},
-    {"type": "kicker", "id": "shieldL", "pos": [21, 298], "captureRadius": 16, "switch": "shieldL", "enabled": false, "look": "shield", "color": "#3a8fd0", "eject": {"velocity": [0.2, 0.3, 0.6], "jitter": 0.04, "lift": 42}},
-    {"type": "kicker", "id": "shieldR", "pos": [450, 298], "captureRadius": 16, "switch": "shieldR", "enabled": false, "look": "shield", "color": "#3a8fd0", "eject": {"velocity": [-0.2, 0.3, 0.6], "jitter": 0.04, "lift": 42}},
-    {"type": "wall", "id": "cornerL", "path": [[7, 560], [29, 518]], "material": "plastic"},
-    {"type": "target", "id": "nap", "a": [31, 514], "b": [36, 484], "switch": "nap", "color": "#8fd0ff"},
-    {"type": "post", "pos": [37, 480], "radius": 4},
-    {"type": "kicker", "id": "corner", "pos": [27, 652], "captureRadius": 17, "switch": "corner", "eject": {"velocity": [0.28, -0.9, 0], "jitter": 0.06}},
-    {"type": "wall", "id": "cornerTop", "path": [[7, 676], [46, 676]]},
-    {"type": "wall", "id": "penL", "path": [[48, 618], [46, 676], [44, 742], [70, 766]], "material": "plastic"},
-    {"type": "wall", "id": "penR", "path": [[128, 652], [124, 736], [106, 754]], "material": "plastic"},
-    {"type": "target", "id": "triplet", "a": [73, 765], "b": [103, 757], "switch": "triplet", "color": "#ffd24a"},
-    {"type": "kicker", "id": "pen", "pos": [86, 728], "captureRadius": 17, "switch": "pen", "enabled": false, "eject": {"velocity": [0.12, -0.95, 0], "jitter": 0.06}},
-    {"type": "targetBank", "id": "fence", "a": [63, 632], "b": [121, 656], "switches": ["fence"], "lowered": true, "color": "#e8553f", "moveMs": 500},
-    {"type": "target", "id": "bar1", "a": [47, 614], "b": [60, 628], "switch": "bar1", "color": "#58b0e0"},
-    {"type": "target", "id": "bar2", "a": [125, 655], "b": [140, 664], "switch": "bar2", "color": "#58b0e0"},
-    {"type": "wall", "id": "penSide", "path": [[142, 667], [140, 672]], "material": "plastic"},
-    {"type": "target", "id": "gift", "a": [140, 676], "b": [134, 708], "switch": "gift", "color": "#c08af0"},
-    {"type": "wall", "id": "penBack", "path": [[133, 712], [124, 736]], "material": "plastic"},
-    {"type": "ramp", "id": "tower", "width": 48, "wireFrom": 0.3, "color": "#e8b04a", "path": [[112, 806, 0], [80, 826, 24], [50, 858, 50], [34, 910, 68], [36, 966, 75], [58, 992, 76], [80, 966, 75], [102, 890, 70], [128, 800, 64], [150, 700, 57], [128, 600, 50], [84, 490, 38], [57, 384, 14]], "switches": [{"at": 0.04, "switch": "towerEnter"}, {"at": 0.24, "switch": "towerMade"}]},
-    {"type": "wall", "id": "trackLow", "path": [[118, 838], [104, 846], [60, 892], [14, 964], [7, 990]]},
-    {"type": "post", "pos": [119, 836], "radius": 3},
-    {"type": "wall", "id": "trackIn", "path": [[112, 900], [78, 946], [64, 980]]},
-    {"type": "post", "pos": [114, 897], "radius": 4},
-    {"type": "arc", "id": "innerArcL", "center": [166, 996], "arcRadius": 104, "from": 90, "to": 180},
-    {"type": "wall", "id": "innerTop", "path": [[166, 1100], [262, 1086]]},
-    {"type": "post", "pos": [264, 1086], "radius": 4},
-    {"type": "wall", "id": "innerTopR", "path": [[352, 1100], [372, 1098]]},
-    {"type": "post", "pos": [350, 1100], "radius": 4},
-    {"type": "arc", "id": "innerArcR", "center": [352, 996], "arcRadius": 104, "from": 0, "to": 78},
-    {"type": "wall", "id": "trackR", "path": [[456, 996], [436, 900], [412, 816]]},
-    {"type": "post", "pos": [411, 813], "radius": 4},
-    {"type": "rollover", "id": "trackLeft", "pos": [52, 930], "size": [26, 16], "switch": "trackLeft", "hidden": true},
-    {"type": "rollover", "id": "trackTop", "pos": [200, 1128], "size": [8, 26], "switch": "trackTop", "hidden": true},
-    {"type": "rollover", "id": "trackRight", "pos": [446, 860], "size": [26, 8], "switch": "trackRight", "hidden": true},
-    {"type": "targetBank", "id": "signal", "a": [304, 1100], "b": [304, 1152], "switches": ["signal"], "lowered": true, "color": "#e8553f", "moveMs": 250},
-    {"type": "post", "pos": [172, 905], "radius": 4},
-    {"type": "ramp", "id": "mama", "width": 52, "wireFrom": 0.36, "color": "#d0453a", "path": [[143, 902, 0], [137, 960, 30], [128, 1020, 56], [128, 1074, 70], [154, 1108, 76], [192, 1102, 77], [210, 1050, 76], [192, 960, 73], [164, 880, 69], [166, 780, 62], [176, 700, 56], [132, 590, 48], [76, 480, 36], [57, 384, 14]], "switches": [{"at": 0.04, "switch": "mamaEnter"}, {"at": 0.17, "switch": "mamaMade"}], "diverter": {"id": "bite", "at": 0.2, "to": "mouth"}},
-    {"type": "kicker", "id": "mouth", "pos": [128, 1080], "switch": "mouth", "onPlayfield": false, "eject": {"ramp": "mama", "at": 0.24, "speed": 0.9}},
-    {"type": "wall", "id": "topL", "path": [[174, 908], [182, 960], [186, 1030], [206, 1066], [236, 1088]]},
-    {"type": "wall", "id": "topR", "path": [[236, 926], [240, 968]]},
-    {"type": "post", "pos": [236, 923], "radius": 3},
-    {"type": "spinner", "id": "top", "a": [185, 985], "b": [236, 972], "switch": "top"},
-    {"type": "captiveBall", "id": "car", "pos": [284, 826], "direction": [0, 1], "travel": 24, "switch": "car"},
-    {"type": "wall", "id": "carBox", "path": [[269, 830], [269, 874], [299, 874], [299, 830]]},
-    {"type": "target", "id": "trap1", "a": [241, 915], "b": [262, 882], "switch": "trap1", "color": "#a8f07a"},
-    {"type": "target", "id": "trap2", "a": [303, 850], "b": [318, 878], "switch": "trap2", "color": "#a8f07a"},
-    {"type": "wall", "id": "carTop", "path": [[242, 918], [262, 906], [320, 880]], "material": "plastic", "height": 60},
-    {"type": "popBumper", "id": "drum1", "pos": [288, 986], "radius": 21, "strength": 0.85, "switch": "drum1"},
-    {"type": "popBumper", "id": "drum2", "pos": [328, 1046], "radius": 21, "strength": 0.85, "switch": "drum2"},
-    {"type": "popBumper", "id": "drum3", "pos": [404, 1034], "radius": 21, "strength": 0.85, "switch": "drum3"},
-    {"type": "target", "id": "volcano", "a": [347, 962], "b": [373, 972], "switch": "volcano", "color": "#ffb040"},
-    {"type": "wall", "id": "drumFloor", "path": [[375, 973], [402, 990]]},
-    {"type": "wall", "id": "drumR", "path": [[352, 824], [366, 880], [388, 944], [436, 1010], [448, 1034]]},
-    {"type": "ramp", "id": "spiral", "width": 52, "wireFrom": 0.3, "color": "#58b8a0", "path": [[380, 800, 0], [394, 870, 26], [410, 950, 50], [424, 1040, 67], [430, 1100, 73], [402, 1138, 76], [354, 1134, 76], [318, 1098, 75], [312, 1040, 74], [342, 994, 73], [398, 984, 72], [448, 1000, 70], [474, 950, 66], [476, 890, 58], [450, 852, 48], [424, 822, 36], [413, 786, 24], [412, 744, 14]], "switches": [{"at": 0.04, "switch": "spiralEnter"}, {"at": 0.24, "switch": "spiralMade"}]},
-    {"type": "post", "pos": [466, 768], "radius": 5},
-    {"type": "wall", "id": "cornerU", "path": [[430, 700], [442, 724], [466, 764]], "material": "wood"},
-    {"type": "flipper", "id": "flipperU", "side": "right", "pos": [432, 692], "length": 58, "baseRadius": 10, "tipRadius": 6, "restDeg": -60, "strokeDeg": 52},
-    {"type": "ramp", "id": "wings", "width": 44, "wireFrom": 0.34, "color": "#7aa8e8", "path": [[434, 628, 0], [444, 664, 20], [451, 700, 40], [474, 770, 58], [486, 830, 68], [490, 880, 73], [480, 944, 76], [460, 950, 76], [452, 900, 74], [460, 820, 68], [476, 720, 60], [478, 630, 53], [456, 530, 45], [424, 450, 33], [408, 384, 14]], "switches": [{"at": 0.04, "switch": "wingsEnter"}, {"at": 0.26, "switch": "wingsMade"}]},
-    {"type": "wall", "id": "wingsBox", "path": [[456, 618], [432, 560]], "material": "plastic"},
-    {"type": "target", "id": "star", "a": [431, 556], "b": [430, 526], "switch": "star", "color": "#ffe14d"},
-    {"type": "wall", "id": "wingsFoot", "path": [[430, 522], [440, 476], [474, 458]], "material": "plastic"},
-    {"type": "decor", "id": "carToy", "shape": "pedalCar", "pos": [284, 908, 42], "size": [44, 62, 28], "color": "#d0453a", "follows": {"id": "carTurn", "angles": [32, -32]}},
-    {"type": "decor", "id": "blocks", "shape": "blocks", "pos": [32, 1000, 0], "size": [44, 44, 132], "color": "#ffc23a", "turn": 14},
-    {"type": "decor", "id": "mother", "shape": "rex", "pos": [122, 1112, 46], "size": [62, 50, 112], "color": "#6ab07a", "shakeWith": "chew", "turn": -6},
-    {"type": "decor", "id": "triplets", "shape": "babies", "pos": [52, 796, 0], "size": [60, 24, 32], "color": "#7cc27a", "turn": 16}
-  ],
-  "lamps": [
-    {"id": "cornerArrow", "pos": [52, 584], "shape": "arrow", "size": 11, "color": "#ffffff", "angle": -22},
-    {"id": "penArrow", "pos": [104, 596], "shape": "arrow", "size": 11, "color": "#ffffff", "angle": -14},
-    {"id": "towerArrow", "pos": [150, 782], "shape": "arrow", "size": 11, "color": "#ffffff", "angle": -70},
-    {"id": "loopArrow", "pos": [160, 812], "shape": "arrow", "size": 11, "color": "#ffffff", "angle": -58},
-    {"id": "mamaArrow", "pos": [150, 846], "shape": "arrow", "size": 11, "color": "#ffffff", "angle": -6},
-    {"id": "topArrow", "pos": [212, 884], "shape": "arrow", "size": 11, "color": "#ffffff", "angle": -2},
-    {"id": "carArrow", "pos": [284, 782], "shape": "arrow", "size": 11, "color": "#ffffff", "angle": 0},
-    {"id": "spiralArrow", "pos": [372, 756], "shape": "arrow", "size": 11, "color": "#ffffff", "angle": 10},
-    {"id": "orbitArrow", "pos": [420, 752], "shape": "arrow", "size": 11, "color": "#ffffff", "angle": 14},
-    {"id": "wingsArrow", "pos": [412, 592], "shape": "arrow", "size": 11, "color": "#ffffff", "angle": 24},
-    {"id": "volcanoArrow", "pos": [334, 806], "shape": "arrow", "size": 11, "color": "#ffffff", "angle": 6},
-    {"id": "stompS", "pos": [66, 556], "shape": "round", "size": 10, "color": "#ffd84a", "angle": 0, "label": "S"},
-    {"id": "stompT", "pos": [158, 804], "shape": "round", "size": 10, "color": "#ffd84a", "angle": 0, "label": "T"},
-    {"id": "stompO", "pos": [364, 716], "shape": "round", "size": 10, "color": "#ffd84a", "angle": 0, "label": "O"},
-    {"id": "stompM", "pos": [408, 716], "shape": "round", "size": 10, "color": "#ffd84a", "angle": 0, "label": "M"},
-    {"id": "stompP", "pos": [398, 560], "shape": "round", "size": 10, "color": "#ffd84a", "angle": 0, "label": "P"},
-    {"id": "lunch1", "pos": [258, 752], "shape": "round", "size": 8, "color": "#ff8a5a", "angle": 0, "label": "M"},
-    {"id": "lunch2", "pos": [276, 740], "shape": "round", "size": 8, "color": "#ff8a5a", "angle": 0, "label": "A"},
-    {"id": "lunch3", "pos": [294, 740], "shape": "round", "size": 8, "color": "#ff8a5a", "angle": 0, "label": "M"},
-    {"id": "lunch4", "pos": [312, 752], "shape": "round", "size": 8, "color": "#ff8a5a", "angle": 0, "label": "A"},
-    {"id": "turnL", "pos": [240, 794], "shape": "arrow", "size": 9, "color": "#ff8a5a", "angle": 55},
-    {"id": "turnR", "pos": [330, 770], "shape": "arrow", "size": 9, "color": "#ff8a5a", "angle": -55},
-    {"id": "key1", "pos": [208, 690], "shape": "round", "size": 10, "color": "#ffffff", "angle": 0, "label": "K"},
-    {"id": "key2", "pos": [234, 690], "shape": "round", "size": 10, "color": "#ffffff", "angle": 0, "label": "E"},
-    {"id": "key3", "pos": [260, 690], "shape": "round", "size": 10, "color": "#ffffff", "angle": 0, "label": "Y"},
-    {"id": "giftLamp", "pos": [164, 690], "shape": "round", "size": 9, "color": "#c08af0", "angle": 0, "label": "GIFT"},
-    {"id": "trap1Lamp", "pos": [236, 868], "shape": "round", "size": 7, "color": "#a8f07a", "angle": 0},
-    {"id": "trap2Lamp", "pos": [326, 846], "shape": "round", "size": 7, "color": "#a8f07a", "angle": 0},
-    {"id": "volcanoLamp", "pos": [352, 946], "shape": "round", "size": 8, "color": "#ffb040", "angle": 0},
-    {"id": "starLamp", "pos": [406, 528], "shape": "round", "size": 10, "color": "#ffe14d", "angle": 0, "label": "2X"},
-    {"id": "napLamp", "pos": [56, 492], "shape": "round", "size": 8, "color": "#8fd0ff", "angle": 0, "label": "NAP"},
-    {"id": "lockLamp", "pos": [86, 690], "shape": "round", "size": 9, "color": "#ff8a5a", "angle": 0, "label": "LOCK"},
-    {"id": "extraLit", "pos": [330, 640], "shape": "round", "size": 10, "color": "#ff5a5a", "angle": 0, "label": "EXTRA"},
-    {"id": "baby1", "pos": [196, 372], "shape": "round", "size": 12, "color": "#7fe08a", "angle": 0, "label": "TRIKE"},
-    {"id": "baby2", "pos": [268, 372], "shape": "round", "size": 12, "color": "#7fe08a", "angle": 0, "label": "STEGGY"},
-    {"id": "baby3", "pos": [182, 424], "shape": "round", "size": 12, "color": "#ffe06a", "angle": 0, "label": "DIPPY"},
-    {"id": "baby4", "pos": [282, 424], "shape": "round", "size": 12, "color": "#ffe06a", "angle": 0, "label": "BONES"},
-    {"id": "baby5", "pos": [196, 476], "shape": "round", "size": 12, "color": "#ffa04a", "angle": 0, "label": "BILL"},
-    {"id": "baby6", "pos": [268, 476], "shape": "round", "size": 12, "color": "#ffa04a", "angle": 0, "label": "FLAPPY"},
-    {"id": "baby7", "pos": [182, 528], "shape": "round", "size": 12, "color": "#ff5a5a", "angle": 0, "label": "ANKY"},
-    {"id": "baby8", "pos": [282, 528], "shape": "round", "size": 12, "color": "#ff5a5a", "angle": 0, "label": "REX"},
-    {"id": "goalBabies", "pos": [160, 330], "shape": "round", "size": 10, "color": "#7fe08a", "angle": 0, "label": "BABIES"},
-    {"id": "goalLunch", "pos": [196, 312], "shape": "round", "size": 10, "color": "#ff8a5a", "angle": 0, "label": "LUNCH"},
-    {"id": "goalTriplet", "pos": [232, 304], "shape": "round", "size": 10, "color": "#ffd24a", "angle": 0, "label": "TRIPLET"},
-    {"id": "goalCorner", "pos": [268, 312], "shape": "round", "size": 10, "color": "#8fd0ff", "angle": 0, "label": "GAMES"},
-    {"id": "goalPhoto", "pos": [304, 330], "shape": "round", "size": 10, "color": "#c08af0", "angle": 0, "label": "PHOTO"},
-    {"id": "night", "pos": [232, 262], "shape": "round", "size": 15, "color": "#ffffff", "angle": 0, "label": "NIGHT"},
-    {"id": "outLLamp", "pos": [22, 362], "shape": "round", "size": 8, "color": "#8fd0ff", "angle": 0},
-    {"id": "inLLamp", "pos": [56, 362], "shape": "round", "size": 8, "color": "#ffd84a", "angle": 0},
-    {"id": "inRLamp", "pos": [409, 362], "shape": "round", "size": 8, "color": "#ffd84a", "angle": 0},
-    {"id": "outRLamp", "pos": [449, 362], "shape": "round", "size": 8, "color": "#8fd0ff", "angle": 0},
-    {"id": "shootAgain", "pos": [232, 140], "shape": "round", "size": 12, "color": "#ff9a3c", "angle": 0, "label": "AGAIN"},
-    {"id": "chew", "pos": [128, 1116], "shape": "round", "size": 1, "color": "#000000", "angle": 0}
-  ],
-  "decals": []
+ "formatVersion": 1,
+ "id": "dino-daycare",
+ "title": "Dino Daycare",
+ "description": "The babies have run off, and their mother is hungry.",
+ "descriptionSv": "Ungarna har rymt från dagis, och mamma är hungrig.",
+ "kids": true,
+ "era": "video",
+ "playfield": {
+  "width": 514,
+  "length": 1168
+ },
+ "theme": {
+  "playfield": "#e8b98a",
+  "playfieldEdge": "#b9764f",
+  "accent": "#ff7a59",
+  "cabinet": "#5b3f8f",
+  "wall": "#f4ead6"
+ },
+ "parts": [
+  {
+   "type": "wall",
+   "id": "leftWall",
+   "path": [
+    [
+     7,
+     996
+    ],
+    [
+     6,
+     214
+    ]
+   ],
+   "material": "wood"
+  },
+  {
+   "type": "wall",
+   "id": "laneDivider",
+   "path": [
+    [
+     474,
+     45
+    ],
+    [
+     474,
+     930
+    ]
+   ],
+   "material": "wood"
+  },
+  {
+   "type": "wall",
+   "id": "rightWall",
+   "path": [
+    [
+     511,
+     996
+    ],
+    [
+     511,
+     45
+    ],
+    [
+     474,
+     45
+    ]
+   ],
+   "material": "wood"
+  },
+  {
+   "type": "arc",
+   "id": "outerArcL",
+   "center": [
+    166,
+    996
+   ],
+   "arcRadius": 159,
+   "from": 90,
+   "to": 180
+  },
+  {
+   "type": "wall",
+   "id": "outerTop",
+   "path": [
+    [
+     166,
+     1155
+    ],
+    [
+     352,
+     1155
+    ]
+   ]
+  },
+  {
+   "type": "arc",
+   "id": "outerArcR",
+   "center": [
+    352,
+    996
+   ],
+   "arcRadius": 159,
+   "from": 0,
+   "to": 90
+  },
+  {
+   "type": "gate",
+   "id": "laneGate",
+   "a": [
+    474,
+    934
+   ],
+   "b": [
+    509,
+    978
+   ],
+   "pass": [
+    -0.2,
+    1
+   ]
+  },
+  {
+   "type": "wall",
+   "id": "rightApron",
+   "path": [
+    [
+     474,
+     222
+    ],
+    [
+     288,
+     92
+    ]
+   ],
+   "material": "wood"
+  },
+  {
+   "type": "wall",
+   "id": "leftApron",
+   "path": [
+    [
+     6,
+     214
+    ],
+    [
+     180,
+     92
+    ]
+   ],
+   "material": "wood"
+  },
+  {
+   "type": "plunger",
+   "id": "plunger",
+   "pos": [
+    493,
+    62
+   ],
+   "mode": "auto",
+   "speed": 3.1,
+   "switch": "shooterLane"
+  },
+  {
+   "type": "drain",
+   "id": "drain",
+   "y": 62
+  },
+  {
+   "type": "flipper",
+   "id": "flipperL",
+   "side": "left",
+   "pos": [
+    146,
+    201
+   ],
+   "length": 66.0
+  },
+  {
+   "type": "flipper",
+   "id": "flipperR",
+   "side": "right",
+   "pos": [
+    319,
+    201
+   ],
+   "length": 66.0
+  },
+  {
+   "type": "wall",
+   "id": "guideL",
+   "path": [
+    [
+     38,
+     384
+    ],
+    [
+     38,
+     275
+    ],
+    [
+     134,
+     219
+    ]
+   ]
+  },
+  {
+   "type": "wall",
+   "id": "guideR",
+   "path": [
+    [
+     427,
+     384
+    ],
+    [
+     427,
+     275
+    ],
+    [
+     331,
+     219
+    ]
+   ]
+  },
+  {
+   "type": "slingshot",
+   "id": "slingL",
+   "a": [
+    78,
+    398
+   ],
+   "b": [
+    134,
+    274
+   ],
+   "c": [
+    77,
+    310
+   ],
+   "switch": "slingL"
+  },
+  {
+   "type": "slingshot",
+   "id": "slingR",
+   "a": [
+    331,
+    274
+   ],
+   "b": [
+    387,
+    398
+   ],
+   "c": [
+    388,
+    310
+   ],
+   "switch": "slingR"
+  },
+  {
+   "type": "rollover",
+   "id": "outL",
+   "pos": [
+    22,
+    334
+   ],
+   "size": [
+    13,
+    12
+   ],
+   "switch": "outL"
+  },
+  {
+   "type": "rollover",
+   "id": "inL",
+   "pos": [
+    56,
+    334
+   ],
+   "size": [
+    13,
+    12
+   ],
+   "switch": "inL"
+  },
+  {
+   "type": "rollover",
+   "id": "inR",
+   "pos": [
+    409,
+    334
+   ],
+   "size": [
+    13,
+    12
+   ],
+   "switch": "inR"
+  },
+  {
+   "type": "rollover",
+   "id": "outR",
+   "pos": [
+    449,
+    334
+   ],
+   "size": [
+    13,
+    12
+   ],
+   "switch": "outR"
+  },
+  {
+   "type": "kicker",
+   "id": "shieldL",
+   "pos": [
+    21,
+    298
+   ],
+   "captureRadius": 16,
+   "switch": "shieldL",
+   "enabled": false,
+   "look": "shield",
+   "color": "#3a8fd0",
+   "eject": {
+    "velocity": [
+     0.2,
+     0.3,
+     0.6
+    ],
+    "jitter": 0.04,
+    "lift": 42
+   }
+  },
+  {
+   "type": "kicker",
+   "id": "shieldR",
+   "pos": [
+    450,
+    298
+   ],
+   "captureRadius": 16,
+   "switch": "shieldR",
+   "enabled": false,
+   "look": "shield",
+   "color": "#3a8fd0",
+   "eject": {
+    "velocity": [
+     -0.2,
+     0.3,
+     0.6
+    ],
+    "jitter": 0.04,
+    "lift": 42
+   }
+  },
+  {
+   "type": "wall",
+   "id": "cornerL",
+   "path": [
+    [
+     7,
+     560
+    ],
+    [
+     29,
+     518
+    ]
+   ],
+   "material": "plastic"
+  },
+  {
+   "type": "target",
+   "id": "nap",
+   "a": [
+    31,
+    514
+   ],
+   "b": [
+    36,
+    484
+   ],
+   "switch": "nap",
+   "color": "#8fd0ff"
+  },
+  {
+   "type": "post",
+   "pos": [
+    37,
+    480
+   ],
+   "radius": 4
+  },
+  {
+   "type": "kicker",
+   "id": "corner",
+   "pos": [
+    27,
+    652
+   ],
+   "captureRadius": 17,
+   "switch": "corner",
+   "eject": {
+    "velocity": [
+     0.28,
+     -0.9,
+     0
+    ],
+    "jitter": 0.06
+   }
+  },
+  {
+   "type": "wall",
+   "id": "cornerTop",
+   "path": [
+    [
+     7,
+     676
+    ],
+    [
+     46,
+     676
+    ]
+   ]
+  },
+  {
+   "type": "wall",
+   "id": "penL",
+   "path": [
+    [
+     48,
+     618
+    ],
+    [
+     46,
+     676
+    ],
+    [
+     44,
+     742
+    ],
+    [
+     70,
+     766
+    ]
+   ],
+   "material": "plastic"
+  },
+  {
+   "type": "wall",
+   "id": "penR",
+   "path": [
+    [
+     128,
+     652
+    ],
+    [
+     124,
+     736
+    ],
+    [
+     106,
+     754
+    ]
+   ],
+   "material": "plastic"
+  },
+  {
+   "type": "target",
+   "id": "triplet",
+   "a": [
+    73,
+    765
+   ],
+   "b": [
+    103,
+    757
+   ],
+   "switch": "triplet",
+   "color": "#ffd24a"
+  },
+  {
+   "type": "kicker",
+   "id": "pen",
+   "pos": [
+    86,
+    728
+   ],
+   "captureRadius": 17,
+   "switch": "pen",
+   "enabled": false,
+   "eject": {
+    "velocity": [
+     0.21,
+     -0.95,
+     0
+    ],
+    "jitter": 0.06
+   }
+  },
+  {
+   "type": "targetBank",
+   "id": "fence",
+   "a": [
+    63,
+    632
+   ],
+   "b": [
+    121,
+    656
+   ],
+   "switches": [
+    "fence"
+   ],
+   "lowered": true,
+   "color": "#e8553f",
+   "moveMs": 500
+  },
+  {
+   "type": "target",
+   "id": "bar1",
+   "a": [
+    47,
+    614
+   ],
+   "b": [
+    60,
+    628
+   ],
+   "switch": "bar1",
+   "color": "#58b0e0"
+  },
+  {
+   "type": "target",
+   "id": "bar2",
+   "a": [
+    125,
+    655
+   ],
+   "b": [
+    140,
+    664
+   ],
+   "switch": "bar2",
+   "color": "#58b0e0"
+  },
+  {
+   "type": "wall",
+   "id": "penSide",
+   "path": [
+    [
+     142,
+     667
+    ],
+    [
+     140,
+     672
+    ]
+   ],
+   "material": "plastic"
+  },
+  {
+   "type": "target",
+   "id": "gift",
+   "a": [
+    140,
+    676
+   ],
+   "b": [
+    134,
+    708
+   ],
+   "switch": "gift",
+   "color": "#c08af0"
+  },
+  {
+   "type": "wall",
+   "id": "penBack",
+   "path": [
+    [
+     133,
+     712
+    ],
+    [
+     124,
+     736
+    ]
+   ],
+   "material": "plastic"
+  },
+  {
+   "type": "ramp",
+   "id": "tower",
+   "width": 48,
+   "wireFrom": 0.3,
+   "color": "#e8b04a",
+   "path": [
+    [
+     112,
+     806,
+     0
+    ],
+    [
+     80,
+     826,
+     24
+    ],
+    [
+     50,
+     858,
+     50
+    ],
+    [
+     34,
+     910,
+     68
+    ],
+    [
+     36,
+     966,
+     75
+    ],
+    [
+     58,
+     992,
+     76
+    ],
+    [
+     80,
+     966,
+     75
+    ],
+    [
+     102,
+     890,
+     70
+    ],
+    [
+     128,
+     800,
+     64
+    ],
+    [
+     150,
+     700,
+     57
+    ],
+    [
+     128,
+     600,
+     50
+    ],
+    [
+     84,
+     490,
+     38
+    ],
+    [
+     57,
+     384,
+     14
+    ]
+   ],
+   "switches": [
+    {
+     "at": 0.04,
+     "switch": "towerEnter"
+    },
+    {
+     "at": 0.24,
+     "switch": "towerMade"
+    }
+   ]
+  },
+  {
+   "type": "wall",
+   "id": "trackLow",
+   "path": [
+    [
+     118,
+     838
+    ],
+    [
+     104,
+     846
+    ],
+    [
+     60,
+     892
+    ],
+    [
+     14,
+     964
+    ],
+    [
+     7,
+     990
+    ]
+   ]
+  },
+  {
+   "type": "post",
+   "pos": [
+    119,
+    836
+   ],
+   "radius": 3
+  },
+  {
+   "type": "wall",
+   "id": "trackIn",
+   "path": [
+    [
+     112,
+     900
+    ],
+    [
+     78,
+     946
+    ],
+    [
+     64,
+     980
+    ]
+   ]
+  },
+  {
+   "type": "post",
+   "pos": [
+    114,
+    897
+   ],
+   "radius": 4
+  },
+  {
+   "type": "arc",
+   "id": "innerArcL",
+   "center": [
+    166,
+    996
+   ],
+   "arcRadius": 104,
+   "from": 90,
+   "to": 180
+  },
+  {
+   "type": "wall",
+   "id": "innerTop",
+   "path": [
+    [
+     166,
+     1100
+    ],
+    [
+     262,
+     1086
+    ]
+   ]
+  },
+  {
+   "type": "post",
+   "pos": [
+    264,
+    1086
+   ],
+   "radius": 4
+  },
+  {
+   "type": "wall",
+   "id": "innerTopR",
+   "path": [
+    [
+     352,
+     1100
+    ],
+    [
+     372,
+     1098
+    ]
+   ]
+  },
+  {
+   "type": "post",
+   "pos": [
+    350,
+    1100
+   ],
+   "radius": 4
+  },
+  {
+   "type": "arc",
+   "id": "innerArcR",
+   "center": [
+    352,
+    996
+   ],
+   "arcRadius": 104,
+   "from": 0,
+   "to": 78
+  },
+  {
+   "type": "wall",
+   "id": "trackR",
+   "path": [
+    [
+     456,
+     996
+    ],
+    [
+     436,
+     900
+    ],
+    [
+     412,
+     816
+    ]
+   ]
+  },
+  {
+   "type": "post",
+   "pos": [
+    411,
+    813
+   ],
+   "radius": 4
+  },
+  {
+   "type": "rollover",
+   "id": "trackLeft",
+   "pos": [
+    52,
+    930
+   ],
+   "size": [
+    26,
+    16
+   ],
+   "switch": "trackLeft",
+   "hidden": true
+  },
+  {
+   "type": "rollover",
+   "id": "trackTop",
+   "pos": [
+    200,
+    1128
+   ],
+   "size": [
+    8,
+    26
+   ],
+   "switch": "trackTop",
+   "hidden": true
+  },
+  {
+   "type": "rollover",
+   "id": "trackRight",
+   "pos": [
+    446,
+    860
+   ],
+   "size": [
+    26,
+    8
+   ],
+   "switch": "trackRight",
+   "hidden": true
+  },
+  {
+   "type": "targetBank",
+   "id": "signal",
+   "a": [
+    304,
+    1100
+   ],
+   "b": [
+    304,
+    1152
+   ],
+   "switches": [
+    "signal"
+   ],
+   "lowered": true,
+   "color": "#e8553f",
+   "moveMs": 250
+  },
+  {
+   "type": "post",
+   "pos": [
+    172,
+    905
+   ],
+   "radius": 4
+  },
+  {
+   "type": "ramp",
+   "id": "mama",
+   "width": 52,
+   "wireFrom": 0.36,
+   "color": "#d0453a",
+   "path": [
+    [
+     143,
+     902,
+     0
+    ],
+    [
+     137,
+     960,
+     30
+    ],
+    [
+     128,
+     1020,
+     56
+    ],
+    [
+     128,
+     1074,
+     70
+    ],
+    [
+     154,
+     1108,
+     76
+    ],
+    [
+     192,
+     1102,
+     77
+    ],
+    [
+     210,
+     1050,
+     76
+    ],
+    [
+     192,
+     960,
+     73
+    ],
+    [
+     164,
+     880,
+     69
+    ],
+    [
+     166,
+     780,
+     62
+    ],
+    [
+     176,
+     700,
+     56
+    ],
+    [
+     132,
+     590,
+     48
+    ],
+    [
+     76,
+     480,
+     36
+    ],
+    [
+     57,
+     384,
+     14
+    ]
+   ],
+   "switches": [
+    {
+     "at": 0.04,
+     "switch": "mamaEnter"
+    },
+    {
+     "at": 0.17,
+     "switch": "mamaMade"
+    }
+   ],
+   "diverter": {
+    "id": "bite",
+    "at": 0.2,
+    "to": "mouth"
+   }
+  },
+  {
+   "type": "kicker",
+   "id": "mouth",
+   "pos": [
+    128,
+    1080
+   ],
+   "switch": "mouth",
+   "onPlayfield": false,
+   "eject": {
+    "ramp": "mama",
+    "at": 0.24,
+    "speed": 0.9
+   }
+  },
+  {
+   "type": "wall",
+   "id": "topL",
+   "path": [
+    [
+     174,
+     908
+    ],
+    [
+     182,
+     960
+    ],
+    [
+     186,
+     1030
+    ],
+    [
+     206,
+     1066
+    ],
+    [
+     236,
+     1088
+    ]
+   ]
+  },
+  {
+   "type": "wall",
+   "id": "topR",
+   "path": [
+    [
+     236,
+     926
+    ],
+    [
+     240,
+     968
+    ]
+   ]
+  },
+  {
+   "type": "post",
+   "pos": [
+    236,
+    923
+   ],
+   "radius": 3
+  },
+  {
+   "type": "spinner",
+   "id": "top",
+   "a": [
+    185,
+    985
+   ],
+   "b": [
+    236,
+    972
+   ],
+   "switch": "top"
+  },
+  {
+   "type": "captiveBall",
+   "id": "car",
+   "pos": [
+    284,
+    826
+   ],
+   "direction": [
+    0,
+    1
+   ],
+   "travel": 24,
+   "switch": "car"
+  },
+  {
+   "type": "wall",
+   "id": "carBox",
+   "path": [
+    [
+     269,
+     830
+    ],
+    [
+     269,
+     874
+    ],
+    [
+     299,
+     874
+    ],
+    [
+     299,
+     830
+    ]
+   ]
+  },
+  {
+   "type": "target",
+   "id": "trap1",
+   "a": [
+    241,
+    915
+   ],
+   "b": [
+    262,
+    882
+   ],
+   "switch": "trap1",
+   "color": "#a8f07a"
+  },
+  {
+   "type": "target",
+   "id": "trap2",
+   "a": [
+    303,
+    850
+   ],
+   "b": [
+    318,
+    878
+   ],
+   "switch": "trap2",
+   "color": "#a8f07a"
+  },
+  {
+   "type": "wall",
+   "id": "carTop",
+   "path": [
+    [
+     242,
+     918
+    ],
+    [
+     262,
+     906
+    ],
+    [
+     320,
+     880
+    ]
+   ],
+   "material": "plastic",
+   "height": 60
+  },
+  {
+   "type": "popBumper",
+   "id": "drum1",
+   "pos": [
+    288,
+    986
+   ],
+   "radius": 21,
+   "strength": 0.85,
+   "switch": "drum1"
+  },
+  {
+   "type": "popBumper",
+   "id": "drum2",
+   "pos": [
+    328,
+    1046
+   ],
+   "radius": 21,
+   "strength": 0.85,
+   "switch": "drum2"
+  },
+  {
+   "type": "popBumper",
+   "id": "drum3",
+   "pos": [
+    404,
+    1034
+   ],
+   "radius": 21,
+   "strength": 0.85,
+   "switch": "drum3"
+  },
+  {
+   "type": "target",
+   "id": "volcano",
+   "a": [
+    347,
+    962
+   ],
+   "b": [
+    373,
+    972
+   ],
+   "switch": "volcano",
+   "color": "#ffb040"
+  },
+  {
+   "type": "wall",
+   "id": "drumFloor",
+   "path": [
+    [
+     375,
+     973
+    ],
+    [
+     402,
+     990
+    ]
+   ]
+  },
+  {
+   "type": "wall",
+   "id": "drumR",
+   "path": [
+    [
+     352,
+     824
+    ],
+    [
+     366,
+     880
+    ],
+    [
+     388,
+     944
+    ],
+    [
+     436,
+     1010
+    ],
+    [
+     448,
+     1034
+    ]
+   ]
+  },
+  {
+   "type": "ramp",
+   "id": "spiral",
+   "width": 52,
+   "wireFrom": 0.3,
+   "color": "#58b8a0",
+   "path": [
+    [
+     380,
+     800,
+     0
+    ],
+    [
+     394,
+     870,
+     26
+    ],
+    [
+     410,
+     950,
+     50
+    ],
+    [
+     424,
+     1040,
+     67
+    ],
+    [
+     430,
+     1100,
+     73
+    ],
+    [
+     402,
+     1138,
+     76
+    ],
+    [
+     354,
+     1134,
+     76
+    ],
+    [
+     318,
+     1098,
+     75
+    ],
+    [
+     312,
+     1040,
+     74
+    ],
+    [
+     342,
+     994,
+     73
+    ],
+    [
+     398,
+     984,
+     72
+    ],
+    [
+     448,
+     1000,
+     70
+    ],
+    [
+     474,
+     950,
+     66
+    ],
+    [
+     476,
+     890,
+     58
+    ],
+    [
+     450,
+     852,
+     48
+    ],
+    [
+     424,
+     822,
+     36
+    ],
+    [
+     413,
+     786,
+     24
+    ],
+    [
+     412,
+     744,
+     14
+    ]
+   ],
+   "switches": [
+    {
+     "at": 0.04,
+     "switch": "spiralEnter"
+    },
+    {
+     "at": 0.24,
+     "switch": "spiralMade"
+    }
+   ]
+  },
+  {
+   "type": "post",
+   "pos": [
+    466,
+    768
+   ],
+   "radius": 5
+  },
+  {
+   "type": "wall",
+   "id": "cornerU",
+   "path": [
+    [
+     430,
+     700
+    ],
+    [
+     442,
+     724
+    ],
+    [
+     466,
+     764
+    ]
+   ],
+   "material": "wood"
+  },
+  {
+   "type": "flipper",
+   "id": "flipperU",
+   "side": "right",
+   "pos": [
+    432,
+    692
+   ],
+   "length": 58,
+   "baseRadius": 10,
+   "tipRadius": 6,
+   "restDeg": -60,
+   "strokeDeg": 52
+  },
+  {
+   "type": "ramp",
+   "id": "wings",
+   "width": 50,
+   "wireFrom": 0.34,
+   "color": "#7aa8e8",
+   "path": [
+    [
+     430,
+     628,
+     0
+    ],
+    [
+     442,
+     664,
+     20
+    ],
+    [
+     451,
+     700,
+     40
+    ],
+    [
+     474,
+     770,
+     58
+    ],
+    [
+     486,
+     830,
+     68
+    ],
+    [
+     490,
+     880,
+     73
+    ],
+    [
+     480,
+     944,
+     76
+    ],
+    [
+     460,
+     950,
+     76
+    ],
+    [
+     452,
+     900,
+     74
+    ],
+    [
+     460,
+     820,
+     68
+    ],
+    [
+     476,
+     720,
+     60
+    ],
+    [
+     478,
+     630,
+     53
+    ],
+    [
+     456,
+     530,
+     45
+    ],
+    [
+     424,
+     450,
+     33
+    ],
+    [
+     408,
+     384,
+     14
+    ]
+   ],
+   "switches": [
+    {
+     "at": 0.04,
+     "switch": "wingsEnter"
+    },
+    {
+     "at": 0.26,
+     "switch": "wingsMade"
+    }
+   ]
+  },
+  {
+   "type": "wall",
+   "id": "wingsBox",
+   "path": [
+    [
+     456,
+     618
+    ],
+    [
+     432,
+     560
+    ]
+   ],
+   "material": "plastic"
+  },
+  {
+   "type": "target",
+   "id": "star",
+   "a": [
+    431,
+    556
+   ],
+   "b": [
+    430,
+    526
+   ],
+   "switch": "star",
+   "color": "#ffe14d"
+  },
+  {
+   "type": "wall",
+   "id": "wingsFoot",
+   "path": [
+    [
+     430,
+     522
+    ],
+    [
+     440,
+     476
+    ],
+    [
+     474,
+     458
+    ]
+   ],
+   "material": "plastic"
+  },
+  {
+   "type": "decor",
+   "id": "carToy",
+   "shape": "pedalCar",
+   "pos": [
+    284,
+    908,
+    42
+   ],
+   "size": [
+    44,
+    62,
+    28
+   ],
+   "color": "#d0453a",
+   "follows": {
+    "id": "carTurn",
+    "angles": [
+     32,
+     -32
+    ]
+   }
+  },
+  {
+   "type": "decor",
+   "id": "blocks",
+   "shape": "blocks",
+   "pos": [
+    32,
+    1000,
+    0
+   ],
+   "size": [
+    44,
+    44,
+    132
+   ],
+   "color": "#ffc23a",
+   "turn": 14
+  },
+  {
+   "type": "decor",
+   "id": "mother",
+   "shape": "rex",
+   "pos": [
+    122,
+    1112,
+    46
+   ],
+   "size": [
+    62,
+    50,
+    112
+   ],
+   "color": "#6ab07a",
+   "shakeWith": "chew",
+   "turn": -6
+  },
+  {
+   "type": "decor",
+   "id": "triplets",
+   "shape": "babies",
+   "pos": [
+    52,
+    796,
+    0
+   ],
+   "size": [
+    60,
+    24,
+    32
+   ],
+   "color": "#7cc27a",
+   "turn": 16
+  }
+ ],
+ "lamps": [
+  {
+   "id": "cornerArrow",
+   "pos": [
+    52,
+    584
+   ],
+   "shape": "arrow",
+   "size": 11,
+   "color": "#ffffff",
+   "angle": -22
+  },
+  {
+   "id": "penArrow",
+   "pos": [
+    104,
+    596
+   ],
+   "shape": "arrow",
+   "size": 11,
+   "color": "#ffffff",
+   "angle": -14
+  },
+  {
+   "id": "towerArrow",
+   "pos": [
+    150,
+    782
+   ],
+   "shape": "arrow",
+   "size": 11,
+   "color": "#ffffff",
+   "angle": -70
+  },
+  {
+   "id": "loopArrow",
+   "pos": [
+    160,
+    812
+   ],
+   "shape": "arrow",
+   "size": 11,
+   "color": "#ffffff",
+   "angle": -58
+  },
+  {
+   "id": "mamaArrow",
+   "pos": [
+    150,
+    846
+   ],
+   "shape": "arrow",
+   "size": 11,
+   "color": "#ffffff",
+   "angle": -6
+  },
+  {
+   "id": "topArrow",
+   "pos": [
+    212,
+    884
+   ],
+   "shape": "arrow",
+   "size": 11,
+   "color": "#ffffff",
+   "angle": -2
+  },
+  {
+   "id": "carArrow",
+   "pos": [
+    284,
+    782
+   ],
+   "shape": "arrow",
+   "size": 11,
+   "color": "#ffffff",
+   "angle": 0
+  },
+  {
+   "id": "spiralArrow",
+   "pos": [
+    372,
+    756
+   ],
+   "shape": "arrow",
+   "size": 11,
+   "color": "#ffffff",
+   "angle": 10
+  },
+  {
+   "id": "orbitArrow",
+   "pos": [
+    420,
+    752
+   ],
+   "shape": "arrow",
+   "size": 11,
+   "color": "#ffffff",
+   "angle": 14
+  },
+  {
+   "id": "wingsArrow",
+   "pos": [
+    412,
+    592
+   ],
+   "shape": "arrow",
+   "size": 11,
+   "color": "#ffffff",
+   "angle": 24
+  },
+  {
+   "id": "volcanoArrow",
+   "pos": [
+    334,
+    806
+   ],
+   "shape": "arrow",
+   "size": 11,
+   "color": "#ffffff",
+   "angle": 6
+  },
+  {
+   "id": "stompS",
+   "pos": [
+    66,
+    556
+   ],
+   "shape": "round",
+   "size": 10,
+   "color": "#ffd84a",
+   "angle": 0,
+   "label": "S"
+  },
+  {
+   "id": "stompT",
+   "pos": [
+    158,
+    804
+   ],
+   "shape": "round",
+   "size": 10,
+   "color": "#ffd84a",
+   "angle": 0,
+   "label": "T"
+  },
+  {
+   "id": "stompO",
+   "pos": [
+    364,
+    716
+   ],
+   "shape": "round",
+   "size": 10,
+   "color": "#ffd84a",
+   "angle": 0,
+   "label": "O"
+  },
+  {
+   "id": "stompM",
+   "pos": [
+    408,
+    716
+   ],
+   "shape": "round",
+   "size": 10,
+   "color": "#ffd84a",
+   "angle": 0,
+   "label": "M"
+  },
+  {
+   "id": "stompP",
+   "pos": [
+    398,
+    560
+   ],
+   "shape": "round",
+   "size": 10,
+   "color": "#ffd84a",
+   "angle": 0,
+   "label": "P"
+  },
+  {
+   "id": "lunch1",
+   "pos": [
+    258,
+    752
+   ],
+   "shape": "round",
+   "size": 8,
+   "color": "#ff8a5a",
+   "angle": 0,
+   "label": "M"
+  },
+  {
+   "id": "lunch2",
+   "pos": [
+    276,
+    740
+   ],
+   "shape": "round",
+   "size": 8,
+   "color": "#ff8a5a",
+   "angle": 0,
+   "label": "A"
+  },
+  {
+   "id": "lunch3",
+   "pos": [
+    294,
+    740
+   ],
+   "shape": "round",
+   "size": 8,
+   "color": "#ff8a5a",
+   "angle": 0,
+   "label": "M"
+  },
+  {
+   "id": "lunch4",
+   "pos": [
+    312,
+    752
+   ],
+   "shape": "round",
+   "size": 8,
+   "color": "#ff8a5a",
+   "angle": 0,
+   "label": "A"
+  },
+  {
+   "id": "turnL",
+   "pos": [
+    240,
+    794
+   ],
+   "shape": "arrow",
+   "size": 9,
+   "color": "#ff8a5a",
+   "angle": 55
+  },
+  {
+   "id": "turnR",
+   "pos": [
+    330,
+    770
+   ],
+   "shape": "arrow",
+   "size": 9,
+   "color": "#ff8a5a",
+   "angle": -55
+  },
+  {
+   "id": "key1",
+   "pos": [
+    208,
+    690
+   ],
+   "shape": "round",
+   "size": 10,
+   "color": "#ffffff",
+   "angle": 0,
+   "label": "K"
+  },
+  {
+   "id": "key2",
+   "pos": [
+    234,
+    690
+   ],
+   "shape": "round",
+   "size": 10,
+   "color": "#ffffff",
+   "angle": 0,
+   "label": "E"
+  },
+  {
+   "id": "key3",
+   "pos": [
+    260,
+    690
+   ],
+   "shape": "round",
+   "size": 10,
+   "color": "#ffffff",
+   "angle": 0,
+   "label": "Y"
+  },
+  {
+   "id": "giftLamp",
+   "pos": [
+    164,
+    690
+   ],
+   "shape": "round",
+   "size": 9,
+   "color": "#c08af0",
+   "angle": 0,
+   "label": "GIFT"
+  },
+  {
+   "id": "trap1Lamp",
+   "pos": [
+    236,
+    868
+   ],
+   "shape": "round",
+   "size": 7,
+   "color": "#a8f07a",
+   "angle": 0
+  },
+  {
+   "id": "trap2Lamp",
+   "pos": [
+    326,
+    846
+   ],
+   "shape": "round",
+   "size": 7,
+   "color": "#a8f07a",
+   "angle": 0
+  },
+  {
+   "id": "volcanoLamp",
+   "pos": [
+    352,
+    946
+   ],
+   "shape": "round",
+   "size": 8,
+   "color": "#ffb040",
+   "angle": 0
+  },
+  {
+   "id": "starLamp",
+   "pos": [
+    406,
+    528
+   ],
+   "shape": "round",
+   "size": 10,
+   "color": "#ffe14d",
+   "angle": 0,
+   "label": "2X"
+  },
+  {
+   "id": "napLamp",
+   "pos": [
+    56,
+    492
+   ],
+   "shape": "round",
+   "size": 8,
+   "color": "#8fd0ff",
+   "angle": 0,
+   "label": "NAP"
+  },
+  {
+   "id": "lockLamp",
+   "pos": [
+    86,
+    690
+   ],
+   "shape": "round",
+   "size": 9,
+   "color": "#ff8a5a",
+   "angle": 0,
+   "label": "LOCK"
+  },
+  {
+   "id": "extraLit",
+   "pos": [
+    330,
+    640
+   ],
+   "shape": "round",
+   "size": 10,
+   "color": "#ff5a5a",
+   "angle": 0,
+   "label": "EXTRA"
+  },
+  {
+   "id": "baby1",
+   "pos": [
+    196,
+    372
+   ],
+   "shape": "round",
+   "size": 12,
+   "color": "#7fe08a",
+   "angle": 0,
+   "label": "TRIKE"
+  },
+  {
+   "id": "baby2",
+   "pos": [
+    268,
+    372
+   ],
+   "shape": "round",
+   "size": 12,
+   "color": "#7fe08a",
+   "angle": 0,
+   "label": "STEGGY"
+  },
+  {
+   "id": "baby3",
+   "pos": [
+    182,
+    424
+   ],
+   "shape": "round",
+   "size": 12,
+   "color": "#ffe06a",
+   "angle": 0,
+   "label": "DIPPY"
+  },
+  {
+   "id": "baby4",
+   "pos": [
+    282,
+    424
+   ],
+   "shape": "round",
+   "size": 12,
+   "color": "#ffe06a",
+   "angle": 0,
+   "label": "BONES"
+  },
+  {
+   "id": "baby5",
+   "pos": [
+    196,
+    476
+   ],
+   "shape": "round",
+   "size": 12,
+   "color": "#ffa04a",
+   "angle": 0,
+   "label": "BILL"
+  },
+  {
+   "id": "baby6",
+   "pos": [
+    268,
+    476
+   ],
+   "shape": "round",
+   "size": 12,
+   "color": "#ffa04a",
+   "angle": 0,
+   "label": "FLAPPY"
+  },
+  {
+   "id": "baby7",
+   "pos": [
+    182,
+    528
+   ],
+   "shape": "round",
+   "size": 12,
+   "color": "#ff5a5a",
+   "angle": 0,
+   "label": "ANKY"
+  },
+  {
+   "id": "baby8",
+   "pos": [
+    282,
+    528
+   ],
+   "shape": "round",
+   "size": 12,
+   "color": "#ff5a5a",
+   "angle": 0,
+   "label": "REX"
+  },
+  {
+   "id": "goalBabies",
+   "pos": [
+    160,
+    330
+   ],
+   "shape": "round",
+   "size": 10,
+   "color": "#7fe08a",
+   "angle": 0,
+   "label": "BABIES"
+  },
+  {
+   "id": "goalLunch",
+   "pos": [
+    196,
+    312
+   ],
+   "shape": "round",
+   "size": 10,
+   "color": "#ff8a5a",
+   "angle": 0,
+   "label": "LUNCH"
+  },
+  {
+   "id": "goalTriplet",
+   "pos": [
+    232,
+    304
+   ],
+   "shape": "round",
+   "size": 10,
+   "color": "#ffd24a",
+   "angle": 0,
+   "label": "TRIPLET"
+  },
+  {
+   "id": "goalCorner",
+   "pos": [
+    268,
+    312
+   ],
+   "shape": "round",
+   "size": 10,
+   "color": "#8fd0ff",
+   "angle": 0,
+   "label": "GAMES"
+  },
+  {
+   "id": "goalPhoto",
+   "pos": [
+    304,
+    330
+   ],
+   "shape": "round",
+   "size": 10,
+   "color": "#c08af0",
+   "angle": 0,
+   "label": "PHOTO"
+  },
+  {
+   "id": "night",
+   "pos": [
+    232,
+    262
+   ],
+   "shape": "round",
+   "size": 15,
+   "color": "#ffffff",
+   "angle": 0,
+   "label": "NIGHT"
+  },
+  {
+   "id": "outLLamp",
+   "pos": [
+    22,
+    362
+   ],
+   "shape": "round",
+   "size": 8,
+   "color": "#8fd0ff",
+   "angle": 0
+  },
+  {
+   "id": "inLLamp",
+   "pos": [
+    56,
+    362
+   ],
+   "shape": "round",
+   "size": 8,
+   "color": "#ffd84a",
+   "angle": 0
+  },
+  {
+   "id": "inRLamp",
+   "pos": [
+    409,
+    362
+   ],
+   "shape": "round",
+   "size": 8,
+   "color": "#ffd84a",
+   "angle": 0
+  },
+  {
+   "id": "outRLamp",
+   "pos": [
+    449,
+    362
+   ],
+   "shape": "round",
+   "size": 8,
+   "color": "#8fd0ff",
+   "angle": 0
+  },
+  {
+   "id": "shootAgain",
+   "pos": [
+    232,
+    140
+   ],
+   "shape": "round",
+   "size": 12,
+   "color": "#ff9a3c",
+   "angle": 0,
+   "label": "AGAIN"
+  },
+  {
+   "id": "chew",
+   "pos": [
+    128,
+    1116
+   ],
+   "shape": "round",
+   "size": 1,
+   "color": "#000000",
+   "angle": 0
+  }
+ ],
+ "decals": []
 }

@@ -3,7 +3,7 @@
  "id": "moat-mayhem",
  "title": "Moat Mayhem",
  "description": "Six castles, one king, and a moat that is always hungry.",
- "descriptionSv": "Sex borgar, en kung och en vallgrav som alltid \u00e4r hungrig.",
+ "descriptionSv": "Sex borgar, en kung och en vallgrav som alltid är hungrig.",
  "era": "video",
  "playfield": {
   "width": 514,
@@ -28,14 +28,14 @@
    "look": "tunnel",
    "eject": {
     "velocity": [
-     -0.4,
-     -0.2,
+     0,
+     -0.25,
      0
     ],
     "jitter": 0.03,
     "from": [
-     392,
-     560
+     186,
+     340
     ]
    }
   },
@@ -186,7 +186,8 @@
    "pos": [
     146,
     201
-   ]
+   ],
+   "length": 66.0
   },
   {
    "type": "flipper",
@@ -195,7 +196,8 @@
    "pos": [
     319,
     201
-   ]
+   ],
+   "length": 66.0
   },
   {
    "type": "wall",
@@ -404,7 +406,7 @@
      672
     ],
     [
-     66,
+     63.6,
      770
     ],
     [
@@ -598,7 +600,7 @@
   {
    "type": "ramp",
    "id": "village",
-   "width": 48,
+   "width": 49,
    "wireFrom": 0.27,
    "color": "#58b95a",
    "path": [
@@ -809,7 +811,7 @@
    "switch": "castle",
    "eject": {
     "velocity": [
-     0.03,
+     0.09,
      -1.5,
      0
     ],
@@ -1008,7 +1010,7 @@
    "id": "loopROuter",
    "path": [
     [
-     416,
+     410,
      582
     ],
     [
@@ -1284,6 +1286,52 @@
     70
    ],
    "color": "#2c2440"
+  },
+  {
+   "type": "kicker",
+   "id": "lostD",
+   "pos": [
+    393,
+    863
+   ],
+   "captureRadius": 15,
+   "look": "tunnel",
+   "switch": "lost",
+   "eject": {
+    "velocity": [
+     0,
+     -0.25,
+     0
+    ],
+    "jitter": 0.05,
+    "from": [
+     186,
+     340
+    ]
+   }
+  },
+  {
+   "type": "kicker",
+   "id": "lostV",
+   "pos": [
+    101,
+    880
+   ],
+   "captureRadius": 15,
+   "look": "tunnel",
+   "switch": "lost",
+   "eject": {
+    "velocity": [
+     0,
+     -0.25,
+     0
+    ],
+    "jitter": 0.05,
+    "from": [
+     186,
+     340
+    ]
+   }
   }
  ],
  "lamps": [

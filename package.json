@@ -20,7 +20,8 @@
     "check": "pnpm run lint && pnpm run typecheck && pnpm run check:repo && pnpm run test",
     "sim": "tsx scripts/sim.ts",
     "shots": "tsx scripts/shots.ts",
-    "balance": "tsx scripts/balance.ts"
+    "balance": "tsx scripts/balance.ts",
+    "human": "tsx scripts/human.ts"
   },
   "dependencies": {
     "@bumpers/audio": "workspace:*",

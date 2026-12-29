@@ -3,7 +3,7 @@
  "id": "red-water",
  "title": "Red Water",
  "description": "The season has opened. So has the water.",
- "descriptionSv": "S\u00e4songen har b\u00f6rjat. N\u00e5got har redan hittat till stranden.",
+ "descriptionSv": "Säsongen har börjat. Något har redan hittat till stranden.",
  "era": "video",
  "playfield": {
   "width": 514,
@@ -160,7 +160,8 @@
    "pos": [
     146,
     201
-   ]
+   ],
+   "length": 66.0
   },
   {
    "type": "flipper",
@@ -169,7 +170,8 @@
    "pos": [
     319,
     201
-   ]
+   ],
+   "length": 66.0
   },
   {
    "type": "wall",
@@ -1430,13 +1432,13 @@
    "eject": {
     "velocity": [
      0,
-     -0.3,
+     -0.25,
      0
     ],
     "jitter": 0.03,
     "from": [
-     34,
-     720
+     186,
+     340
     ]
    }
   },
@@ -1453,13 +1455,13 @@
    "eject": {
     "velocity": [
      0,
-     -0.3,
+     -0.25,
      0
     ],
     "jitter": 0.03,
     "from": [
-     34,
-     720
+     186,
+     340
     ]
    }
   },
@@ -1476,13 +1478,13 @@
    "eject": {
     "velocity": [
      0,
-     -0.3,
+     -0.25,
      0
     ],
     "jitter": 0.03,
     "from": [
-     34,
-     720
+     186,
+     340
     ]
    }
   },
@@ -1499,13 +1501,13 @@
    "eject": {
     "velocity": [
      0,
-     -0.3,
+     -0.25,
      0
     ],
     "jitter": 0.03,
     "from": [
-     440,
-     770
+     186,
+     340
     ]
    }
   },
@@ -1522,13 +1524,13 @@
    "eject": {
     "velocity": [
      0,
-     -0.3,
+     -0.25,
      0
     ],
     "jitter": 0.03,
     "from": [
-     34,
-     720
+     186,
+     340
     ]
    }
   },
@@ -1545,13 +1547,13 @@
    "eject": {
     "velocity": [
      0,
-     -0.3,
+     -0.25,
      0
     ],
     "jitter": 0.03,
     "from": [
-     34,
-     720
+     186,
+     340
     ]
    }
   },
@@ -1568,13 +1570,13 @@
    "eject": {
     "velocity": [
      0,
-     -0.3,
+     -0.25,
      0
     ],
     "jitter": 0.03,
     "from": [
-     34,
-     720
+     186,
+     340
     ]
    }
   },

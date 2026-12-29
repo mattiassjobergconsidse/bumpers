@@ -3,7 +3,7 @@
  "id": "saucer-siege",
  "title": "Saucer Siege",
  "description": "They came for our cities. They stayed for the parking.",
- "descriptionSv": "De kom f\u00f6r v\u00e5ra st\u00e4der. De stannade f\u00f6r parkeringen.",
+ "descriptionSv": "De kom för våra städer. De stannade för parkeringen.",
  "era": "dmd",
  "playfield": {
   "width": 514,
@@ -29,14 +29,14 @@
    "look": "tunnel",
    "eject": {
     "velocity": [
-     -0.4,
-     -0.2,
+     0,
+     -0.25,
      0
     ],
     "jitter": 0.03,
     "from": [
-     384,
-     560
+     186,
+     340
     ]
    }
   },
@@ -187,7 +187,8 @@
    "pos": [
     146,
     201
-   ]
+   ],
+   "length": 66.0
   },
   {
    "type": "flipper",
@@ -196,7 +197,8 @@
    "pos": [
     319,
     201
-   ]
+   ],
+   "length": 66.0
   },
   {
    "type": "wall",
@@ -371,7 +373,7 @@
      570
     ],
     [
-     34,
+     28,
      626
     ],
     [
@@ -432,7 +434,7 @@
      570
     ],
     [
-     430,
+     431.2,
      640
     ],
     [
@@ -907,7 +909,7 @@
    "captureRadius": 16,
    "eject": {
     "velocity": [
-     -0.05,
+     -0.14,
      -1.5,
      0
     ]
@@ -1121,7 +1123,7 @@
   {
    "type": "ramp",
    "id": "lockRamp",
-   "width": 52,
+   "width": 56,
    "wireFrom": 0.22,
    "color": "#c9d3da",
    "path": [

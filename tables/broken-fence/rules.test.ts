@@ -355,3 +355,21 @@ it("R-WING: twelve small hits double the attack", () => {
   for (let i = 0; i < 12; i++) g.hit("vent1");
   expect(g.state().attackX).toBe(2);
 });
+it("R-DART: a dart catches the hunted animal at once, and is used up", () => {
+  const g = game();
+  Object.assign(g.state(), { hunt: 0, stage: 0, need: ["tower"], darts: 1 });
+  g.press("launch");
+  expect(g.state()).toMatchObject({ darts: 0, hunt: null });
+  g.press("launch");
+  expect(g.state().darts).toBe(0);
+});
+it("R-VENTS: the vents fill the volcano, and the target empties it", () => {
+  const g = game();
+  for (let i = 0; i < 10; i++) g.hit("vent1", "vent2", "vent3");
+  const lava = g.state().volcano;
+  expect(lava).toBeGreaterThan(4 * M);
+  const before = g.score();
+  g.hit("volcano");
+  expect(g.score() - before).toBeGreaterThanOrEqual(lava);
+  expect(g.state().volcano).toBeLessThan(lava);
+});

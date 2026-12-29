@@ -3,7 +3,7 @@
  "id": "ravenmoor",
  "title": "Ravenmoor",
  "description": "An old school of magic on the moor, and six trials before the winter is over.",
- "descriptionSv": "En gammal skola f\u00f6r magi ute p\u00e5 heden, och sex prov innan vintern \u00e4r slut.",
+ "descriptionSv": "En gammal skola för magi ute på heden, och sex prov innan vintern är slut.",
  "era": "video",
  "playfield": {
   "width": 514,
@@ -163,7 +163,8 @@
    "pos": [
     146,
     201
-   ]
+   ],
+   "length": 66.0
   },
   {
    "type": "flipper",
@@ -172,7 +173,8 @@
    "pos": [
     319,
     201
-   ]
+   ],
+   "length": 66.0
   },
   {
    "type": "wall",
@@ -662,7 +664,7 @@
    "switch": "warden",
    "eject": {
     "velocity": [
-     0.02,
+     -0.01,
      -1.25,
      0
     ],
@@ -799,7 +801,7 @@
   {
    "type": "ramp",
    "id": "stairs",
-   "width": 50,
+   "width": 56,
    "wireFrom": 1,
    "color": "#b06a3a",
    "path": [
@@ -1215,7 +1217,7 @@
      690
     ],
     [
-     420,
+     421.2,
      760
     ],
     [

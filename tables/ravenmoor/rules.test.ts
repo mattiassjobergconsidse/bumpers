@@ -437,3 +437,18 @@ it("R-RELICS: seven lost things give an extra ball", () => {
   expect(g.r.state.players[0]?.extraBalls).toBe(1);
   expect(g.score()).toBeGreaterThan(160 * M);
 });
+it("R-BELL: twenty hits on the bell score 5M", () => {
+  const g = game();
+  for (let i = 0; i < 19; i++) g.hit("bell");
+  const before = g.score();
+  g.hit("bell");
+  expect(g.score() - before).toBeGreaterThanOrEqual(5 * M);
+});
+it("R-MOOR: four letters raise the bonus and put up the ward; the flippers move them", () => {
+  const g = game();
+  g.hit("outL");
+  g.press("right");
+  expect(g.state().lanes).toEqual([false, true, false, false]);
+  g.hit("outL", "inR", "outR");
+  expect(g.state()).toMatchObject({ bonusX: 2, saver: true });
+});

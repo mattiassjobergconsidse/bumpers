@@ -425,3 +425,22 @@ Append-only. Newest entry last. Each entry: date, phase, what was done, deviatio
 - **Changed:** `RENAMED` and the moving of high scores are gone, because the old tables exist again. Scores that already moved stay with the new table.
 - **This replaces** the earlier notes that the old folders can be deleted.
 - **Tip:** a fix to layout or rules in one sister table is probably needed in the other one too.
+
+---
+
+## 2026-12-29 — Fairer tables, checked with a simulated person
+
+- **Owner:** one last polish round and check of the rules for all tables. Simulate a normal person, and make small tweaks where a table is too hard or a target cannot be hit. Challenging, but fun. Layout and rules of the originals stay.
+- **New tool:** `pnpm human`. It plays with human timing and shows where balls are lost.
+- **What it found, and the tweaks:**
+  - Several holes threw the ball straight between the flippers (Black Tide's tower, Saucer Siege's saucer, Ash County's depot, Moat Mayhem's castle, Midvinter's cave, and more). They now aim at a flipper. A few loops ended the same way; one corner of a wall moved a few millimetres.
+  - The save after the launch lasts its whole time, also after one ball has come back. Saucer Siege has 15 s instead of 10.
+  - Flippers are 2 mm longer, except on Rotwood.
+  - Seven ramps have a mouth that is 1–12 mm wider (Midvinter, Saucer Siege, Moat Mayhem, Ravenmoor, Ash County, Broken Fence, Ghoul House), and Black Tide's bridge has more room beside it.
+  - **Rotwood's cellar could not be played:** the ball never came near its flipper. It now comes down the stairs onto the flipper, and every target there can be hit.
+  - Saucer Siege: the shield could close in front of a ball that was leaving the saucer. It waits now.
+  - Stray balls come back above the left flipper. Moat Mayhem has two more hidden tunnels under its ramps.
+- **Result for an average person:** balls shorter than 15 s went from 8–59 % to 0–6 %, and the median ball from 12–24 s to 22–30 s.
+- **Friendly sister tables** have the same changes.
+- **Rules:** every rule in the specs of the grown-up tables is tested, or its test has the friendly sister's rule name (Red Water).
+- **Not checked:** played by hand after the changes.

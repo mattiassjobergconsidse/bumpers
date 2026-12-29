@@ -250,8 +250,8 @@ export class RulesRuntime {
     if (!this.playing) return;
     if (!s.tilted && s.time < s.saveUntil) {
       this.out.push({ t: "serveBall", auto: true }, { t: "sound", id: "save" });
+      // The save lasts its whole time: a second unlucky ball comes back too.
       if (s.ballsInPlay === 1) {
-        s.saveUntil = 0;
         s.message = { title: "BALL SAVED", sub: "SHOOT AGAIN", until: s.time + 1800 };
       }
       return;

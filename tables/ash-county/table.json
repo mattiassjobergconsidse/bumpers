@@ -3,7 +3,7 @@
  "id": "ash-county",
  "title": "Ash County",
  "description": "The bombs fell on a Tuesday. The adverts are still running.",
- "descriptionSv": "Bomberna f\u00f6ll en tisdag. Reklamen rullar fortfarande.",
+ "descriptionSv": "Bomberna föll en tisdag. Reklamen rullar fortfarande.",
  "era": "video",
  "playfield": {
   "width": 514,
@@ -164,7 +164,7 @@
     173,
     190
    ],
-   "length": 69,
+   "length": 71.0,
    "baseRadius": 11.5,
    "tipRadius": 6.5,
    "restDeg": -36,
@@ -178,7 +178,7 @@
     348,
     190
    ],
-   "length": 69,
+   "length": 71.0,
    "baseRadius": 11.5,
    "tipRadius": 6.5,
    "restDeg": -36,
@@ -645,7 +645,7 @@
   {
    "type": "ramp",
    "id": "rampU",
-   "width": 42,
+   "width": 48,
    "wireFrom": 0.2,
    "color": "#ffd21f",
    "path": [
@@ -1351,8 +1351,8 @@
    "switch": "scoop",
    "eject": {
     "velocity": [
-     -0.2,
-     -1.0,
+     -0.11,
+     -1,
      0
     ],
     "jitter": 0.04
@@ -2183,8 +2183,8 @@
      0
     ],
     "from": [
-     250,
-     700
+     213,
+     340
     ],
     "jitter": 0.05
    }
@@ -2206,8 +2206,8 @@
      0
     ],
     "from": [
-     250,
-     700
+     213,
+     340
     ],
     "jitter": 0.05
    }
@@ -2229,8 +2229,8 @@
      0
     ],
     "from": [
-     250,
-     700
+     213,
+     340
     ],
     "jitter": 0.05
    }
@@ -2252,8 +2252,8 @@
      0
     ],
     "from": [
-     250,
-     700
+     213,
+     340
     ],
     "jitter": 0.05
    }
@@ -2275,8 +2275,8 @@
      0
     ],
     "from": [
-     250,
-     700
+     213,
+     340
     ],
     "jitter": 0.05
    }
@@ -2298,8 +2298,8 @@
      0
     ],
     "from": [
-     250,
-     700
+     213,
+     340
     ],
     "jitter": 0.05
    }
@@ -2321,8 +2321,8 @@
      0
     ],
     "from": [
-     250,
-     700
+     213,
+     340
     ],
     "jitter": 0.05
    }
@@ -2344,8 +2344,8 @@
      0
     ],
     "from": [
-     250,
-     700
+     213,
+     340
     ],
     "jitter": 0.05
    }
@@ -2367,8 +2367,8 @@
      0
     ],
     "from": [
-     250,
-     700
+     213,
+     340
     ],
     "jitter": 0.05
    }
@@ -2390,8 +2390,8 @@
      0
     ],
     "from": [
-     250,
-     700
+     213,
+     340
     ],
     "jitter": 0.05
    }

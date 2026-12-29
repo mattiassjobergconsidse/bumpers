@@ -333,3 +333,18 @@ it("R-OLDONE: both super jackpots wake it, and twelve shots send it home", () =>
   g.hit("docks");
   expect(g.state().mode).toBe("none");
 });
+it("R-LOOPS: loops in a row are worth more, and four in a row pay 20M", () => {
+  const g = game();
+  const loop = () => {
+    const before = g.score();
+    g.hit("breakLow", "breakTop");
+    g.wait(2600);
+    return g.score() - before;
+  };
+  const worth = [loop(), loop(), loop(), loop()];
+  expect(worth[1]).toBeLessThan(worth[2] as number);
+  expect((worth[3] as number) - (worth[2] as number)).toBeGreaterThanOrEqual(20 * M);
+  g.wait(7100);
+  loop();
+  expect(g.state().loops).toBe(1);
+});

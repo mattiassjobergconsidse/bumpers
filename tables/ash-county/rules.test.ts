@@ -492,3 +492,42 @@ it("every shot leads where it should", () => {
   expect(roll(300, 840, 0.1, 2.6)).toEqual(expect.arrayContaining(["loop", "uDown"]));
   expect(roll(432, 710, 0, 2.6)).toEqual(expect.arrayContaining(["rampRMade", "inR"]));
 });
+it("R-DICE: half of the throws are snake eyes, and there is one throw in 30 s", () => {
+  const seen = new Set<string>();
+  const g = game();
+  for (let i = 0; i < 30; i++) {
+    g.hit("hack");
+    seen.add(g.r.view().title);
+    g.wait(30_100);
+  }
+  expect(seen).toContain("SNAKE EYES");
+  expect(seen).toContain("LUCKY DICE");
+});
+it("R-IODINE: it takes the glow away, and three start the big burn", () => {
+  const g = game();
+  Object.assign(g.state(), { burn: 1, max: 60 });
+  go(g, "rampR", "rampL", "jump");
+  expect(g.state()).toMatchObject({ burn: 0, iodine: 1 });
+  Object.assign(g.state(), { iodine: 3, quest: null, letters: [], hatch: false });
+  go(g, "rampU");
+  expect(g.state().hurry).toMatchObject({ left: ["rampL", "jump", "rampR"] });
+  go(g, "rampL", "jump", "rampR");
+  expect(g.state().burnLoop).toBeGreaterThan(9 * M);
+});
+it("R-PALS: the launch button asks for help once", () => {
+  const g = game();
+  Object.assign(g.state(), { pal: 1, palUses: 1, burn: 2, iodine: 0 });
+  g.press("launch");
+  g.wait(800);
+  expect(g.state()).toMatchObject({ palUses: 0, burn: 0, iodine: 3, max: 100 });
+});
+it("R-TEETH: both inlanes fill the fizz, the next one makes the cap rain", () => {
+  const g = game();
+  Object.assign(g.state(), { fizz: { left: true, right: true } });
+  g.hit("inR");
+  expect(g.state().rain).toBe(true);
+  g.hit("cap", "cap", "cap");
+  expect(g.state().teeth).toBeGreaterThanOrEqual(3);
+  g.wait(8000);
+  expect(g.state().rain).toBe(false);
+});

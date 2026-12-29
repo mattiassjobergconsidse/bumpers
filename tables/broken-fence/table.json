@@ -3,7 +3,7 @@
  "id": "broken-fence",
  "title": "Broken Fence",
  "description": "The storm took the power, and eight animals took the fence.",
- "descriptionSv": "Stormen tog str\u00f6mmen, och \u00e5tta djur tog st\u00e4ngslet.",
+ "descriptionSv": "Stormen tog strömmen, och åtta djur tog stängslet.",
  "era": "video",
  "playfield": {
   "width": 514,
@@ -171,7 +171,8 @@
    "pos": [
     146,
     201
-   ]
+   ],
+   "length": 66.0
   },
   {
    "type": "flipper",
@@ -180,7 +181,8 @@
    "pos": [
     319,
     201
-   ]
+   ],
+   "length": 66.0
   },
   {
    "type": "wall",
@@ -485,7 +487,7 @@
    "enabled": false,
    "eject": {
     "velocity": [
-     0.12,
+     0.21,
      -0.95,
      0
     ],
@@ -1380,17 +1382,17 @@
   {
    "type": "ramp",
    "id": "wings",
-   "width": 44,
+   "width": 50,
    "wireFrom": 0.34,
    "color": "#7aa8e8",
    "path": [
     [
-     434,
+     430,
      628,
      0
     ],
     [
-     444,
+     442,
      664,
      20
     ],

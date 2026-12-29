@@ -19,6 +19,7 @@ Read this before changing anything. Then follow the **Agent session protocol** i
 | `pnpm check` | **Must pass before you finish:** lint, types, repo rules, tests |
 | `pnpm test` / `pnpm format` / `pnpm build` | One part at a time |
 | `pnpm sim <table> <games>` | Plays whole games without graphics: scores, hits per switch, stuck balls. `--said` lists the messages |
+| `pnpm human <table>` | Plays like an average person: ball times, unfair feeds, shots that are too hard |
 | `pnpm shots <table>` | Shot map: what each flipper can hit, by timing |
 
 After any change to a table's layout or to physics defaults, run `pnpm sim` and `pnpm shots` for **every** table. A part that is never hit, or a spot listed under "stuck at", is a layout fault. A ball is 27 mm wide: gaps between 20 and 30 mm trap balls.

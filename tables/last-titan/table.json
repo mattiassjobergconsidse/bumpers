@@ -3,7 +3,7 @@
  "id": "last-titan",
  "title": "The Last Titan",
  "description": "1931. They went to an island without a name to make a picture, and brought the leading man home.",
- "descriptionSv": "1931. De for till en namnl\u00f6s \u00f6 f\u00f6r att g\u00f6ra film och tog med sig huvudrollen hem.",
+ "descriptionSv": "1931. De for till en namnlös ö för att göra film och tog med sig huvudrollen hem.",
  "era": "video",
  "playfield": {
   "width": 514,
@@ -199,7 +199,7 @@
     177,
     188
    ],
-   "length": 66,
+   "length": 68.0,
    "baseRadius": 11.5,
    "tipRadius": 6.5,
    "restDeg": -33,
@@ -213,7 +213,7 @@
     349,
     188
    ],
-   "length": 66,
+   "length": 68.0,
    "baseRadius": 11.5,
    "tipRadius": 6.5,
    "restDeg": -33,
@@ -457,7 +457,7 @@
    "enabled": false,
    "eject": {
     "velocity": [
-     0.5,
+     0.53,
      -0.5,
      0
     ],
@@ -1936,8 +1936,8 @@
      0
     ],
     "from": [
-     262,
-     600
+     217,
+     340
     ],
     "jitter": 0.05
    }
@@ -1959,8 +1959,8 @@
      0
     ],
     "from": [
-     262,
-     600
+     217,
+     340
     ],
     "jitter": 0.05
    }
@@ -1982,8 +1982,8 @@
      0
     ],
     "from": [
-     262,
-     600
+     217,
+     340
     ],
     "jitter": 0.05
    }
@@ -2005,8 +2005,8 @@
      0
     ],
     "from": [
-     262,
-     600
+     217,
+     340
     ],
     "jitter": 0.05
    }
@@ -2028,8 +2028,8 @@
      0
     ],
     "from": [
-     262,
-     600
+     217,
+     340
     ],
     "jitter": 0.05
    }
@@ -2051,8 +2051,8 @@
      0
     ],
     "from": [
-     262,
-     600
+     217,
+     340
     ],
     "jitter": 0.05
    }
@@ -2074,8 +2074,8 @@
      0
     ],
     "from": [
-     262,
-     600
+     217,
+     340
     ],
     "jitter": 0.05
    }
@@ -2097,8 +2097,8 @@
      0
     ],
     "from": [
-     262,
-     600
+     217,
+     340
     ],
     "jitter": 0.05
    }
@@ -2120,8 +2120,8 @@
      0
     ],
     "from": [
-     262,
-     600
+     217,
+     340
     ],
     "jitter": 0.05
    }
@@ -2143,8 +2143,8 @@
      0
     ],
     "from": [
-     262,
-     600
+     217,
+     340
     ],
     "jitter": 0.05
    }
@@ -2166,8 +2166,8 @@
      0
     ],
     "from": [
-     262,
-     600
+     217,
+     340
     ],
     "jitter": 0.05
    }

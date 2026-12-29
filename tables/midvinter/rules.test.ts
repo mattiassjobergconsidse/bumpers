@@ -335,7 +335,7 @@ it("R-SOL: three letters raise the bonus, and the flippers move them", () => {
   g.hit("sol1", "sol3");
   expect(g.state().bonusX).toBe(2);
 });
-it("R-EXTRA: four times up to the church lights one, the mountain gives it", () => {
+it("R-BELLS and R-EXTRA: four times up to the church lights one, the mountain gives it", () => {
   const g = game();
   go(g, "church", "church", "church", "church");
   expect(g.state().extraLit).toBe(1);

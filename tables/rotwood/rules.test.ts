@@ -379,3 +379,21 @@ it("every part and lamp that the rules name is on the table", () => {
   }
   for (const c of g.out) if (c.t === "coil") w.apply(c);
 });
+it("R-PATTERN-2: five cuts, then left and right in turn; untouched targets pay a super", () => {
+  const g = game();
+  start(g, 1);
+  g.hit("blood1", "blood2", "blood3", "charm1", "charm2");
+  expect(g.state().pattern.phase).toBe(1);
+  const worth = (id: string) => {
+    const before = g.score();
+    g.hit(id);
+    return g.score() - before;
+  };
+  const fresh = worth("blood4");
+  const right = worth("charm3");
+  expect(fresh).toBeGreaterThanOrEqual(2 * M);
+  expect(right).toBeGreaterThanOrEqual(M);
+  expect(worth("charm3")).toBeLessThan(M);
+  g.wait(40_000);
+  expect(g.state().pattern).toBeNull();
+});

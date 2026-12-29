@@ -847,7 +847,7 @@ function drawImpostor(c: C): DotDrawing[] {
 
 export default defineRules<State>({
   ballsPerGame: 3,
-  ballSaveMs: 10000,
+  ballSaveMs: 15_000,
   initial: () => ({
     skill: -1,
     skillValue: 10 * M,
@@ -986,7 +986,14 @@ export default defineRules<State>({
     },
     "timer:dropUp": (c) => c.coil("saucerDrop", "raise"),
     "switch:saucerHole": saucerHole,
-    "timer:saucerOut": (c) => c.coil("saucerHole", "fire"),
+    "timer:saucerOut": (c) => {
+      // The shield stays out of the way until the ball has left.
+      c.coil("shield", "lower");
+      c.coil("saucerHole", "fire");
+      c.after("saucerGone", 1300);
+      if (c.timeLeft("shieldUp") > 0) c.after("shieldUp", 1500);
+    },
+    "timer:saucerGone": settle,
     "timer:shieldUp": (c) => {
       c.state.shieldDown = false;
       c.coil("saucerDrop", "raise");
