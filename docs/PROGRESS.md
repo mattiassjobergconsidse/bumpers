@@ -378,3 +378,40 @@ Append-only. Newest entry last. Each entry: date, phase, what was done, deviatio
 
 - **Done:** new pictures in three looks (paperback, night raid, doomsday), sculpted invaders and saucers in 3D, new texts (H-bomb, top secret, impostor, newsreel plane). Layout, rules and music are the same.
 - **Not checked:** played by hand or tried on a phone.
+
+---
+
+## 2026-12-29 — Ghoul House repainted (table seven)
+
+- **Done:** new pictures in three looks (midnight feature, silver screen, drive-in), a new hostess (Madame Morgue), sculpted house and gargoyles in 3D, new texts and film titles. Layout, rules and music are the same.
+- **Tools:** `film.py` prints figures as old film pictures, or in ink with two coloured lamps.
+- **Not checked:** played by hand or tried on a phone.
+
+---
+
+## 2026-12-29 — Ash County replaces Bunker Bunnies (table eight)
+
+- **Done:** new names, texts and pictures; three looks (billboard, green screen, aftermath); new dance-band music; Bertha, a sculpted sow, in 3D. Layout and rules are the same.
+- **Tools:** `advert.py` prints figures as adverts of the fifties, or draws them on a green screen.
+- **The old folder** `tables/bunker-bunnies` and `docs/tables/bunker-bunnies.md` can be deleted.
+- **Not checked:** played by hand, listened to, or tried on a phone.
+
+---
+
+## 2026-12-29 — The Last Titan replaces Skyscraper Sloth (table nine)
+
+- **Done:** new names, texts and pictures; three looks (premiere, midnight, inferno); new film music; the titan, a spider and two biplanes sculpted in 3D. Layout and rules are the same.
+- **Tools:** `psych.py` prints figures with engraved lines over a ramp of colours.
+- **The old folder** `tables/skyscraper-sloth` and `docs/tables/skyscraper-sloth.md` can be deleted.
+- **All nine older tables now have the look and mood of their originals.** Next: our own table about Sweden.
+- **Not checked:** played by hand, listened to, or tried on a phone.
+
+---
+
+## 2026-12-29 — Midvinter (table eleven)
+
+- **Owner:** make an original table out of everything we have learned about good tables. The theme is Sweden.
+- **Done:** own layout, 21 rules with tests, three looks (Lussi Night, Northern Lights, The Sun Returns), 14 pieces of music, and a troll, church, wolf, rider, fiddler, bonfire and rune stone in 3D. See `docs/tables/midvinter.md`.
+- **Tools:** `saga.py` paints figures as watercolour under a brown pen line. `pnpm balance midvinter` measures its shots.
+- **Not checked:** played by hand, listened to, or tried on a phone.
+- **Next:** the owner plays it. Then balance after his notes.

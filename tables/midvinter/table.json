@@ -1,0 +1,2270 @@
+{
+ "formatVersion": 1,
+ "id": "midvinter",
+ "title": "Midvinter",
+ "description": "The longest night of the year. Keep the fire burning until the sun comes back.",
+ "descriptionSv": "\u00c5rets l\u00e4ngsta natt. H\u00e5ll elden vid liv tills solen kommer tillbaka.",
+ "era": "video",
+ "playfield": {
+  "width": 514,
+  "length": 1168
+ },
+ "theme": {
+  "playfield": "#1c2a3a",
+  "playfieldEdge": "#0c1420",
+  "accent": "#ffb03a",
+  "cabinet": "#6a1c14",
+  "wall": "#8a98a8"
+ },
+ "parts": [
+  {
+   "type": "wall",
+   "id": "leftWall",
+   "path": [
+    [
+     4,
+     970
+    ],
+    [
+     4,
+     214
+    ],
+    [
+     180,
+     92
+    ]
+   ],
+   "material": "wood"
+  },
+  {
+   "type": "wall",
+   "id": "laneDivider",
+   "path": [
+    [
+     474,
+     45
+    ],
+    [
+     474,
+     970
+    ]
+   ],
+   "material": "wood"
+  },
+  {
+   "type": "wall",
+   "id": "rightApron",
+   "path": [
+    [
+     474,
+     214
+    ],
+    [
+     296,
+     92
+    ]
+   ],
+   "material": "wood"
+  },
+  {
+   "type": "wall",
+   "id": "rightWall",
+   "path": [
+    [
+     511,
+     970
+    ],
+    [
+     511,
+     45
+    ],
+    [
+     474,
+     45
+    ]
+   ],
+   "material": "wood"
+  },
+  {
+   "type": "arc",
+   "id": "outerArcL",
+   "center": [
+    196,
+    968
+   ],
+   "arcRadius": 192,
+   "from": 90,
+   "to": 180
+  },
+  {
+   "type": "wall",
+   "id": "outerTop",
+   "path": [
+    [
+     196,
+     1160
+    ],
+    [
+     319,
+     1160
+    ]
+   ]
+  },
+  {
+   "type": "arc",
+   "id": "outerArcR",
+   "center": [
+    319,
+    968
+   ],
+   "arcRadius": 192,
+   "from": 0,
+   "to": 90
+  },
+  {
+   "type": "gate",
+   "id": "laneGate",
+   "a": [
+    474,
+    970
+   ],
+   "b": [
+    506,
+    1016
+   ],
+   "pass": [
+    -0.2,
+    1
+   ]
+  },
+  {
+   "type": "plunger",
+   "id": "plunger",
+   "pos": [
+    493,
+    62
+   ],
+   "mode": "manual",
+   "speed": 3.1,
+   "switch": "shooterLane"
+  },
+  {
+   "type": "drain",
+   "id": "drain",
+   "y": 62
+  },
+  {
+   "type": "flipper",
+   "id": "flipperL",
+   "side": "left",
+   "pos": [
+    150,
+    200
+   ],
+   "length": 68,
+   "baseRadius": 11.5,
+   "tipRadius": 6.5,
+   "restDeg": -32,
+   "strokeDeg": 52
+  },
+  {
+   "type": "flipper",
+   "id": "flipperR",
+   "side": "right",
+   "pos": [
+    326,
+    200
+   ],
+   "length": 68,
+   "baseRadius": 11.5,
+   "tipRadius": 6.5,
+   "restDeg": -32,
+   "strokeDeg": 52
+  },
+  {
+   "type": "wall",
+   "id": "guideL",
+   "path": [
+    [
+     40,
+     380
+    ],
+    [
+     40,
+     274
+    ],
+    [
+     138,
+     217
+    ]
+   ]
+  },
+  {
+   "type": "wall",
+   "id": "guideR",
+   "path": [
+    [
+     438,
+     380
+    ],
+    [
+     438,
+     274
+    ],
+    [
+     338,
+     217
+    ]
+   ]
+  },
+  {
+   "type": "slingshot",
+   "id": "slingL",
+   "a": [
+    82,
+    394
+   ],
+   "b": [
+    136,
+    274
+   ],
+   "c": [
+    81,
+    308
+   ],
+   "switch": "slingL"
+  },
+  {
+   "type": "slingshot",
+   "id": "slingR",
+   "a": [
+    340,
+    274
+   ],
+   "b": [
+    394,
+    394
+   ],
+   "c": [
+    395,
+    308
+   ],
+   "switch": "slingR"
+  },
+  {
+   "type": "rollover",
+   "id": "outL",
+   "pos": [
+    22,
+    334
+   ],
+   "size": [
+    13,
+    12
+   ],
+   "switch": "outL"
+  },
+  {
+   "type": "rollover",
+   "id": "inL",
+   "pos": [
+    60,
+    334
+   ],
+   "size": [
+    13,
+    12
+   ],
+   "switch": "inL"
+  },
+  {
+   "type": "rollover",
+   "id": "inR",
+   "pos": [
+    416,
+    334
+   ],
+   "size": [
+    13,
+    12
+   ],
+   "switch": "inR"
+  },
+  {
+   "type": "rollover",
+   "id": "outR",
+   "pos": [
+    455,
+    334
+   ],
+   "size": [
+    13,
+    12
+   ],
+   "switch": "outR"
+  },
+  {
+   "type": "flipper",
+   "id": "flipperU",
+   "side": "left",
+   "pos": [
+    20,
+    650
+   ],
+   "length": 58.0,
+   "baseRadius": 9.5,
+   "tipRadius": 6,
+   "restDeg": -78.0,
+   "strokeDeg": 50.0
+  },
+  {
+   "type": "wall",
+   "id": "shoulder",
+   "path": [
+    [
+     4,
+     745
+    ],
+    [
+     27,
+     664
+    ]
+   ],
+   "material": "plastic"
+  },
+  {
+   "type": "wall",
+   "id": "ledgeL",
+   "path": [
+    [
+     8,
+     640
+    ],
+    [
+     17,
+     600
+    ],
+    [
+     33,
+     577
+    ],
+    [
+     62,
+     566
+    ]
+   ],
+   "material": "plastic"
+  },
+  {
+   "type": "target",
+   "id": "wolf1",
+   "a": [
+    58.4,
+    538
+   ],
+   "b": [
+    62,
+    566
+   ],
+   "switch": "wolf1",
+   "color": "#8aa8c0"
+  },
+  {
+   "type": "target",
+   "id": "wolf2",
+   "a": [
+    54.4,
+    507
+   ],
+   "b": [
+    58,
+    535
+   ],
+   "switch": "wolf2",
+   "color": "#8aa8c0"
+  },
+  {
+   "type": "target",
+   "id": "wolf3",
+   "a": [
+    50.4,
+    476
+   ],
+   "b": [
+    54,
+    504
+   ],
+   "switch": "wolf3",
+   "color": "#8aa8c0"
+  },
+  {
+   "type": "wall",
+   "id": "footL",
+   "path": [
+    [
+     50,
+     474
+    ],
+    [
+     4,
+     436
+    ]
+   ],
+   "material": "rubber"
+  },
+  {
+   "type": "wall",
+   "id": "trailIn",
+   "path": [
+    [
+     93,
+     752
+    ],
+    [
+     66,
+     836
+    ],
+    [
+     58,
+     884
+    ]
+   ],
+   "material": "metal"
+  },
+  {
+   "type": "wall",
+   "id": "trailIn2",
+   "path": [
+    [
+     56,
+     926
+    ],
+    [
+     56,
+     968
+    ]
+   ]
+  },
+  {
+   "type": "arc",
+   "id": "innerArcL",
+   "center": [
+    196,
+    968
+   ],
+   "arcRadius": 140,
+   "from": 97,
+   "to": 180
+  },
+  {
+   "type": "spinner",
+   "id": "spinner",
+   "a": [
+    6,
+    846
+   ],
+   "b": [
+    62,
+    846
+   ],
+   "switch": "spinner",
+   "color": "#d8b45a"
+  },
+  {
+   "type": "rollover",
+   "id": "trail",
+   "pos": [
+    31,
+    905
+   ],
+   "size": [
+    24,
+    8
+   ],
+   "switch": "trail",
+   "hidden": true
+  },
+  {
+   "type": "rollover",
+   "id": "trailTop",
+   "pos": [
+    130,
+    1118
+   ],
+   "size": [
+    22,
+    34
+   ],
+   "switch": "trailTop",
+   "hidden": true
+  },
+  {
+   "type": "wall",
+   "id": "fellL",
+   "path": [
+    [
+     93,
+     752
+    ],
+    [
+     110,
+     764
+    ],
+    [
+     94,
+     860
+    ]
+   ],
+   "material": "plastic"
+  },
+  {
+   "type": "wall",
+   "id": "fellR",
+   "path": [
+    [
+     172,
+     768
+    ],
+    [
+     154,
+     868
+    ]
+   ],
+   "material": "plastic"
+  },
+  {
+   "type": "ramp",
+   "id": "fell",
+   "width": 54,
+   "wireFrom": 0.34,
+   "color": "#7a90a8",
+   "path": [
+    [
+     142,
+     752,
+     0
+    ],
+    [
+     125,
+     842,
+     28
+    ],
+    [
+     116,
+     940,
+     56
+    ],
+    [
+     148,
+     1042,
+     74
+    ],
+    [
+     230,
+     1096,
+     80
+    ],
+    [
+     330,
+     1088,
+     72
+    ],
+    [
+     408,
+     1040,
+     68
+    ],
+    [
+     442,
+     960,
+     65
+    ],
+    [
+     454,
+     860,
+     62
+    ],
+    [
+     448,
+     760,
+     59
+    ],
+    [
+     430,
+     660,
+     53
+    ],
+    [
+     440,
+     560,
+     47
+    ],
+    [
+     422,
+     470,
+     38
+    ],
+    [
+     416,
+     386,
+     14
+    ]
+   ],
+   "switches": [
+    {
+     "at": 0.03,
+     "switch": "fellEnter"
+    },
+    {
+     "at": 0.22,
+     "switch": "fellMade"
+    }
+   ]
+  },
+  {
+   "type": "targetBank",
+   "id": "troll",
+   "a": [
+    178,
+    836
+   ],
+   "b": [
+    238,
+    836
+   ],
+   "switches": [
+    "troll"
+   ],
+   "look": "model",
+   "moveMs": 450,
+   "color": "#6a7a5a"
+  },
+  {
+   "type": "wall",
+   "id": "caveL",
+   "path": [
+    [
+     172,
+     768
+    ],
+    [
+     174,
+     800
+    ],
+    [
+     174,
+     872
+    ],
+    [
+     186,
+     900
+    ]
+   ],
+   "material": "plastic"
+  },
+  {
+   "type": "wall",
+   "id": "caveR",
+   "path": [
+    [
+     240,
+     757
+    ],
+    [
+     243,
+     872
+    ],
+    [
+     230,
+     900
+    ]
+   ],
+   "material": "plastic"
+  },
+  {
+   "type": "wall",
+   "id": "caveBack",
+   "path": [
+    [
+     186,
+     900
+    ],
+    [
+     230,
+     900
+    ]
+   ],
+   "material": "plastic"
+  },
+  {
+   "type": "kicker",
+   "id": "cave",
+   "pos": [
+    208,
+    876
+   ],
+   "captureRadius": 17,
+   "switch": "cave",
+   "eject": {
+    "velocity": [
+     0.06,
+     -1.35,
+     0
+    ],
+    "jitter": 0.05
+   }
+  },
+  {
+   "type": "wall",
+   "id": "churchL",
+   "path": [
+    [
+     240,
+     757
+    ],
+    [
+     282,
+     794
+    ],
+    [
+     302,
+     836
+    ],
+    [
+     304,
+     884
+    ]
+   ],
+   "material": "plastic"
+  },
+  {
+   "type": "wall",
+   "id": "churchR",
+   "path": [
+    [
+     277,
+     716
+    ],
+    [
+     321,
+     757
+    ],
+    [
+     342,
+     806
+    ],
+    [
+     347,
+     884
+    ]
+   ],
+   "material": "plastic"
+  },
+  {
+   "type": "ramp",
+   "id": "church",
+   "width": 48,
+   "wireFrom": 0.62,
+   "color": "#a03a2c",
+   "path": [
+    [
+     259,
+     737,
+     0
+    ],
+    [
+     299,
+     774,
+     20
+    ],
+    [
+     322,
+     830,
+     42
+    ],
+    [
+     328,
+     890,
+     58
+    ],
+    [
+     322,
+     960,
+     72
+    ],
+    [
+     290,
+     1016,
+     84
+    ],
+    [
+     236,
+     1032,
+     92
+    ],
+    [
+     190,
+     1040,
+     98
+    ]
+   ],
+   "switches": [
+    {
+     "at": 0.05,
+     "switch": "churchEnter"
+    },
+    {
+     "at": 0.5,
+     "switch": "churchMade"
+    }
+   ],
+   "exits": {
+    "id": "join",
+    "to": [
+     {
+      "part": "forest",
+      "at": 0.42
+     }
+    ]
+   }
+  },
+  {
+   "type": "target",
+   "id": "rune1",
+   "a": [
+    281,
+    714
+   ],
+   "b": [
+    300,
+    729.7
+   ],
+   "switch": "rune1",
+   "color": "#b8b0a0"
+  },
+  {
+   "type": "target",
+   "id": "rune2",
+   "a": [
+    304,
+    733
+   ],
+   "b": [
+    323,
+    748.7
+   ],
+   "switch": "rune2",
+   "color": "#b8b0a0"
+  },
+  {
+   "type": "wall",
+   "id": "forestL",
+   "path": [
+    [
+     322,
+     766
+    ],
+    [
+     346,
+     748
+    ],
+    [
+     362,
+     830
+    ],
+    [
+     372,
+     884
+    ]
+   ],
+   "material": "plastic"
+  },
+  {
+   "type": "wall",
+   "id": "forestR",
+   "path": [
+    [
+     406,
+     748
+    ],
+    [
+     418,
+     826
+    ],
+    [
+     421,
+     866
+    ]
+   ],
+   "material": "plastic"
+  },
+  {
+   "type": "ramp",
+   "id": "forest",
+   "width": 52,
+   "wireFrom": 0.36,
+   "color": "#2f5a3a",
+   "path": [
+    [
+     376,
+     738,
+     0
+    ],
+    [
+     391,
+     826,
+     28
+    ],
+    [
+     400,
+     915,
+     58
+    ],
+    [
+     378,
+     1010,
+     80
+    ],
+    [
+     300,
+     1060,
+     96
+    ],
+    [
+     200,
+     1070,
+     102
+    ],
+    [
+     108,
+     1030,
+     98
+    ],
+    [
+     62,
+     950,
+     88
+    ],
+    [
+     36,
+     850,
+     76
+    ],
+    [
+     30,
+     730,
+     66
+    ],
+    [
+     48,
+     610,
+     56
+    ],
+    [
+     52,
+     500,
+     45
+    ],
+    [
+     60,
+     386,
+     14
+    ]
+   ],
+   "switches": [
+    {
+     "at": 0.03,
+     "switch": "forestEnter"
+    },
+    {
+     "at": 0.24,
+     "switch": "forestMade"
+    }
+   ]
+  },
+  {
+   "type": "wall",
+   "id": "roadOut",
+   "path": [
+    [
+     411,
+     566
+    ],
+    [
+     432,
+     640
+    ],
+    [
+     474,
+     790
+    ]
+   ]
+  },
+  {
+   "type": "wall",
+   "id": "roadIn",
+   "path": [
+    [
+     406,
+     748
+    ],
+    [
+     422,
+     840
+    ],
+    [
+     424,
+     880
+    ]
+   ]
+  },
+  {
+   "type": "wall",
+   "id": "roadIn2",
+   "path": [
+    [
+     426,
+     922
+    ],
+    [
+     430,
+     968
+    ]
+   ]
+  },
+  {
+   "type": "arc",
+   "id": "innerArcR",
+   "center": [
+    319,
+    968
+   ],
+   "arcRadius": 112,
+   "from": 0,
+   "to": 58
+  },
+  {
+   "type": "rollover",
+   "id": "road",
+   "pos": [
+    449,
+    905
+   ],
+   "size": [
+    22,
+    8
+   ],
+   "switch": "road",
+   "hidden": true
+  },
+  {
+   "type": "rollover",
+   "id": "roadTop",
+   "pos": [
+    420,
+    1078
+   ],
+   "size": [
+    24,
+    40
+   ],
+   "switch": "roadTop",
+   "hidden": true
+  },
+  {
+   "type": "target",
+   "id": "ember1",
+   "a": [
+    411.0,
+    563
+   ],
+   "b": [
+    414.1,
+    535
+   ],
+   "switch": "ember1",
+   "color": "#ff8a2a"
+  },
+  {
+   "type": "target",
+   "id": "ember2",
+   "a": [
+    414.4,
+    532
+   ],
+   "b": [
+    417.5,
+    504
+   ],
+   "switch": "ember2",
+   "color": "#ff8a2a"
+  },
+  {
+   "type": "target",
+   "id": "ember3",
+   "a": [
+    417.8,
+    501
+   ],
+   "b": [
+    420.90000000000003,
+    473
+   ],
+   "switch": "ember3",
+   "color": "#ff8a2a"
+  },
+  {
+   "type": "wall",
+   "id": "footR",
+   "path": [
+    [
+     422,
+     470
+    ],
+    [
+     474,
+     430
+    ]
+   ],
+   "material": "rubber"
+  },
+  {
+   "type": "gate",
+   "id": "roomL",
+   "a": [
+    58,
+    884
+   ],
+   "b": [
+    56,
+    926
+   ],
+   "pass": [
+    -1,
+    0
+   ]
+  },
+  {
+   "type": "gate",
+   "id": "roomR",
+   "a": [
+    424,
+    880
+   ],
+   "b": [
+    426,
+    922
+   ],
+   "pass": [
+    1,
+    0
+   ]
+  },
+  {
+   "type": "wall",
+   "id": "floorL2",
+   "path": [
+    [
+     208,
+     922
+    ],
+    [
+     58,
+     884
+    ]
+   ],
+   "material": "plastic"
+  },
+  {
+   "type": "wall",
+   "id": "floorR2",
+   "path": [
+    [
+     208,
+     922
+    ],
+    [
+     424,
+     880
+    ]
+   ],
+   "material": "plastic"
+  },
+  {
+   "type": "popBumper",
+   "id": "light1",
+   "pos": [
+    168,
+    992
+   ],
+   "radius": 22,
+   "strength": 1.0,
+   "switch": "light1"
+  },
+  {
+   "type": "popBumper",
+   "id": "light2",
+   "pos": [
+    262,
+    1002
+   ],
+   "radius": 22,
+   "strength": 1.0,
+   "switch": "light2"
+  },
+  {
+   "type": "popBumper",
+   "id": "light3",
+   "pos": [
+    330,
+    952
+   ],
+   "radius": 22,
+   "strength": 1.0,
+   "switch": "light3"
+  },
+  {
+   "type": "wall",
+   "id": "lane0",
+   "path": [
+    [
+     180,
+     1100
+    ],
+    [
+     180,
+     1066
+    ]
+   ],
+   "material": "metal"
+  },
+  {
+   "type": "wall",
+   "id": "lane1",
+   "path": [
+    [
+     226,
+     1100
+    ],
+    [
+     226,
+     1066
+    ]
+   ],
+   "material": "rubber"
+  },
+  {
+   "type": "wall",
+   "id": "lane2",
+   "path": [
+    [
+     272,
+     1100
+    ],
+    [
+     272,
+     1066
+    ]
+   ],
+   "material": "rubber"
+  },
+  {
+   "type": "wall",
+   "id": "lane3",
+   "path": [
+    [
+     318,
+     1100
+    ],
+    [
+     318,
+     1066
+    ]
+   ],
+   "material": "metal"
+  },
+  {
+   "type": "rollover",
+   "id": "sol1",
+   "pos": [
+    203.0,
+    1084
+   ],
+   "size": [
+    19,
+    8
+   ],
+   "switch": "sol1"
+  },
+  {
+   "type": "gate",
+   "id": "solStop1",
+   "a": [
+    182,
+    1064
+   ],
+   "b": [
+    224,
+    1064
+   ],
+   "pass": [
+    0,
+    -1
+   ]
+  },
+  {
+   "type": "rollover",
+   "id": "sol2",
+   "pos": [
+    249.0,
+    1084
+   ],
+   "size": [
+    19,
+    8
+   ],
+   "switch": "sol2"
+  },
+  {
+   "type": "gate",
+   "id": "solStop2",
+   "a": [
+    228,
+    1064
+   ],
+   "b": [
+    270,
+    1064
+   ],
+   "pass": [
+    0,
+    -1
+   ]
+  },
+  {
+   "type": "rollover",
+   "id": "sol3",
+   "pos": [
+    295.0,
+    1084
+   ],
+   "size": [
+    19,
+    8
+   ],
+   "switch": "sol3"
+  },
+  {
+   "type": "gate",
+   "id": "solStop3",
+   "a": [
+    274,
+    1064
+   ],
+   "b": [
+    316,
+    1064
+   ],
+   "pass": [
+    0,
+    -1
+   ]
+  },
+  {
+   "type": "wall",
+   "id": "roofL",
+   "path": [
+    [
+     180,
+     1108
+    ],
+    [
+     180,
+     1100
+    ]
+   ]
+  },
+  {
+   "type": "wall",
+   "id": "roofR",
+   "path": [
+    [
+     318,
+     1100
+    ],
+    [
+     378,
+     1063
+    ]
+   ]
+  },
+  {
+   "type": "gate",
+   "id": "topGate",
+   "a": [
+    178,
+    1107
+   ],
+   "b": [
+    172,
+    1158
+   ],
+   "pass": [
+    1,
+    0
+   ]
+  },
+  {
+   "type": "kicker",
+   "id": "lost1",
+   "pos": [
+    22,
+    478
+   ],
+   "captureRadius": 19,
+   "look": "tunnel",
+   "switch": "lost",
+   "eject": {
+    "velocity": [
+     0,
+     -0.25,
+     0
+    ],
+    "jitter": 0.05,
+    "from": [
+     238,
+     640
+    ]
+   }
+  },
+  {
+   "type": "kicker",
+   "id": "lost2",
+   "pos": [
+    28,
+    540
+   ],
+   "captureRadius": 17,
+   "look": "tunnel",
+   "switch": "lost",
+   "eject": {
+    "velocity": [
+     0,
+     -0.25,
+     0
+    ],
+    "jitter": 0.05,
+    "from": [
+     238,
+     640
+    ]
+   }
+  },
+  {
+   "type": "kicker",
+   "id": "lost3",
+   "pos": [
+    452,
+    474
+   ],
+   "captureRadius": 19,
+   "look": "tunnel",
+   "switch": "lost",
+   "eject": {
+    "velocity": [
+     0,
+     -0.25,
+     0
+    ],
+    "jitter": 0.05,
+    "from": [
+     238,
+     640
+    ]
+   }
+  },
+  {
+   "type": "kicker",
+   "id": "lost4",
+   "pos": [
+    448,
+    540
+   ],
+   "captureRadius": 17,
+   "look": "tunnel",
+   "switch": "lost",
+   "eject": {
+    "velocity": [
+     0,
+     -0.25,
+     0
+    ],
+    "jitter": 0.05,
+    "from": [
+     238,
+     640
+    ]
+   }
+  },
+  {
+   "type": "kicker",
+   "id": "lost5",
+   "pos": [
+    18,
+    1090
+   ],
+   "captureRadius": 29,
+   "look": "tunnel",
+   "switch": "lost",
+   "eject": {
+    "velocity": [
+     0,
+     -0.25,
+     0
+    ],
+    "jitter": 0.05,
+    "from": [
+     238,
+     640
+    ]
+   }
+  },
+  {
+   "type": "kicker",
+   "id": "lost6",
+   "pos": [
+    495,
+    1088
+   ],
+   "captureRadius": 29,
+   "look": "tunnel",
+   "switch": "lost",
+   "eject": {
+    "velocity": [
+     0,
+     -0.25,
+     0
+    ],
+    "jitter": 0.05,
+    "from": [
+     238,
+     640
+    ]
+   }
+  },
+  {
+   "type": "roamer",
+   "id": "wolf",
+   "path": [
+    [
+     196,
+     652
+    ],
+    [
+     336,
+     668
+    ]
+   ],
+   "radius": 13,
+   "speed": 85,
+   "switch": "wolf",
+   "look": "model",
+   "color": "#8a94a0"
+  },
+  {
+   "type": "kicker",
+   "id": "lake",
+   "pos": [
+    128,
+    560
+   ],
+   "captureRadius": 20,
+   "look": "magnet",
+   "switch": "lake",
+   "enabled": false,
+   "color": "#2a6a7a",
+   "eject": {
+    "velocity": [
+     0.5,
+     1.2,
+     0
+    ],
+    "jitter": 0.25
+   }
+  },
+  {
+   "type": "decor",
+   "id": "churchHill",
+   "shape": "model",
+   "pos": [
+    208,
+    944,
+    46
+   ],
+   "size": [
+    74,
+    74,
+    96
+   ],
+   "color": "#888888"
+  },
+  {
+   "type": "decor",
+   "id": "nacken",
+   "shape": "model",
+   "pos": [
+    27,
+    512,
+    30
+   ],
+   "size": [
+    44,
+    40,
+    50
+   ],
+   "color": "#888888"
+  },
+  {
+   "type": "decor",
+   "id": "fireRight",
+   "shape": "model",
+   "pos": [
+    447,
+    512,
+    30
+   ],
+   "size": [
+    44,
+    44,
+    52
+   ],
+   "color": "#888888",
+   "shakeWith": "fire2"
+  },
+  {
+   "type": "decor",
+   "id": "stoneL",
+   "shape": "model",
+   "pos": [
+    30,
+    1120,
+    28
+   ],
+   "size": [
+    40,
+    24,
+    58
+   ],
+   "color": "#888888"
+  },
+  {
+   "type": "decor",
+   "id": "stoneR",
+   "shape": "model",
+   "pos": [
+    486,
+    1120,
+    28
+   ],
+   "size": [
+    40,
+    24,
+    58
+   ],
+   "color": "#888888"
+  },
+  {
+   "type": "decor",
+   "id": "rider",
+   "shape": "model",
+   "pos": [
+    346,
+    800,
+    48
+   ],
+   "size": [
+    84,
+    34,
+    58
+   ],
+   "color": "#888888"
+  }
+ ],
+ "lamps": [
+  {
+   "id": "trailArrow",
+   "pos": [
+    42,
+    722
+   ],
+   "shape": "arrow",
+   "size": 12,
+   "color": "#ffffff",
+   "angle": 4
+  },
+  {
+   "id": "trailGem",
+   "pos": [
+    43.9,
+    695.1
+   ],
+   "shape": "round",
+   "size": 8,
+   "color": "#4ae08a"
+  },
+  {
+   "id": "fellArrow",
+   "pos": [
+    151,
+    708
+   ],
+   "shape": "arrow",
+   "size": 12,
+   "color": "#ffffff",
+   "angle": 14
+  },
+  {
+   "id": "fellGem",
+   "pos": [
+    157.5,
+    681.8
+   ],
+   "shape": "round",
+   "size": 8,
+   "color": "#4ae08a"
+  },
+  {
+   "id": "caveArrow",
+   "pos": [
+    208,
+    790
+   ],
+   "shape": "arrow",
+   "size": 12,
+   "color": "#ffffff"
+  },
+  {
+   "id": "caveGem",
+   "pos": [
+    208.0,
+    763.0
+   ],
+   "shape": "round",
+   "size": 8,
+   "color": "#4ae08a"
+  },
+  {
+   "id": "churchArrow",
+   "pos": [
+    238,
+    712
+   ],
+   "shape": "arrow",
+   "size": 12,
+   "color": "#ffffff",
+   "angle": -46
+  },
+  {
+   "id": "churchGem",
+   "pos": [
+    218.6,
+    693.2
+   ],
+   "shape": "round",
+   "size": 8,
+   "color": "#4ae08a"
+  },
+  {
+   "id": "forestArrow",
+   "pos": [
+    364,
+    694
+   ],
+   "shape": "arrow",
+   "size": 12,
+   "color": "#ffffff",
+   "angle": -16
+  },
+  {
+   "id": "forestGem",
+   "pos": [
+    356.6,
+    668.0
+   ],
+   "shape": "round",
+   "size": 8,
+   "color": "#4ae08a"
+  },
+  {
+   "id": "roadArrow",
+   "pos": [
+    424,
+    700
+   ],
+   "shape": "arrow",
+   "size": 12,
+   "color": "#ffffff",
+   "angle": -16
+  },
+  {
+   "id": "roadGem",
+   "pos": [
+    416.6,
+    674.0
+   ],
+   "shape": "round",
+   "size": 8,
+   "color": "#4ae08a"
+  },
+  {
+   "id": "wolfLamp1",
+   "pos": [
+    82,
+    540
+   ],
+   "shape": "round",
+   "size": 7,
+   "color": "#5ab4ff"
+  },
+  {
+   "id": "wolfLamp2",
+   "pos": [
+    77,
+    509
+   ],
+   "shape": "round",
+   "size": 7,
+   "color": "#5ab4ff"
+  },
+  {
+   "id": "wolfLamp3",
+   "pos": [
+    72,
+    478
+   ],
+   "shape": "round",
+   "size": 7,
+   "color": "#5ab4ff"
+  },
+  {
+   "id": "emberLamp1",
+   "pos": [
+    393,
+    549
+   ],
+   "shape": "round",
+   "size": 7,
+   "color": "#ff8a2a"
+  },
+  {
+   "id": "emberLamp2",
+   "pos": [
+    397,
+    518
+   ],
+   "shape": "round",
+   "size": 7,
+   "color": "#ff8a2a"
+  },
+  {
+   "id": "emberLamp3",
+   "pos": [
+    401,
+    487
+   ],
+   "shape": "round",
+   "size": 7,
+   "color": "#ff8a2a"
+  },
+  {
+   "id": "fire1",
+   "pos": [
+    356,
+    466
+   ],
+   "shape": "round",
+   "size": 9,
+   "color": "#ffc83a",
+   "label": "1X"
+  },
+  {
+   "id": "fire2",
+   "pos": [
+    359,
+    492
+   ],
+   "shape": "round",
+   "size": 9,
+   "color": "#ff8a2a",
+   "label": "2X"
+  },
+  {
+   "id": "fire3",
+   "pos": [
+    362,
+    518
+   ],
+   "shape": "round",
+   "size": 9,
+   "color": "#ff8a2a",
+   "label": "3X"
+  },
+  {
+   "id": "fire4",
+   "pos": [
+    365,
+    544
+   ],
+   "shape": "round",
+   "size": 9,
+   "color": "#ff3a2a",
+   "label": "4X"
+  },
+  {
+   "id": "lakeLamp",
+   "pos": [
+    128,
+    560
+   ],
+   "shape": "round",
+   "size": 12,
+   "color": "#3ad8d0",
+   "label": "LAKE"
+  },
+  {
+   "id": "runeLamp1",
+   "pos": [
+    300,
+    701
+   ],
+   "shape": "round",
+   "size": 7,
+   "color": "#ffc83a"
+  },
+  {
+   "id": "runeLamp2",
+   "pos": [
+    323,
+    720
+   ],
+   "shape": "round",
+   "size": 7,
+   "color": "#ffc83a"
+  },
+  {
+   "id": "tale1",
+   "pos": [
+    205.0,
+    569.2
+   ],
+   "shape": "round",
+   "size": 12,
+   "color": "#ff3a2a",
+   "label": "N\u00c4CK"
+  },
+  {
+   "id": "tale2",
+   "pos": [
+    271.0,
+    569.2
+   ],
+   "shape": "round",
+   "size": 12,
+   "color": "#ff3a2a",
+   "label": "R\u00c5"
+  },
+  {
+   "id": "tale3",
+   "pos": [
+    304.0,
+    512.0
+   ],
+   "shape": "round",
+   "size": 12,
+   "color": "#ff3a2a",
+   "label": "VARG"
+  },
+  {
+   "id": "tale4",
+   "pos": [
+    271.0,
+    454.8
+   ],
+   "shape": "round",
+   "size": 12,
+   "color": "#ff3a2a",
+   "label": "GRIM"
+  },
+  {
+   "id": "tale5",
+   "pos": [
+    205.0,
+    454.8
+   ],
+   "shape": "round",
+   "size": 12,
+   "color": "#ff3a2a",
+   "label": "MARA"
+  },
+  {
+   "id": "tale6",
+   "pos": [
+    172.0,
+    512.0
+   ],
+   "shape": "round",
+   "size": 12,
+   "color": "#ff3a2a",
+   "label": "JAKT"
+  },
+  {
+   "id": "sunLamp",
+   "pos": [
+    238,
+    512
+   ],
+   "shape": "round",
+   "size": 19,
+   "color": "#ffc83a",
+   "label": "SOL"
+  },
+  {
+   "id": "mountainLamp",
+   "pos": [
+    164,
+    418
+   ],
+   "shape": "round",
+   "size": 11,
+   "color": "#5ab4ff",
+   "label": "BERG"
+  },
+  {
+   "id": "lussiLamp",
+   "pos": [
+    238,
+    404
+   ],
+   "shape": "round",
+   "size": 11,
+   "color": "#ffffff",
+   "label": "LUSSI"
+  },
+  {
+   "id": "lightsLamp",
+   "pos": [
+    312,
+    418
+   ],
+   "shape": "round",
+   "size": 11,
+   "color": "#4ae08a",
+   "label": "NORR"
+  },
+  {
+   "id": "taleLamp",
+   "pos": [
+    188,
+    745
+   ],
+   "shape": "round",
+   "size": 8,
+   "color": "#ffc83a",
+   "label": "TALE"
+  },
+  {
+   "id": "lockLamp",
+   "pos": [
+    212,
+    745
+   ],
+   "shape": "round",
+   "size": 8,
+   "color": "#5ab4ff",
+   "label": "LOCK"
+  },
+  {
+   "id": "extraLamp",
+   "pos": [
+    188,
+    722
+   ],
+   "shape": "round",
+   "size": 8,
+   "color": "#ff8a2a",
+   "label": "EXTRA"
+  },
+  {
+   "id": "superLamp",
+   "pos": [
+    212,
+    722
+   ],
+   "shape": "round",
+   "size": 8,
+   "color": "#ff3a2a",
+   "label": "SUPER"
+  },
+  {
+   "id": "lock1",
+   "pos": [
+    196,
+    814
+   ],
+   "shape": "round",
+   "size": 6,
+   "color": "#5ab4ff"
+  },
+  {
+   "id": "lock2",
+   "pos": [
+    220,
+    814
+   ],
+   "shape": "round",
+   "size": 6,
+   "color": "#5ab4ff"
+  },
+  {
+   "id": "solLamp1",
+   "pos": [
+    203,
+    1048
+   ],
+   "shape": "round",
+   "size": 9,
+   "color": "#ffc83a",
+   "label": "S"
+  },
+  {
+   "id": "solLamp2",
+   "pos": [
+    249,
+    1048
+   ],
+   "shape": "round",
+   "size": 9,
+   "color": "#ffc83a",
+   "label": "O"
+  },
+  {
+   "id": "solLamp3",
+   "pos": [
+    295,
+    1048
+   ],
+   "shape": "round",
+   "size": 9,
+   "color": "#ffc83a",
+   "label": "L"
+  },
+  {
+   "id": "torchL",
+   "pos": [
+    22,
+    300
+   ],
+   "shape": "round",
+   "size": 7,
+   "color": "#ff8a2a",
+   "label": "TORCH"
+  },
+  {
+   "id": "torchR",
+   "pos": [
+    455,
+    300
+   ],
+   "shape": "round",
+   "size": 7,
+   "color": "#ff8a2a",
+   "label": "TORCH"
+  },
+  {
+   "id": "inLampL",
+   "pos": [
+    60,
+    300
+   ],
+   "shape": "round",
+   "size": 7,
+   "color": "#ff8a2a"
+  },
+  {
+   "id": "inLampR",
+   "pos": [
+    416,
+    300
+   ],
+   "shape": "round",
+   "size": 7,
+   "color": "#ff8a2a"
+  },
+  {
+   "id": "bonus2",
+   "pos": [
+    174,
+    380
+   ],
+   "shape": "round",
+   "size": 8,
+   "color": "#ffc83a",
+   "label": "2X"
+  },
+  {
+   "id": "bonus3",
+   "pos": [
+    206,
+    377
+   ],
+   "shape": "round",
+   "size": 8,
+   "color": "#ffc83a",
+   "label": "3X"
+  },
+  {
+   "id": "bonus4",
+   "pos": [
+    238,
+    374
+   ],
+   "shape": "round",
+   "size": 8,
+   "color": "#ffc83a",
+   "label": "4X"
+  },
+  {
+   "id": "bonus5",
+   "pos": [
+    270,
+    377
+   ],
+   "shape": "round",
+   "size": 8,
+   "color": "#ffc83a",
+   "label": "5X"
+  },
+  {
+   "id": "bonus6",
+   "pos": [
+    302,
+    380
+   ],
+   "shape": "round",
+   "size": 8,
+   "color": "#ffc83a",
+   "label": "6X"
+  },
+  {
+   "id": "again",
+   "pos": [
+    238,
+    140
+   ],
+   "shape": "round",
+   "size": 11,
+   "color": "#ff8a2a",
+   "label": "AGAIN"
+  }
+ ]
+}

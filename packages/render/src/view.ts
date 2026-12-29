@@ -962,11 +962,12 @@ export class TableView {
       post.position.set(w * 0.06 + side * w * 0.19, mid.front - 18, 0);
       group.add(post);
     }
-    // The round eye of the house, and a bat on the weather vane.
-    const eye = this.lump(group, trim, 9, [w * 0.06, mid.front + 12, h * 0.9], [1, 0.8, 1]);
-    eye.castShadow = false;
-    this.lump(group, this.material("#7be04a", 0, 0.3), 5, [w * 0.06, mid.front + 6.5, h * 0.9]);
-    this.lump(group, dark, 2.6, [w * 0.06, mid.front + 2.4, h * 0.9]);
+    // A round window in the tower, and a bat on the weather vane.
+    this.lump(group, trim, 9, [w * 0.06, mid.front + 4, h * 0.9], [1, 0.35, 1]).castShadow = false;
+    this.lump(group, glow, 6.6, [w * 0.06, mid.front + 2, h * 0.9], [1, 0.35, 1]).castShadow =
+      false;
+    this.block(group, dark, [13, 1, 1], [w * 0.06, mid.front - 1, h * 0.9]);
+    this.block(group, dark, [1, 1, 13], [w * 0.06, mid.front - 1, h * 0.9]);
     const mast = this.cylinder(0.8, 26, dark);
     mast.position.set(w * 0.06, mid.front + 26, h);
     group.add(mast);

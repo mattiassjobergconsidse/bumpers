@@ -17,7 +17,7 @@ const JUNK_NEWS: Record<Junk, readonly [string, string]> = {
   key: ["SKELETON KEY", "OPENS A ROOM"],
   lab: ["LAB TEST", "BIG JACKPOTS"],
   dagger: ["RUSTY DAGGER", "FILM ENDS BIGGER"],
-  ray: ["TOY RAY GUN", "LAUNCH FIRES IT"],
+  ray: ["PROP RAY GUN", "LAUNCH FIRES IT"],
 };
 /** R-GARAGE: three multiballs, one after the other. */
 const PARTIES = ["skaters", "zombies", "loft"] as const;
@@ -27,25 +27,25 @@ type Mode =
   | "chest"
   | "phone"
   | "party"
-  | "tea"
+  | "blood"
   | "frenzy"
   | "consolation"
   | "sold";
 const TITLES: Record<Exclude<Mode, "none">, string> = {
-  skaters: "ROLLER GHOULS",
-  zombies: "ZOMBIE PILE",
+  skaters: "BIKER GHOULS",
+  zombies: "BODY COUNT",
   loft: "LOFT PANIC",
   chest: "CHEST MULTIBALL",
   phone: "DIAL A GHOUL",
   party: "HOUSE WARMING",
-  tea: "THEY CAME FOR TEA",
-  frenzy: "GLOOP GOES POP",
-  consolation: "GLOOP WON",
+  blood: "THEY WANT BLOOD",
+  frenzy: "OOZE BOILS OVER",
+  consolation: "OOZE WON",
   sold: "MOVING OUT",
 };
-/** R-MIXER: switch hits for each level, and what it pays. */
+/** R-EMBALMER: switch hits for each level, and what it pays. */
 const MIX = [150, 325, 525, 750, 1000] as const;
-/** R-GLOOP: the shots of each step, where it ends, and what a lost ball gives instead. */
+/** R-OOZE: the shots of each step, where it ends, and what a lost ball gives instead. */
 const STEPS: readonly { shots: readonly Shot[]; end: Shot | "cellar" | "chest"; line: string }[] = [
   { shots: [], end: "house", line: "THE HOUSE" },
   { shots: RAMPS, end: "garage", line: "THE GARAGE" },
@@ -54,7 +54,14 @@ const STEPS: readonly { shots: readonly Shot[]; end: Shot | "cellar" | "chest"; 
   { shots: ["orbitL", "rampL", "house", "rampR", "orbitR"], end: "garage", line: "THE GARAGE" },
   { shots: [], end: "cellar", line: "THE CELLAR" },
 ];
-const CONSOLATION = ["", "SLIME BATH", "JELLY DISCO", "BOUNCY CELLAR", "GOO FIGHT", "GLOOP HUGS"];
+const CONSOLATION = [
+  "",
+  "BLOOD BATH",
+  "MORGUE DISCO",
+  "CELLAR RAVE",
+  "BAR FIGHT",
+  "DEADLY EMBRACE",
+];
 /** R-PALM: what the hand can promise, on three wheels after each other. */
 const PALM = [
   ["BALL SAVED", "GARAGE EXTRA", "CHEST EXTRA", "5 MILLION", "2 MILLION", "DOUBLE BONUS"],
@@ -62,16 +69,16 @@ const PALM = [
   ["5 MILLION", "2 MILLION", "DOUBLE BONUS", "5 MILLION", "2 MILLION", "CHEST EXTRA"],
 ] as const;
 /** R-CRYPT: where the super head shot can land. */
-const AIM = ["THE EAR", "THE HAT", "BULLSEYE", "THE TEETH", "THE WALL"] as const;
+const AIM = ["THE EAR", "THE WIG", "BULLSEYE", "THE TEETH", "THE WALL"] as const;
 /** R-SALE: everything that has to be done before the house can be sold. */
 const TASKS = {
   final: "FINAL REEL",
   head: "SUPER HEAD SHOT",
   phone: "DIAL A GHOUL",
-  gloop: "GLOOP GOES POP",
+  ooze: "OOZE BOILS OVER",
   rock: "GARGOYLES ROCK",
   loft: "LOFT PANIC",
-  tea: "THEY CAME FOR TEA",
+  blood: "THEY WANT BLOOD",
 } as const;
 type Task = keyof typeof TASKS;
 const FILM_MS = 45000;
@@ -106,8 +113,8 @@ interface State {
   totals: number[];
   final: { round: number; lit: Shot[]; cellar: boolean } | null;
   partyLit: boolean;
-  teaLit: boolean;
-  teaDone: boolean;
+  bloodLit: boolean;
+  bloodDone: boolean;
   phase: number;
   // Multiballs
   mode: Mode;
@@ -120,7 +127,7 @@ interface State {
   /** Shots that raise or bring something else than a jackpot. */
   bonusShots: Shot[];
   times5: number;
-  /** The step that Gloop won. */
+  /** The step that Ooze won. */
   fall: number;
   /** Bumper hits at the slime bath, or null. */
   bath: { hits: number; value: number } | null;
@@ -164,8 +171,8 @@ interface State {
   // Mixer
   hits: number;
   mixed: number;
-  gloopLit: boolean;
-  gloop: { step: number; lit: Shot[]; lock: boolean; total: number } | null;
+  oozeLit: boolean;
+  ooze: { step: number; lit: Shot[]; lock: boolean; total: number } | null;
   // The rest
   banks: string[];
   trouble: boolean;
@@ -196,8 +203,8 @@ function show(c: C, figure: FigureName | "points", title: string, line: string):
 function settle(c: C): void {
   const s = c.state;
   const free = several(s);
-  c.coil("garageDoor", s.doorOpen || free || s.gloop ? "lower" : "raise");
-  const end = s.gloop?.lock ? STEPS[s.gloop.step - 1]?.end : undefined;
+  c.coil("garageDoor", s.doorOpen || free || s.ooze ? "lower" : "raise");
+  const end = s.ooze?.lock ? STEPS[s.ooze.step - 1]?.end : undefined;
   c.coil("lid", (s.lid && !free) || end === "chest" ? "enable" : "disable");
   c.coil("cryptGate", s.tomb.open || free || end === "crypt" ? "lower" : "raise");
   c.coil("palmHold", s.spinLit || s.master !== null ? "enable" : "disable");
@@ -247,7 +254,7 @@ function lightFilm(c: C): void {
   s.knocks = 0;
   s.filmLit = true;
   if (!list.includes(s.pick)) s.pick = list[0] ?? 0;
-  show(c, "granny", "FILM IS READY", "HOUSE STARTS IT");
+  show(c, "madame", "FILM IS READY", "HOUSE STARTS IT");
   c.sound("award");
 }
 function startFilm(c: C): void {
@@ -312,7 +319,7 @@ function onFilm(c: C, spot: Spot): boolean {
   if (now.count === undefined || now.flips) s.lit = s.lit.filter((x) => x !== spot);
   if (now.flips && s.lit.length === 0) {
     s.last += 2 * M;
-    show(c, "snail", "ALL OF THEM RED", "LAST SHOT +2M");
+    show(c, "axe", "ALL OF THEM RED", "LAST SHOT +2M");
   }
   if (s.film === 5) {
     // R-WOLF: the change. Now every lit shot must follow within seven seconds.
@@ -329,7 +336,7 @@ function onFilm(c: C, spot: Spot): boolean {
     return true;
   }
   scene(c, s.scene + 1);
-  show(c, FILMS[s.film]?.figure ?? "granny", FILMS[s.film]?.name ?? "", nowPlaying(s)?.line ?? "");
+  show(c, FILMS[s.film]?.figure ?? "madame", FILMS[s.film]?.name ?? "", nowPlaying(s)?.line ?? "");
   c.sound("award");
   return true;
 }
@@ -411,7 +418,7 @@ function winFilm(c: C): void {
   c.sound("super");
   if (rank(s) === 2) lightExtra(c, "films");
   if (rank(s) === 3) s.partyLit = true;
-  if (s.won.filter((x) => x < BIG).length >= BIG || rank(s) >= 6) s.teaLit = !s.teaDone;
+  if (s.won.filter((x) => x < BIG).length >= BIG || rank(s) >= 6) s.bloodLit = !s.bloodDone;
   s.caravan = { total: s.filmTotal, share: 2, ramps: [] };
   c.after("caravan", 30000);
 }
@@ -423,7 +430,7 @@ function endFilm(c: C): void {
   c.cancel("film");
   c.cancel("howl");
 }
-/** Time is up or the ball is lost: this film stays shut until they have come for tea. */
+/** Time is up or the ball is lost: this film stays shut until they have come for blood. */
 function loseFilm(c: C): void {
   const s = c.state;
   if (s.film === null) return;
@@ -445,7 +452,7 @@ function startFinal(c: C): void {
   const s = c.state;
   s.reels = 0;
   s.final = { round: 1, lit: some(c, SHOTS, 4), cellar: false };
-  show(c, "granny", "THE FINAL REEL", "4 BLUE SHOTS");
+  show(c, "madame", "THE FINAL REEL", "4 BLUE SHOTS");
   c.sound("wave");
 }
 function onFinal(c: C, spot: Spot): boolean {
@@ -459,7 +466,7 @@ function onFinal(c: C, spot: Spot): boolean {
     f.cellar = false;
     if (f.round <= 4) {
       f.lit = some(c, SHOTS, 4);
-      show(c, "granny", `REEL ${f.round} OF 4`, short(again));
+      show(c, "madame", `REEL ${f.round} OF 4`, short(again));
       c.sound("award");
       return true;
     }
@@ -490,7 +497,7 @@ function done(c: C, task: Task): void {
     return;
   }
   s.saleLit = true;
-  show(c, "granny", "HOUSE FOR SALE", "START IN CELLAR");
+  show(c, "madame", "HOUSE FOR SALE", "START IN CELLAR");
 }
 /** All seven tasks together, falling to a quarter in 30 seconds. */
 const saleValue = (c: C) => (35 + Math.round((105 * c.timeLeft("sale")) / 30000)) * M;
@@ -505,7 +512,7 @@ function sell(c: C): void {
   s.sale = false;
   s.tasks = [];
   s.finalDone = false;
-  s.teaDone = false;
+  s.bloodDone = false;
   c.cancel("sale");
   // The van is here: two balls, and more if you find the white arrow.
   startMode(c, "sold", 1, price / 10);
@@ -529,8 +536,8 @@ function startMode(c: C, mode: Exclude<Mode, "none">, more: number, value: numbe
   s.side = null;
   c.cancel("side");
   if (more > 0) c.addBalls(more);
-  c.ballSave(mode === "tea" || mode === "frenzy" ? 25000 : 15000);
-  if (mode === "loft" || mode === "phone" || mode === "tea") done(c, mode);
+  c.ballSave(mode === "blood" || mode === "frenzy" ? 25000 : 15000);
+  if (mode === "loft" || mode === "phone" || mode === "blood") done(c, mode);
   c.sound("multiball");
   relight(c);
   settle(c);
@@ -554,7 +561,7 @@ function relight(c: C): void {
   } else if (s.mode === "consolation") fallen(c);
   else s.jackpots = [...SHOTS];
 }
-/** What is lit after Gloop has won, depending on how far you came. */
+/** What is lit after Ooze has won, depending on how far you came. */
 function fallen(c: C): void {
   const s = c.state;
   if (s.fall === 3) s.jackpots = [];
@@ -650,7 +657,7 @@ function jackpot(c: C, shot: Shot): boolean {
     return true;
   }
   s.value += 25 * K;
-  if (s.mode === "loft" || s.mode === "tea" || s.mode === "frenzy")
+  if (s.mode === "loft" || s.mode === "blood" || s.mode === "frenzy")
     s.jackpots = SHOTS.filter((x) => x !== shot);
   else s.jackpots.splice(s.jackpots.indexOf(shot), 1);
   if (s.mode === "chest") {
@@ -677,7 +684,7 @@ function superJackpot(c: C): void {
   const s = c.state;
   s.superOn = false;
   s.count++;
-  if (s.mode === "tea") {
+  if (s.mode === "blood") {
     pot(c, "SUPER JACKPOT", Math.max(M, s.pot));
     s.phase++;
     s.count = 0;
@@ -727,7 +734,7 @@ function door(c: C): void {
 function garage(c: C): void {
   const s = c.state;
   c.after("garageOut", 1300);
-  if (onGloopLock(c, "garage")) return;
+  if (onOozeLock(c, "garage")) return;
   shotMade(c, "garage");
   if (!s.doorOpen || several(s)) return;
   s.cars++;
@@ -788,7 +795,7 @@ function giveJunk(c: C, junk: Junk): void {
 function chest(c: C): void {
   const s = c.state;
   c.after("chestOut", 1500);
-  if (onGloopLock(c, "chest")) return;
+  if (onOozeLock(c, "chest")) return;
   s.lid = false;
   giveJunk(c, JUNK[s.junk] ?? "key");
   pay(c, 500 * K);
@@ -816,7 +823,7 @@ function fireRay(c: C): void {
   const [lit] = s.lit;
   if (s.film !== null && lit) onFilm(c, lit);
   else if (s.jackpots[0]) jackpot(c, s.jackpots[0]);
-  else if (s.gloop?.lit[0]) onGloop(c, s.gloop.lit[0]);
+  else if (s.ooze?.lit[0]) onOoze(c, s.ooze.lit[0]);
   else if (s.caravan) shotMade(c, s.caravan.ramps.includes("rampL") ? "rampR" : "rampL");
   else if (s.final?.lit[0]) onFinal(c, s.final.lit[0]);
 }
@@ -824,7 +831,7 @@ const rayUseful = (s: State) =>
   s.bag.includes("ray") &&
   (s.film !== null ||
     s.jackpots.length > 0 ||
-    (s.gloop?.lit.length ?? 0) > 0 ||
+    (s.ooze?.lit.length ?? 0) > 0 ||
     (s.caravan !== null && s.caravan.ramps.length < 2) ||
     (s.final?.lit.length ?? 0) > 0);
 
@@ -855,13 +862,13 @@ function skull(c: C): void {
   if (s.tomb.skull > 0) {
     s.tomb.skull--;
     const left = s.tomb.skull;
-    c.say(left > 0 ? "OUCH" : "HE IS DIZZY", left > 0 ? `${left} MORE HITS` : "ONE MORE SHOT");
+    c.say(left > 0 ? "OUCH" : "HE IS LOOSE", left > 0 ? `${left} MORE HITS` : "ONE MORE SHOT");
     return;
   }
   s.heads++;
   s.returnLit = true;
   s.tomb = { gate: 1 + s.heads, skull: 3 + 2 * s.heads, open: false, done: false };
-  show(c, "skull", `BONEHEAD ${s.heads}`, short(pay(c, (500 + 250 * s.heads) * K)));
+  show(c, "skull", `RELATIVE ${s.heads}`, short(pay(c, (500 + 250 * s.heads) * K)));
   c.sound("super");
   c.after("gateShut", 1200);
   if (s.heads === 2) lightExtra(c, "heads");
@@ -877,7 +884,7 @@ function stone(c: C, i: number): void {
   if (s.mode === "consolation" && s.fall === 3) {
     const dark = SHOTS.filter((x) => !s.jackpots.includes(x));
     if (dark.length > 0) s.jackpots.push(one(c, dark));
-    c.say("LET'S DANCE", "JACKPOT ADDED", 1400);
+    c.say("THEY MOVED", "JACKPOT ADDED", 1400);
   }
   if (s.side?.what === "rock") {
     sideHit(c, 50 * K, 10 * K);
@@ -936,11 +943,11 @@ function sideShot(c: C, shot: Shot): void {
     if (s.side.what === "rock" && !ramp) sideHit(c, 150 * K, 150 * K);
     return;
   }
-  if (several(s) || s.gloop) return;
+  if (several(s) || s.ooze) return;
   if (ramp && ++s.rampCount >= 5 + 2 * s.orders) {
     s.rampCount = 0;
     s.orders++;
-    startSide(c, "orders", 350 * K, "LAST ORDERS", "SHOOT THE RAMPS", "granny");
+    startSide(c, "orders", 350 * K, "LAST ORDERS", "SHOOT THE RAMPS", "madame");
   }
   if (!ramp && ++s.loopCount >= 5 + 2 * s.races) {
     s.loopCount = 0;
@@ -1080,9 +1087,9 @@ function inlane(c: C): void {
   c.sound("award");
 }
 
-// ------------------------------------------------------------------ mixer and Gloop
+// ------------------------------------------------------------------ mixer and Ooze
 
-/** R-MIXER: every switch on the table counts. */
+/** R-EMBALMER: every switch on the table counts. */
 function mix(c: C): void {
   const s = c.state;
   if (s.film !== null && FILMS[s.film]?.switches) {
@@ -1090,35 +1097,35 @@ function mix(c: C): void {
     s.last += s.small;
     s.small += K;
   }
-  if (s.gloop) s.gloop.total += 10 * K;
-  if (s.gloop || s.mixed >= MIX.length) return;
+  if (s.ooze) s.ooze.total += 10 * K;
+  if (s.ooze || s.mixed >= MIX.length) return;
   s.hits++;
   if (s.hits < (MIX[s.mixed] ?? 0)) return;
   s.mixed++;
   const value = short(pay(c, (500 + 500 * s.mixed) * K));
   if (s.mixed < MIX.length) {
-    show(c, "gloop", `MIXER LEVEL ${s.mixed}`, value);
+    show(c, "ooze", `BATCH NUMBER ${s.mixed}`, value);
     c.sound("award");
     return;
   }
-  s.gloopLit = true;
-  show(c, "gloop", "GLOOP WAKES UP", "HOUSE STARTS IT");
+  s.oozeLit = true;
+  show(c, "ooze", "OOZE WAKES UP", "HOUSE STARTS IT");
   c.sound("alarm");
 }
-/** R-GLOOP: six steps with one ball. Each ends in its own place, the last one in the cellar. */
-function startGloop(c: C): void {
+/** R-OOZE: six steps with one ball. Each ends in its own place, the last one in the cellar. */
+function startOoze(c: C): void {
   const s = c.state;
-  s.gloopLit = false;
-  s.gloop = { step: 1, lit: [], lock: true, total: 0 };
+  s.oozeLit = false;
+  s.ooze = { step: 1, lit: [], lock: true, total: 0 };
   c.ballSave(5000);
-  show(c, "gloop", "GLOOP IS LOOSE", "HOUSE AGAIN");
+  show(c, "ooze", "OOZE IS LOOSE", "HOUSE AGAIN");
   c.sound("alarm");
   settle(c);
 }
-function onGloop(c: C, shot: Shot): boolean {
+function onOoze(c: C, shot: Shot): boolean {
   const s = c.state;
-  const g = s.gloop;
-  if (g?.lock && (shot === "house" || shot === "crypt") && onGloopLock(c, shot)) return true;
+  const g = s.ooze;
+  if (g?.lock && (shot === "house" || shot === "crypt") && onOozeLock(c, shot)) return true;
   if (!g?.lit.includes(shot)) return false;
   const now = STEPS[g.step - 1];
   if (!now) return false;
@@ -1127,17 +1134,17 @@ function onGloop(c: C, shot: Shot): boolean {
   g.total += value;
   c.sound("saucerHit");
   if (g.lit.length > 0) {
-    c.say(`GLOOP STEP ${g.step}`, `${short(value)}  ${g.lit.length} LEFT`, 1600);
+    c.say(`OOZE STEP ${g.step}`, `${short(value)}  ${g.lit.length} LEFT`, 1600);
     return true;
   }
   g.lock = true;
   settle(c);
-  c.say(`GLOOP STEP ${g.step}`, `TO ${now.line}`, 2200);
+  c.say(`OOZE STEP ${g.step}`, `TO ${now.line}`, 2200);
   return true;
 }
-function onGloopLock(c: C, place: Shot | "cellar" | "chest"): boolean {
+function onOozeLock(c: C, place: Shot | "cellar" | "chest"): boolean {
   const s = c.state;
-  const g = s.gloop;
+  const g = s.ooze;
   if (!g?.lock || STEPS[g.step - 1]?.end !== place) return false;
   g.lock = false;
   g.step++;
@@ -1148,18 +1155,18 @@ function onGloopLock(c: C, place: Shot | "cellar" | "chest"): boolean {
     // From here on a lost ball is not the end, but another party.
     keep(c);
     settle(c);
-    show(c, "gloop", `STEP ${g.step} OF 6`, g.lock ? `TO ${next?.line}` : "LIT SHOTS");
+    show(c, "ooze", `STEP ${g.step} OF 6`, g.lock ? `TO ${next?.line}` : "LIT SHOTS");
     c.sound("award");
     return true;
   }
   const { total } = g;
   c.cancel("keep");
-  s.gloop = null;
+  s.ooze = null;
   s.hits = 0;
   s.mixed = 0;
-  done(c, "gloop");
+  done(c, "ooze");
   startMode(c, "frenzy", 5, 2 * M);
-  show(c, "points", "GLOOP GOES POP", short(pay(c, total)));
+  show(c, "points", "OOZE BOILS OVER", short(pay(c, total)));
   c.sound("super");
   return true;
 }
@@ -1168,11 +1175,11 @@ const keep = (c: C) => {
   c.after("keep", 6000);
 };
 /** A ball that is lost after the first step comes back, and the further you came, the more. */
-function loseGloop(c: C): void {
+function loseOoze(c: C): void {
   const s = c.state;
-  const g = s.gloop;
+  const g = s.ooze;
   if (!g) return;
-  s.gloop = null;
+  s.ooze = null;
   s.hits = 0;
   s.mixed = 0;
   c.cancel("keep");
@@ -1181,11 +1188,11 @@ function loseGloop(c: C): void {
   if (g.step === 2) {
     s.bath = { hits: 0, value };
     settle(c);
-    show(c, "gloop", CONSOLATION[1] ?? "", "BUMPERS 250K");
+    show(c, "ooze", CONSOLATION[1] ?? "", "BUMPERS 250K");
     return;
   }
   startMode(c, "consolation", g.step - 2, value);
-  show(c, "gloop", CONSOLATION[g.step - 1] ?? "", g.step === 3 ? "HIT GARGOYLES" : "LIT SHOTS");
+  show(c, "ooze", CONSOLATION[g.step - 1] ?? "", g.step === 3 ? "HIT GARGOYLES" : "LIT SHOTS");
 }
 
 // ------------------------------------------------------------------ shots
@@ -1214,7 +1221,7 @@ function shotMade(c: C, shot: Shot): void {
     if (s.film !== null) onFilm(c, shot);
     return;
   }
-  if (hit || onGloop(c, shot) || onFilm(c, shot) || onFinal(c, shot)) return;
+  if (hit || onOoze(c, shot) || onFilm(c, shot) || onFinal(c, shot)) return;
   if (s.side) return;
   const chained = c.timeLeft("combo") > 0;
   c.after("combo", 5000);
@@ -1227,19 +1234,19 @@ function shotMade(c: C, shot: Shot): void {
 const waiting = (s: State) =>
   s.filmLit ||
   s.partyLit ||
-  s.teaLit ||
-  s.gloopLit ||
+  s.bloodLit ||
+  s.oozeLit ||
   s.extraLit > 0 ||
   s.caravan !== null ||
   (s.reels >= 4 && !s.finalDone);
 const expected = (s: State) =>
-  waiting(s) || several(s) || s.film !== null || s.gloop !== null || s.final !== null;
+  waiting(s) || several(s) || s.film !== null || s.ooze !== null || s.final !== null;
 /** R-HOUSE: what waits at the top of the stairs, the most important first. */
 function house(c: C): void {
   const s = c.state;
   c.after("houseOut", 1500);
   c.after("landingOut", 1200);
-  const busy = several(s) || s.film !== null || s.gloop !== null || s.final !== null;
+  const busy = several(s) || s.film !== null || s.ooze !== null || s.final !== null;
   // The shot that ends a film does not collect its caravan as well.
   const parked = s.caravan !== null;
   shotMade(c, "house");
@@ -1257,15 +1264,15 @@ function house(c: C): void {
     c.extraBall();
     show(c, "points", "EXTRA BALL", "+1");
     c.sound("knocker");
-  } else if (s.gloopLit) startGloop(c);
-  else if (s.teaLit) {
-    s.teaLit = false;
-    s.teaDone = true;
+  } else if (s.oozeLit) startOoze(c);
+  else if (s.bloodLit) {
+    s.bloodLit = false;
+    s.bloodDone = true;
     s.phase = 1;
     s.lost = [];
     s.won = [];
     unlock(c);
-    startMode(c, "tea", 5, M);
+    startMode(c, "blood", 5, M);
   } else if (s.partyLit) {
     s.partyLit = false;
     const shots = s.shotsWon.slice(-3).reduce((a, b) => a + b, 0);
@@ -1283,12 +1290,12 @@ function cellar(c: C): void {
   c.after("cellarOut", 1300);
   s.skill = false;
   c.sound("lock");
-  if (onGloopLock(c, "cellar") || onFilm(c, "cellar") || onFinal(c, "cellar")) return;
-  if (s.saleLit && !several(s) && !s.gloop) {
+  if (onOozeLock(c, "cellar") || onFilm(c, "cellar") || onFinal(c, "cellar")) return;
+  if (s.saleLit && !several(s) && !s.ooze) {
     s.saleLit = false;
     s.sale = true;
     c.after("sale", 30000);
-    show(c, "granny", "HOUSE FOR SALE", "HIT THE SIGN");
+    show(c, "madame", "HOUSE FOR SALE", "HIT THE SIGN");
     c.sound("wave");
     return;
   }
@@ -1301,14 +1308,14 @@ function backDoor(c: C): void {
   s.skill = false;
   const value = short(pay(c, Math.min(2500, 1000 + 250 * s.doors) * K));
   s.doors++;
-  show(c, "granny", "THE BACK DOOR", value);
+  show(c, "madame", "THE BACK DOOR", value);
   c.sound("super");
   if (several(s)) return;
   const [lit] = s.lit;
   if (s.film !== null && lit) onFilm(c, lit);
-  else if (s.gloop?.lit[0]) onGloop(c, s.gloop.lit[0]);
-  else if (s.filmLit && !s.gloopLit) startFilm(c);
-  else if (!s.gloopLit) lightFilm(c);
+  else if (s.ooze?.lit[0]) onOoze(c, s.ooze.lit[0]);
+  else if (s.filmLit && !s.oozeLit) startFilm(c);
+  else if (!s.oozeLit) lightFilm(c);
 }
 function deadEnd(c: C): void {
   const s = c.state;
@@ -1348,7 +1355,7 @@ const pop = (c: C) => {
   if (bath) {
     pay(c, 250 * K);
     if (++bath.hits % 20 === 0) {
-      show(c, "gloop", "SPLASH JACKPOT", short(pay(c, bath.value)));
+      show(c, "ooze", "BLOODY JACKPOT", short(pay(c, bath.value)));
       c.sound("jackpot");
     }
     return;
@@ -1372,9 +1379,9 @@ const on: Rules<State>["on"] = {
     else fireRay(c);
   },
   "switch:shooterLane": (c) => {
-    // A lost ball is back: Gloop has won this round.
-    const g = c.state.gloop;
-    if (g && g.step > 1 && c.ballsInPlay === 1) loseGloop(c);
+    // A lost ball is back: Ooze has won this round.
+    const g = c.state.ooze;
+    if (g && g.step > 1 && c.ballsInPlay === 1) loseOoze(c);
   },
   "switch:orbitLLow": arm("orbitL"),
   "switch:orbitRLow": arm("orbitR"),
@@ -1445,7 +1452,7 @@ const on: Rules<State>["on"] = {
     c.say("TOO SLOW", "TRY AGAIN", 1800);
   },
   "timer:keep": (c) => {
-    if (c.state.gloop) keep(c);
+    if (c.state.ooze) keep(c);
   },
   "timer:howl": calm,
   "timer:film": (c) => {
@@ -1481,7 +1488,7 @@ const on: Rules<State>["on"] = {
   "timer:show": (c) => {
     const s = c.state;
     s.show = null;
-    if (several(s) || s.film !== null || s.gloop) return;
+    if (several(s) || s.film !== null || s.ooze) return;
     if (s.extraLit > 0) c.say("EXTRA BALL", "IS LIT AT THE HOUSE", 2200);
   },
 };
@@ -1526,8 +1533,8 @@ export default defineRules<State>({
     final: null,
     totals: [],
     partyLit: false,
-    teaLit: false,
-    teaDone: false,
+    bloodLit: false,
+    bloodDone: false,
     phase: 1,
     mode: "none",
     jackpots: [],
@@ -1573,8 +1580,8 @@ export default defineRules<State>({
     master: null,
     hits: 0,
     mixed: 0,
-    gloopLit: false,
-    gloop: null,
+    oozeLit: false,
+    ooze: null,
     banks: [],
     trouble: false,
     times: 2,
@@ -1594,8 +1601,8 @@ export default defineRules<State>({
     const s = c.state;
     if (several(s)) endMode(c);
     loseFilm(c);
-    if (s.gloop) {
-      s.gloop = null;
+    if (s.ooze) {
+      s.ooze = null;
       s.hits = MIX[3];
       s.mixed = 4;
     }
@@ -1659,16 +1666,16 @@ export default defineRules<State>({
     if (s.caravan) return `CARAVAN ${short(caravanValue(c))}`;
     if (s.superOn) return s.mode === "chest" || s.mode === "phone" ? "LEFT RAMP" : "SUPER: HOUSE";
     if (s.mode !== "none") return TITLES[s.mode];
-    if (s.gloop)
-      return s.gloop.lock
-        ? `GLOOP: ${STEPS[s.gloop.step - 1]?.line}`
-        : `GLOOP STEP ${s.gloop.step} OF 6`;
+    if (s.ooze)
+      return s.ooze.lock
+        ? `OOZE: ${STEPS[s.ooze.step - 1]?.line}`
+        : `OOZE STEP ${s.ooze.step} OF 6`;
     if (s.final) return s.final.cellar ? "TO THE CELLAR" : `FINAL REEL ${s.final.round} OF 4`;
     if (s.side) return `${Math.ceil(c.timeLeft("side") / 1000)} S  ${short(s.side.total)}`;
-    if (s.bath) return `SLIME BATH: ${20 - (s.bath.hits % 20)} HITS`;
+    if (s.bath) return `BLOOD BATH: ${20 - (s.bath.hits % 20)} HITS`;
     if (s.saleLit) return "SALE: IN THE CELLAR";
-    if (s.gloopLit) return "GLOOP: UP THE STAIRS";
-    if (s.teaLit) return "TEA: UP THE STAIRS";
+    if (s.oozeLit) return "OOZE: UP THE STAIRS";
+    if (s.bloodLit) return "BLOOD: UP THE STAIRS";
     if (s.partyLit) return "PARTY: UP THE STAIRS";
     if (s.filmLit) return `FILM: ${FILMS[s.pick]?.name ?? ""}`;
     if (c.timeLeft("times") > 0) return `ALL SCORES ${s.times}X`;
@@ -1677,13 +1684,13 @@ export default defineRules<State>({
   music: (c) => {
     const s = c.state;
     if (s.skill) return ["waiting", 0];
-    if (s.mode === "tea") return ["tea", s.superOn ? 2 : s.phase >= 3 ? 1 : 0];
+    if (s.mode === "blood") return ["blood", s.superOn ? 2 : s.phase >= 3 ? 1 : 0];
     if (s.mode === "chest" || s.mode === "phone") return ["chest", s.superOn ? 1 : 0];
     if (s.mode === "party" || s.mode === "frenzy" || s.mode === "consolation" || s.mode === "sold")
       return ["party", s.superOn ? 1 : 0];
     if (s.mode !== "none") return ["garage", s.superOn ? 2 : s.mode === "skaters" ? 0 : 1];
     if (s.final) return ["final", 1];
-    if (s.gloop) return ["gloop", s.gloop.step >= 4 ? 2 : s.gloop.step >= 2 ? 1 : 0];
+    if (s.ooze) return ["ooze", s.ooze.step >= 4 ? 2 : s.ooze.step >= 2 ? 1 : 0];
     if (s.side) return ["rock", 0];
     if (s.film !== null) return ["film", s.wolf.on ? 2 : s.scene >= 2 ? 1 : 0];
     const seen = s.reels + s.garages + s.heads / 2;
@@ -1752,8 +1759,8 @@ export default defineRules<State>({
     // Mixer
     for (let i = 0; i < s.mixed; i++) l[`mix${i + 1}`] = "on";
     if (s.mixed < 5) l[`mix${s.mixed + 1}`] = "blink";
-    if (s.gloop) l["gloop"] = "fast";
-    else if (s.gloopLit) l["gloop"] = "blink";
+    if (s.ooze) l["ooze"] = "fast";
+    else if (s.oozeLit) l["ooze"] = "blink";
     if (s.sale || s.saleLit) l["saleLamp"] = s.sale ? "fast" : "blink";
     // Shots
     if (several(s)) {
@@ -1769,10 +1776,10 @@ export default defineRules<State>({
       if (s.superOn) arrow(s.mode === "chest" || s.mode === "phone" ? "rampL" : "house", "fast");
       return l;
     }
-    if (s.gloop) {
-      for (const x of s.gloop.lit) arrow(x, "blink");
-      if (s.gloop.lock) {
-        const end = STEPS[s.gloop.step - 1]?.end ?? "house";
+    if (s.ooze) {
+      for (const x of s.ooze.lit) arrow(x, "blink");
+      if (s.ooze.lock) {
+        const end = STEPS[s.ooze.step - 1]?.end ?? "house";
         if (end === "cellar") l["saleLamp"] = "fast";
         else arrow(end === "chest" ? "rampL" : end, "fast");
       }

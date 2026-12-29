@@ -251,7 +251,7 @@ it("R-TROUBLE: both banks light the inlanes; again while it runs makes four", ()
   g.hit("pop1");
   expect(g.score() - before).toBe(60_000);
 });
-/** Where each step of Gloop ends. */
+/** Where each step of Ooze ends. */
 const END: Record<number, string[]> = {
   1: ["house"],
   2: ["garage"],
@@ -260,22 +260,22 @@ const END: Record<number, string[]> = {
   5: ["garage"],
   6: ["cellar"],
 };
-it("R-MIXER and R-GLOOP: a thousand switches wake it, six steps and the cellar beat it", () => {
+it("R-EMBALMER and R-OOZE: a thousand switches wake it, six steps and the cellar beat it", () => {
   const g = game();
   Object.assign(g.state(), { hits: 999, mixed: 4, filmLit: false });
   g.hit("pop1");
-  expect(g.state().gloopLit).toBe(true);
+  expect(g.state().oozeLit).toBe(true);
   g.hit("house");
-  expect(g.state().gloop?.step).toBe(1);
+  expect(g.state().ooze?.step).toBe(1);
   const lit: number[] = [];
-  for (let i = 0; i < 60 && g.state().gloop; i++) {
+  for (let i = 0; i < 60 && g.state().ooze; i++) {
     g.wait(1900);
-    const { lit: left, lock, step } = g.state().gloop;
+    const { lit: left, lock, step } = g.state().ooze;
     lit[step] ??= left.length;
     g.hit(...(lock ? (END[step] as string[]) : GO[left[0] as Spot]));
   }
   expect(lit.slice(1)).toEqual([0, 2, 3, 4, 5, 0]);
-  expect(g.state()).toMatchObject({ mode: "frenzy", tasks: ["gloop"] });
+  expect(g.state()).toMatchObject({ mode: "frenzy", tasks: ["ooze"] });
   expect(g.r.state.ballsInPlay).toBe(6);
   expect(g.score()).toBeGreaterThan(40 * M);
 });
@@ -285,16 +285,16 @@ it.each([
   [4, 3, "consolation"],
   [5, 4, "consolation"],
   [6, 5, "consolation"],
-])("R-GLOOP: a ball lost in step %i gives a party with %i balls", (step, balls, mode) => {
+])("R-OOZE: a ball lost in step %i gives a party with %i balls", (step, balls, mode) => {
   const g = game();
-  g.state().gloop = { step: step - 1, lit: [], lock: true, total: M };
+  g.state().ooze = { step: step - 1, lit: [], lock: true, total: M };
   g.hit(...(END[step - 1] as string[]));
-  expect(g.state().gloop.step).toBe(step);
+  expect(g.state().ooze.step).toBe(step);
   // Even after a long time: the save never runs out here.
   g.wait(40_000);
   g.out.push(...g.r.handle([{ t: "drain" }], []));
   g.hit("shooterLane");
-  expect(g.state()).toMatchObject({ mode, gloop: null });
+  expect(g.state()).toMatchObject({ mode, ooze: null });
   expect(g.r.state.ballsInPlay).toBe(balls);
   if (step === 2) {
     const before = g.score();
@@ -319,9 +319,9 @@ it("R-PARTY, R-TEA and R-FINAL wait at the house", () => {
   expect(g.state()).toMatchObject({ mode: "party", value: 850_000, superOn: true });
   expect(g.r.state.ballsInPlay).toBe(4);
   const t = game();
-  Object.assign(t.state(), { teaLit: true, lost: [1, 2] });
+  Object.assign(t.state(), { bloodLit: true, lost: [1, 2] });
   t.hit("house");
-  expect(t.state()).toMatchObject({ mode: "tea", lost: [], teaDone: true });
+  expect(t.state()).toMatchObject({ mode: "blood", lost: [], bloodDone: true });
   expect(t.r.state.ballsInPlay).toBe(6);
   const f = game();
   Object.assign(f.state(), { reels: 4, totals: [9 * M, 8 * M, 7 * M, 6 * M] });
@@ -371,7 +371,7 @@ it("R-GARAGE: in the loft a shot is lit again after any other", () => {
   g.hit("rampRMade");
   expect(g.state().jackpots).toContain("rampL");
 });
-it("R-CRYPT: every third Bonehead gives one shot with the launch button", () => {
+it("R-CRYPT: every third Relative gives one shot with the launch button", () => {
   const g = game();
   g.state().headShot = true;
   g.hit("cryptGate");
@@ -390,7 +390,7 @@ it("R-CRYPT: every third Bonehead gives one shot with the launch button", () => 
 it("R-SALE: seven tasks, the cellar, the sign, and then everybody helps with the boxes", () => {
   const g = game();
   Object.assign(g.state(), {
-    tasks: ["final", "head", "phone", "gloop", "loft", "tea"],
+    tasks: ["final", "head", "phone", "ooze", "loft", "blood"],
     gauge: 2,
     stones: [true, true, true, false],
     filmLit: false,

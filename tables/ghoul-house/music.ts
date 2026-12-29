@@ -47,7 +47,7 @@ const patterns: Song["patterns"] = {
 };
 
 const WAIT: Chord[] = ["Am", "F", "Dm", "E"];
-/** Granny's clock, and somebody practising in the cellar. */
+/** Madame's clock, and somebody practising in the cellar. */
 const waiting: Song = {
   bpm: 84,
   loop: true,
@@ -301,15 +301,15 @@ const rock: Song = {
   drums: [{ bars: repeat(8, "rock", "rock", "rock", "rockTurn") }],
 };
 /** Something green is coming up the stairs. */
-const GLOOP: Chord[] = ["Dm", "Go", "Dm", "A", "Bb", "Gm", "Go", "A"];
-const gloop: Song = {
+const OOZE: Chord[] = ["Dm", "Go", "Dm", "A", "Bb", "Gm", "Go", "A"];
+const ooze: Song = {
   bpm: 138,
   loop: true,
   patterns,
   gain: 0.82,
   tracks: [
-    { instrument: "upright", gain: 1.1, bars: figure(GLOOP, "1:2 -:2 1 -:2 5 5 1:4") },
-    { instrument: "brass", gain: 0.6, pan: -0.2, bars: figure(GLOOP, "1:6 -:2 5:6 -:2") },
+    { instrument: "upright", gain: 1.1, bars: figure(OOZE, "1:2 -:2 1 -:2 5 5 1:4") },
+    { instrument: "brass", gain: 0.6, pan: -0.2, bars: figure(OOZE, "1:6 -:2 5:6 -:2") },
     {
       instrument: "theremin",
       gain: 1,
@@ -330,14 +330,14 @@ const gloop: Song = {
       layer: 1,
       gain: 0.9,
       pan: 0.35,
-      bars: figure(GLOOP, "d:2 c b c d c b c"),
+      bars: figure(OOZE, "d:2 c b c d c b c"),
     },
     {
       instrument: "organ",
       layer: 2,
       gain: 1.1,
       pan: -0.1,
-      bars: figure(GLOOP, "X:2 -:2 X:2 X -:2 X:2 X:4"),
+      bars: figure(OOZE, "X:2 -:2 X:2 X -:2 X:2 X:4"),
     },
   ],
   drums: [
@@ -380,7 +380,7 @@ const party: Song = {
 };
 /** They are very polite, and they are from very far away. */
 const TEA: Chord[] = ["F", "Dm", "Bb", "C", "Am", "Dm", "Gm", "C"];
-const tea: Song = {
+const blood: Song = {
   bpm: 170,
   loop: true,
   patterns,
@@ -501,7 +501,7 @@ const short = (bpm: number, gain: number, ...tracks: Track[]): Song => ({
   tracks,
 });
 export const audio: TableAudio = {
-  music: { waiting, main, film, garage, chest, rock, gloop, party, tea, final, bonus, over },
+  music: { waiting, main, film, garage, chest, rock, ooze, party, blood, final, bonus, over },
   sounds: {
     // A, C, D and E fit over nearly every chord here.
     shot: short(200, 1.5, { instrument: "bones", bars: ["a4:1 e5 a5:2 -:12"] }),

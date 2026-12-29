@@ -84,10 +84,10 @@
 | 5 | Red Water (working title) | Complete with art and music (Phase 12) |
 | 6 | Broken Fence (working title) | Complete with art and music (Phase 12) |
 | 7 | Ghoul House (working title) | Complete with art and music (Phase 12) |
-| 8 | Bunker Bunnies (working title) | Complete with art and music (Phase 12) |
-| 9 | Skyscraper Sloth (working title) | Complete with art and music (Phase 12) |
+| 8 | Ash County (working title) | Complete with art and music (Phase 12) |
+| 9 | The Last Titan (working title) | Complete with art and music (Phase 12) |
 | 10 | Rotwood | Complete with art and music (Phase 12) |
-| 11 | A table of our own, about Sweden | Next |
+| 11 | **Midvinter** | Our own table, about Sweden. Complete with art and music (Phase 12) |
 | Later | More reference machines | The owner picks |
 
 **The mood of a table follows its reference machine** (owner, 2026-12-28): a grim machine gives a grim table, a tense one a tense table, and a funny one may be funny. Only names, characters and artwork are our own. Tables 1–9 are being revised with this in mind. Grown-up does not mean alike: each table takes its drawing style, colours, detail and light from its own reference machine, not from the other tables.
@@ -101,11 +101,12 @@
 | Ravenmoor | Film poster: soft light and fog, no outlines, thin gold ornaments, a lit school across a lake | Deep teal against ember orange, old gold | Thin Roman capitals in gold |
 | Red Water | Film poster of the seventies: sculpted figures with ink and airbrush, deep water, blood in the sea | Sea green, sunset orange, blood red | Tall, tight poster capitals |
 | Broken Fence | Field-guide plates: lifelike animals in natural light with fine brown lines, big leaves, an island map | Leaf green, turquoise, orange earth, warning yellow, red cabinet | Stencil letters on warning signs |
-| Ghoul House | Late-night cartoon: thick ink, film strips, slime, webs | Purple, turquoise, magenta, slime green | Dripping horror letters |
-| Bunker Bunnies | Garden leaflet in few inks: a cut through the lawn with rooms and tunnels below | Mustard, leaf green, earth, tomato | Fat round shop letters |
-| Skyscraper Sloth | Travel poster with airbrush shade: sunset, big leaves, stepped towers | Violet, orange, deep jungle green | Heavy poster capitals |
+| Ghoul House | B-film poster: black-and-white monsters printed in one ink on film strips, ink figures with one turquoise and one pink lamp, whirls and webs | Purple, turquoise, magenta, acid green, red cabinet | Torn letters with a deep side, thin crooked capitals |
+| Ash County | Advert printing of the fifties: two flat tones and one thick brushed line, on tin signs with rust, scratches and rain | Yellow, navy, cream and brick red; one look on a green screen | Road-sign capitals and shop-window script |
+| The Last Titan | Cinema poster of 1931 under black light: engraved lines over violet, pink and orange, stepped towers, meander borders, big leaves | Violet, magenta, orange, gold, sea green | Tall cinema letters with a colour fade |
 | Rotwood | Painted horror poster: sculpted figures with ink and airbrush, old floor boards, black woods | Rust, dark teal, blood red | Dripping block letters |
 | Moat Mayhem | Airbrushed fantasy painting of the nineties: no outlines, chrome armour, fire against moonlight | Molten orange and blue-violet stone, red, gold | Blackletter in red and blue with a gold edge |
+| Midvinter | Old book of fairy tales for grown-ups: washes of watercolour under a brown pen line, a wheel of the year, ribbons with rune-like marks | Snow blue, lantern gold, barn red | Uncial letters in gold |
 
 The list of reference machines is in `docs/private/ROADMAP.md` on the owner's computer only.
 

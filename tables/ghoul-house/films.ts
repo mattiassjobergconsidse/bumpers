@@ -65,7 +65,7 @@ export const FILMS: readonly Film[] = [
     ],
   },
   {
-    name: "TEEN ALIENS",
+    name: "TEENS OF VENUS",
     figure: "alien",
     base: 250,
     scenes: [
@@ -75,10 +75,10 @@ export const FILMS: readonly Film[] = [
     ],
   },
   {
-    name: "BRAIN IN A JAR",
+    name: "HEAD ON A PLATE",
     figure: "brain",
     scenes: [
-      { spots: SIX, one: true, build: 500, adds: 250, line: "FIND THE JAR" },
+      { spots: SIX, one: true, build: 500, adds: 250, line: "FIND THE HEAD" },
       house("LAB IS UPSTAIRS", 100),
       { spots: SIX, count: 4, grows: true, adds: 100, line: "FIND SOME PARTS" },
       { ...cellar, also: SIX },
@@ -87,11 +87,11 @@ export const FILMS: readonly Film[] = [
     ],
   },
   {
-    name: "MOOSE MAN",
-    figure: "moose",
+    name: "THE MOTH WIDOW",
+    figure: "moth",
     switches: true,
     scenes: [
-      { spots: SIX, count: 5, adds: 50, line: "FOLLOW HIM" },
+      { spots: SIX, count: 5, adds: 50, line: "FOLLOW HER" },
       house(),
       { spots: SIX, adds: 50, line: "LIGHTS OUT" },
       { spots: ["house"], count: 2, adds: 50, line: "HOUSE TWICE" },
@@ -100,7 +100,7 @@ export const FILMS: readonly Film[] = [
     ],
   },
   {
-    name: "THE LOST GLOVE",
+    name: "THE DEAD HAND",
     figure: "hand",
     scenes: [
       { spots: ["orbitL", "rampL", "garage"], count: 1, adds: 250, line: "ONE ON THE LEFT" },
@@ -118,7 +118,7 @@ export const FILMS: readonly Film[] = [
     ],
   },
   {
-    name: "WEREWOLF INC",
+    name: "WOLF AT LAW",
     figure: "wolf",
     // Three changes; see R-WOLF in rules.ts.
     scenes: [
@@ -129,8 +129,8 @@ export const FILMS: readonly Film[] = [
     ],
   },
   {
-    name: "SANTA V SNAILS",
-    figure: "snail",
+    name: "SANTA MUST DIE",
+    figure: "axe",
     scenes: [
       { spots: ["rampL", "rampR"], count: 1, adds: 50, line: "ANY RAMP" },
       { spots: ["garage", "crypt"], count: 1, adds: 50, line: "GARAGE OR CRYPT" },
@@ -140,8 +140,8 @@ export const FILMS: readonly Film[] = [
     ],
   },
   {
-    name: "GIANT GECKO",
-    figure: "gloop",
+    name: "IGUANA OF DOOM",
+    figure: "ooze",
     scenes: [
       { ...house("BUILD, THEN HOUSE"), build: 50 },
       { spots: ["pop"], count: 20, boost: true, adds: 0, line: "20 BUMPERS" },
@@ -149,7 +149,7 @@ export const FILMS: readonly Film[] = [
     ],
   },
   {
-    name: "OOG THE CAVEMAN",
+    name: "CAVE BRIDE",
     figure: "zombie",
     scenes: [
       { spots: SIX, adds: 50, line: "ALL SIX SHOTS" },
@@ -161,7 +161,7 @@ export const FILMS: readonly Film[] = [
     ],
   },
   {
-    name: "COUNT DROOLA",
+    name: "COUNT VON VEIN",
     figure: "skull",
     scenes: [
       { spots: ["crypt"], count: 3, adds: 250, line: "CRYPT 3 TIMES" },

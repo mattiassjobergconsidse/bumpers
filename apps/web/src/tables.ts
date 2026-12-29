@@ -27,6 +27,8 @@ const RENAMED: Record<string, string> = {
   "harbour-havoc": "black-tide",
   "hotel-hullabaloo": "ravenmoor",
   "dino-daycare": "broken-fence",
+  "bunker-bunnies": "ash-county",
+  "skyscraper-sloth": "last-titan",
 };
 moveKeys(RENAMED);
 
