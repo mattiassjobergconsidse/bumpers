@@ -441,6 +441,10 @@ Append-only. Newest entry last. Each entry: date, phase, what was done, deviatio
   - Saucer Siege: the shield could close in front of a ball that was leaving the saucer. It waits now.
   - Stray balls come back above the left flipper. Moat Mayhem has two more hidden tunnels under its ramps.
 - **Result for an average person:** balls shorter than 15 s went from 8–59 % to 0–6 %, and the median ball from 12–24 s to 22–30 s.
-- **Friendly sister tables** have the same changes.
+- **Friendly sister tables** have the same changes, and were then checked on their own with an average person and a beginner:
+  - The save after the launch lasts 25 s, because children play like beginners. No ball was shorter than 15 s.
+  - Dino Daycare's block tower has a wider mouth.
+  - Turnip Trouble's nest is easier to hit (and the same hole in Red Water).
+  - A ball could rest behind Dino Daycare's and Broken Fence's train loop until the ball search freed it. It rolls off now.
 - **Rules:** every rule in the specs of the grown-up tables is tested, or its test has the friendly sister's rule name (Red Water).
 - **Not checked:** played by hand after the changes.

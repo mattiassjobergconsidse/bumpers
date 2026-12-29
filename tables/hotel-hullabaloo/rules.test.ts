@@ -219,7 +219,7 @@ it("R-ROOF: the ghosts score when the ball leaves without a goal", () => {
 });
 it("R-SHIELD: the sign throws the ball back once", () => {
   const g = game();
-  g.wait(16_000);
+  g.wait(26_000);
   g.state().saver = true;
   g.hit("shieldL");
   g.wait(600);

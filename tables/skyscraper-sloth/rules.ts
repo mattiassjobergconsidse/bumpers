@@ -2288,7 +2288,7 @@ function stopAll(c: C): void {
 }
 
 export default defineRules<State>({
-  ballSaveMs: 15_000,
+  ballSaveMs: 25_000,
   initial: () => ({
     launched: false,
     skill: true,

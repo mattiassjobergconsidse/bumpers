@@ -172,7 +172,7 @@ it("R-RAKE: three hits guard the side lanes, once", () => {
   const g = game();
   g.hit("rake", "rake", "rake");
   expect(g.state().saver).toBe(true);
-  g.wait(16_000);
+  g.wait(26_000);
   g.hit("shieldR");
   g.wait(600);
   expect(g.coils()).toContain("shieldR fire");

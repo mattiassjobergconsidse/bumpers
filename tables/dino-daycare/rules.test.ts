@@ -182,7 +182,7 @@ it("R-SHIELD: the nap target puts up the pillows, once", () => {
   const g = game();
   g.hit("nap");
   expect(g.state().saver).toBe(true);
-  g.wait(16_000);
+  g.wait(26_000);
   g.hit("shieldL");
   g.wait(600);
   expect(g.coils()).toContain("shieldL fire");

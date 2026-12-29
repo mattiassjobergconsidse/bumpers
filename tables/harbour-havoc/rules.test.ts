@@ -79,7 +79,7 @@ it("R-TOWER: eight windows, then three balls, six jackpots and a super", () => {
   const before = g.score();
   g.hit("towerHole");
   expect(g.score() - before).toBe((5 + 6 + 7 + 8 + 9 + 10) * M);
-  g.wait(15_100);
+  g.wait(25_100);
   g.drain(2);
   expect(g.state()).toMatchObject({ mode: "none", damage: 0 });
 });
@@ -328,7 +328,7 @@ it("R-WHALE: both super jackpots wake it, and twelve shots send it home", () => 
   const before = g.score();
   g.hit("tramMade");
   expect(g.score() - before).toBeGreaterThan(75 * M);
-  g.wait(15_100);
+  g.wait(25_100);
   g.drain(2);
   g.hit("docks");
   expect(g.state().mode).toBe("none");

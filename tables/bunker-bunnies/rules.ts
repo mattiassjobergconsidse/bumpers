@@ -2095,7 +2095,7 @@ for (const id of Object.keys(on)) {
 }
 
 export default defineRules<State>({
-  ballSaveMs: 20000,
+  ballSaveMs: 25_000,
   initial: () => ({
     who: 0,
     launched: false,

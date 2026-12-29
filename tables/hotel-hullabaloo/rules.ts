@@ -1063,7 +1063,7 @@ function sling(c: C): void {
 const arm = (shot: Shot) => (c: C) => c.after(`arm-${shot}`, 2500);
 
 export default defineRules<State>({
-  ballSaveMs: 15000,
+  ballSaveMs: 25_000,
   initial: () => ({
     mode: "none",
     jackpots: [],

@@ -1333,7 +1333,7 @@
     203,
     1130
    ],
-   "captureRadius": 17,
+   "captureRadius": 24,
    "switch": "radio",
    "deck": "boat",
    "eject": {
@@ -1348,8 +1348,8 @@
   {
    "type": "post",
    "pos": [
-    180,
-    1138
+    174,
+    1141
    ],
    "radius": 4,
    "height": 20,

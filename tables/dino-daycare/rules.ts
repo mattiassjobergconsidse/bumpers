@@ -912,7 +912,7 @@ function trackMade(c: C, shot: "loop" | "orbit"): void {
 }
 
 export default defineRules<State>({
-  ballSaveMs: 15000,
+  ballSaveMs: 25_000,
   initial: () => ({
     mode: "none",
     jackpots: [],
