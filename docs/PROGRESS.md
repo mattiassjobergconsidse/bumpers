@@ -448,3 +448,15 @@ Append-only. Newest entry last. Each entry: date, phase, what was done, deviatio
   - A ball could rest behind Dino Daycare's and Broken Fence's train loop until the ball search freed it. It rolls off now.
 - **Rules:** every rule in the specs of the grown-up tables is tested, or its test has the friendly sister's rule name (Red Water).
 - **Not checked:** played by hand after the changes.
+
+---
+
+## 2026-12-30 — Initials in the high score list
+
+- **Owner:** three characters for everybody who reaches the top ten, shown in the list and with the best score in the menu. Made-up scores below 1,000,000 on the tables for kids, none on the others.
+- **Done:** after the game the dot display says the place and asks for three letters. Flippers turn, launch or start takes; the keyboard can also write. Up to four players take turns. The score is saved before anybody writes.
+- **Shown:** in the list (newest one marked), under the name of the table in the menu, and in turn with "press Enter" on the display before a game.
+- **Old lists** of plain numbers are read as they are; those scores show `---`.
+- **Made-up scores** are `startScores` in `table.json`. They are never saved, only mixed in when the list is shown.
+- **Tip:** A and L are flippers for somebody who plays with them, until another letter has been written. For everybody else they are letters.
+- **Not checked:** the sounds by ear, or on a real phone.

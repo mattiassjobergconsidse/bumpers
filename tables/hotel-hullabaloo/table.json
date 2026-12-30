@@ -5,6 +5,18 @@
  "description": "Six nights in a grand hotel where the guests never checked out.",
  "descriptionSv": "Sex nätter på ett fint hotell där gästerna aldrig har checkat ut.",
  "kids": true,
+ "startScores": [
+  { "name": "BOO", "score": 932610 },
+  { "name": "KEY", "score": 838840 },
+  { "name": "BAT", "score": 734000 },
+  { "name": "TEA", "score": 640230 },
+  { "name": "OWL", "score": 546460 },
+  { "name": "ZZZ", "score": 452690 },
+  { "name": "BEL", "score": 358920 },
+  { "name": "MAX", "score": 265150 },
+  { "name": "MOP", "score": 171380 },
+  { "name": "SÅS", "score": 77610 }
+ ],
  "era": "video",
  "playfield": {
   "width": 514,

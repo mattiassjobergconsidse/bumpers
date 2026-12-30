@@ -5,6 +5,18 @@
  "description": "The film crew wanted a quiet sloth. He would rather climb the tallest house in town.",
  "descriptionSv": "Filmteamet ville ha en lugn sengångare. Han klättrar hellre upp på stans högsta hus.",
  "kids": true,
+ "startScores": [
+  { "name": "SLO", "score": 889920 },
+  { "name": "ZZZ", "score": 796150 },
+  { "name": "BAN", "score": 702380 },
+  { "name": "APA", "score": 608610 },
+  { "name": "TOP", "score": 514840 },
+  { "name": "LUR", "score": 410000 },
+  { "name": "SOV", "score": 316230 },
+  { "name": "VIN", "score": 222460 },
+  { "name": "CUT", "score": 128690 },
+  { "name": "GÄS", "score": 34920 }
+ ],
  "era": "video",
  "playfield": {
   "width": 514,

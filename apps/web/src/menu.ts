@@ -3,6 +3,7 @@ import { format } from "@bumpers/rules";
 import { button, element } from "./element";
 import { type Language, t } from "./i18n";
 import { attractDots, messageDots, only } from "./menuDots";
+import { allScores, newest, type Score, signed } from "./scores";
 import { load, save } from "./store";
 import { type TableEntry, tables } from "./tables";
 
@@ -36,6 +37,12 @@ export interface MenuHost {
     score: number;
   } | null;
   click(kind: "flipper" | "target" | "taste"): void;
+}
+/** "BEST MAT 1,234,567", without the first word when that is too long for the display. */
+export function bestLine(best: Score, room: number): string {
+  const short = `${signed(best)} ${format(best.score)}`;
+  const long = `${t("highest").toUpperCase()} ${short}`;
+  return long.length <= room ? long : short;
 }
 type Sheet = "scores" | "controls" | "settings" | "look";
 
@@ -95,7 +102,7 @@ export class Menu {
       attractDots(
         {
           title: this.entry.title.toUpperCase(),
-          best: best ? `${t("highest").toUpperCase()} ${format(best)}` : "",
+          best: best ? bestLine(best, 21) : "",
           pick: t("dPick"),
           start: t("dStart"),
           calm: this.host.settings.calm,
@@ -111,7 +118,7 @@ export class Menu {
   private get row(): TableEntry[] {
     return tables.filter((e) => e.kids === this.kids);
   }
-  private readonly scores = (e: TableEntry) => load<number[]>(`scores.${e.id}`, []);
+  private readonly scores = (e: TableEntry) => allScores(load<unknown>(`scores.${e.id}`, []), e);
 
   // ---------------------------------------------------------------- keys
 
@@ -300,6 +307,12 @@ export class Menu {
     const info = element("div", "", "info");
     info.setAttribute("aria-live", "polite");
     info.append(element("h2", entry.title), element("p", entry.about(this.host.settings.language)));
+    const top = this.scores(entry)[0];
+    if (top) {
+      const best = element("p", `${t("highest")}: `, "best");
+      best.append(element("b", signed(top)), ` ${format(top.score)}`);
+      info.append(best);
+    }
 
     const bar = element("div", "", "bar");
     const flip = (by: number, name: string) => {
@@ -413,7 +426,12 @@ export class Menu {
     const where = element("p", this.entry.title, "where");
     if (list.length === 0) return [where, element("p", t("noScores"))];
     const ol = element("ol", "", "ranking");
-    for (const s of list) ol.append(element("li", format(s)));
+    const last = newest(list);
+    for (const s of list) {
+      const li = element("li", "", s === last ? "newest" : "");
+      li.append(element("b", signed(s)), element("span", format(s.score)));
+      ol.append(li);
+    }
     return [where, ol];
   }
   private controlCard(): HTMLElement[] {
@@ -432,7 +450,7 @@ export class Menu {
       for (const c of caps) dt.append(element("kbd", c));
       keys.append(dt, element("dd", text));
     }
-    return [keys, element("p", t("touch"))];
+    return [keys, element("p", t("touch")), element("p", t("kInitials"))];
   }
   private lookCard(): HTMLElement[] {
     const now = this.host.current();

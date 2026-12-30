@@ -40,7 +40,7 @@ events + commands ─► Sound, lamps
 - **Music:** `music()` in the rules says which tune fits and how intense it is (0–2). The change comes on the next beat. Tunes named `bonus` and `over` are played by the engine.
 - **Looks:** a table can have several (`looks.ts`): pictures, colours, light and extra plastics. The first is the default. Changing look rebuilds only the view; the game goes on.
 - **Drawing cost:** mark everything that moves or changes colour with `moving()`. The rest is merged. Saucer Siege: about 330 draw calls with shadows.
-- **Colours and scores** of a table: its `theme` and `decals`; high scores and tuning live in the browser's local storage.
+- **Colours and scores** of a table: its `theme` and `decals`; high scores and tuning live in the browser's local storage. `scores.ts` in the app reads and ranks the lists; `initials.ts` is the letter picker on the dot display.
 
 ## Tool versions
 

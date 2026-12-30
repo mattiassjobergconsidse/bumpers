@@ -5,6 +5,18 @@
  "description": "A giant crab defends its harbour.",
  "descriptionSv": "En jättekrabba försvarar sin hamn.",
  "kids": true,
+ "startScores": [
+  { "name": "KRA", "score": 946840 },
+  { "name": "SEA", "score": 842000 },
+  { "name": "TUG", "score": 748230 },
+  { "name": "FIN", "score": 654460 },
+  { "name": "EEL", "score": 560690 },
+  { "name": "COD", "score": 466920 },
+  { "name": "GUL", "score": 373150 },
+  { "name": "NET", "score": 279380 },
+  { "name": "BUO", "score": 185610 },
+  { "name": "WET", "score": 91840 }
+ ],
  "era": "video",
  "playfield": {
   "width": 514,

@@ -5,6 +5,18 @@
  "description": "A giant mole ruins the village garden show.",
  "descriptionSv": "En jättemullvad förstör byns trädgårdsutställning.",
  "kids": true,
+ "startScores": [
+  { "name": "MOL", "score": 950000 },
+  { "name": "GRO", "score": 856230 },
+  { "name": "KÅL", "score": 762460 },
+  { "name": "BEE", "score": 668690 },
+  { "name": "SOW", "score": 574920 },
+  { "name": "ROT", "score": 481150 },
+  { "name": "PEA", "score": 387380 },
+  { "name": "HEN", "score": 293610 },
+  { "name": "BUG", "score": 199840 },
+  { "name": "MUD", "score": 95000 }
+ ],
  "era": "video",
  "playfield": {
   "width": 514,

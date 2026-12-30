@@ -5,6 +5,18 @@
  "description": "The babies have run off, and their mother is hungry.",
  "descriptionSv": "Ungarna har rymt från dagis, och mamma är hungrig.",
  "kids": true,
+ "startScores": [
+  { "name": "REX", "score": 918380 },
+  { "name": "MAM", "score": 824610 },
+  { "name": "TRI", "score": 730840 },
+  { "name": "EGG", "score": 626000 },
+  { "name": "ROR", "score": 532230 },
+  { "name": "TOY", "score": 438460 },
+  { "name": "NAP", "score": 344690 },
+  { "name": "STE", "score": 250920 },
+  { "name": "BIB", "score": 157150 },
+  { "name": "OOF", "score": 63380 }
+ ],
  "era": "video",
  "playfield": {
   "width": 514,

@@ -5,6 +5,18 @@
  "description": "Two hundred rabbits have lived under the lawn for far too long. Time to look outside.",
  "descriptionSv": "Tvåhundra kaniner har bott under gräsmattan alldeles för länge. Dags att titta ut.",
  "kids": true,
+ "startScores": [
+  { "name": "HOP", "score": 904150 },
+  { "name": "KIN", "score": 810380 },
+  { "name": "EAR", "score": 716610 },
+  { "name": "FUR", "score": 622840 },
+  { "name": "PAW", "score": 518000 },
+  { "name": "DIG", "score": 424230 },
+  { "name": "HAY", "score": 330460 },
+  { "name": "TAS", "score": 236690 },
+  { "name": "NIB", "score": 142920 },
+  { "name": "ZIP", "score": 49150 }
+ ],
  "era": "video",
  "playfield": {
   "width": 514,

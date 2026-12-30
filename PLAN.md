@@ -606,7 +606,8 @@ Status legend: ⬜ Not started · 🟡 In progress · ✅ Done · 🧑 Needs hum
 **Status:** 🟡 Table picker done in Phase 18 · **Depends on:** 11
 
 - [x] Table picker with previews; tables load on demand
-- [ ] High scores per table and player initials; export and import as a file
+- [x] High scores per table and player initials (top ten; made-up scores to beat on the tables for kids)
+- [ ] Export and import the high scores as a file
 - [ ] Settings: controls, camera, sound, quality, language
 - [ ] Rules card per table, in Swedish and English
 - [ ] Installable, works offline after a table has been loaded once

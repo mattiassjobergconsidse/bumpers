@@ -5,7 +5,10 @@ import { type CameraMode, TableView } from "@bumpers/render";
 import { DotDisplay } from "./dotDisplay";
 import { HeldKeys } from "./heldKeys";
 import { type Language, setLanguage, t } from "./i18n";
-import { Menu } from "./menu";
+import { InitialsEntry, type Winner } from "./initials";
+import { bestLine, Menu } from "./menu";
+import { only } from "./menuDots";
+import { allScores, rank, readScores, type Score } from "./scores";
 import { load, save } from "./store";
 import { type TableEntry, tables } from "./tables";
 import { buildTuning } from "./tuning";
@@ -51,7 +54,13 @@ let session: Session | null = null;
 let paused = true;
 let speed = 1;
 let queue: InputEdge[] = [];
-const held = new HeldKeys((edge) => queue.push(edge));
+/** Runs after a game with a score for the list. */
+let initials: InitialsEntry | null = null;
+const held = new HeldKeys((edge) => {
+  if (initials) initials.input(edge);
+  // The game must hear every release, but no new press while somebody writes.
+  if (!initials || !edge.down) queue.push(edge);
+});
 
 // ------------------------------------------------------------------ tables
 
@@ -81,7 +90,52 @@ function changeLook(id: string): void {
   session = { entry, game, view, look };
 }
 
+// ------------------------------------------------------------------ high scores
+
+/** Puts the scores of a finished game in the list at once, and asks for names. */
+function gameOver(entry: TableEntry, points: readonly number[]): void {
+  const key = `scores.${entry.id}`;
+  const now = Date.now();
+  const fresh: Score[] = points.map((score, i) => ({ score, name: "", at: now + i }));
+  save(key, rank([...readScores(load<unknown>(key, [])), ...fresh.filter((s) => s.score > 0)]));
+  const list = allScores(load<unknown>(key, []), entry);
+  const names = load<string[]>("initials", []);
+  const winners: Winner[] = fresh.flatMap(({ score, at }, i) => {
+    const place = list.findIndex((s) => s.at === at) + 1;
+    return place > 0 ? [{ player: i + 1, place, score, name: names[i] ?? "" }] : [];
+  });
+  if (winners.length === 0) return;
+  held.releaseAll();
+  initials = new InitialsEntry(winners, {
+    several: points.length > 1,
+    words: {
+      first: t("iFirst"),
+      place: (n) => `${t("iPlace")} ${n}`,
+      player: t("iPlayer"),
+      hint: t(touch ? "iTouch" : "iHint"),
+    },
+    done({ player }, name) {
+      const saved = readScores(load<unknown>(key, []));
+      for (const s of saved) if (s.at === now + player - 1) s.name = name;
+      save(key, saved);
+      const last = Array.from({ length: 4 }, (_, i) => load<string[]>("initials", [])[i] ?? "");
+      last[player - 1] = name;
+      save("initials", last);
+    },
+    sound(id) {
+      const ids = { first: "super", listed: "award", turn: "switch", pick: "target" };
+      sound.play(id === "signed" ? "save" : ids[id]);
+    },
+  });
+}
+/** Leaving the table in the middle of it keeps the letters that are showing. */
+function endInitials(): void {
+  initials?.finish();
+  initials = null;
+}
+
 async function open(entry: TableEntry): Promise<void> {
+  endInitials();
   try {
     const module = await entry.load();
     const game = new Game(module, `${Date.now()}`);
@@ -135,6 +189,7 @@ function labels(): void {
 /** Back to the start menu. The canvas goes away with the table. */
 function exit(): void {
   if (!session) return;
+  endInitials();
   menu.select(session.entry);
   session.view.dispose();
   const canvas = document.createElement("canvas");
@@ -203,6 +258,21 @@ const KEYS: Record<string, InputKey> = {
   KeyX: "nudgeLeft",
   ArrowUp: "nudgeUp",
 };
+/** True for somebody who plays with A and L, and not with Shift or the arrows. */
+let letterFlippers = false;
+/** Writes with the keyboard. Returns true when the key was used up here. */
+function writeInitials(entry: InitialsEntry, e: KeyboardEvent): boolean {
+  if (e.ctrlKey || e.altKey || e.metaKey) return false;
+  if (e.code === "Backspace") {
+    entry.back();
+    return true;
+  }
+  if (e.code === "Space" || [...e.key].length !== 1) return false;
+  if (letterFlippers && (e.code === "KeyA" || e.code === "KeyL")) return false;
+  // From the first written letter on, A and L are letters as well.
+  if (entry.write(e.key)) letterFlippers = false;
+  return true;
+}
 addEventListener("keydown", (e) => {
   held.checkShift(e.shiftKey);
   if (e.repeat && !(e.target instanceof HTMLInputElement)) {
@@ -220,6 +290,10 @@ addEventListener("keydown", (e) => {
     return;
   }
   if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
+  if (initials && writeInitials(initials, e)) {
+    e.preventDefault();
+    return;
+  }
   if (e.code === "KeyC") nextCamera();
   else if (e.code === "KeyM") {
     settings.muted = !settings.muted;
@@ -229,6 +303,7 @@ addEventListener("keydown", (e) => {
   const key = KEYS[e.code];
   if (!key) return;
   e.preventDefault();
+  if (!initials && (key === "left" || key === "right")) letterFlippers = e.code.startsWith("Key");
   held.press(e.code, key);
 });
 addEventListener("keyup", (e) => {
@@ -307,6 +382,19 @@ let before = performance.now();
 let owed = 0;
 let wasOver = false;
 
+/** Under the title before a game: how to start, and in turn the score to beat. */
+let topLine = { key: "", text: "" };
+function idleLine(entry: TableEntry, phase: string, time: number): string {
+  const start = t(touch ? "tapStart" : "pressStart");
+  if (phase !== "attract" || Math.floor(time / 4) % 2 === 0) return start;
+  const key = `${entry.id} ${Math.floor(time / 4)} ${settings.language}`;
+  if (topLine.key !== key) {
+    const best = allScores(load<unknown>(`scores.${entry.id}`, []), entry)[0];
+    topLine = { key, text: best ? bestLine(best, 21) : "" };
+  }
+  return topLine.text || start;
+}
+
 function frame(now: number): void {
   requestAnimationFrame(frame);
   if (!session) {
@@ -337,28 +425,34 @@ function frame(now: number): void {
       }
     }
   }
+  if (initials && !paused) {
+    initials.tick(Math.min(100, now - before));
+    if (initials.over) initials = null;
+  }
   before = now;
   const screen = game.view();
   const over = screen.phase === "over";
   if (over && !wasOver) {
-    const scores = load<number[]>(`scores.${entry.id}`, []);
-    for (const p of screen.players) if (p.score > 0) scores.push(p.score);
-    save(`scores.${entry.id}`, scores.sort((a, b) => b - a).slice(0, 10));
+    gameOver(
+      entry,
+      screen.players.map((p) => p.score),
+    );
   }
   wasOver = over;
   const time = now / 1000;
+  const letters = initials?.dots();
   display.draw(
-    paused ? menu.dots(time) : screen,
-    [entry.title, touch ? t("tapStart") : t("pressStart")],
+    paused ? menu.dots(time) : letters ? only(letters) : screen,
+    [entry.title, idleLine(entry, screen.phase, time)],
     time,
   );
   const snapshot = game.snapshot();
   view.render(snapshot, time);
   if (!paused) sound.roll(snapshot.balls, game.module.table.playfield.width);
-  const idle = screen.phase === "attract" || over;
-  const waiting = game.world.waitingForLaunch && screen.phase === "playing";
+  const idle = !initials && (screen.phase === "attract" || over);
+  const waiting = !initials && game.world.waitingForLaunch && screen.phase === "playing";
   actionKey = idle ? "start" : "launch";
-  const extra = waiting ? "" : screen.launchLabel;
+  const extra = initials ? t("ok") : waiting ? "" : screen.launchLabel;
   action.hidden = paused || !(idle || waiting || extra);
   const label = extra || t(idle ? "start" : "launch");
   if (action.textContent !== label) action.textContent = label;

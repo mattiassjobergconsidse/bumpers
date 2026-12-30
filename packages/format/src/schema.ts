@@ -438,6 +438,16 @@ export const tableSchema = z.object({
   descriptionSv: z.string().optional(),
   /** Shown under its own heading in the menu. */
   kids: z.boolean().default(false),
+  /** Made-up scores to beat, for a list that is still empty. */
+  startScores: z
+    .array(
+      z.object({
+        name: z.string().regex(/^[A-ZÅÄÖ0-9]{1,3}$/, "one to three capital letters or digits"),
+        score: z.number().int().positive(),
+      }),
+    )
+    .max(10)
+    .default([]),
   era: z.enum(["em", "solidState", "dmd", "video"]),
   playfield: z.object({
     width: z.number().positive(),

@@ -118,7 +118,7 @@ button:hover {
 /* The start menu: a dark arcade with one machine switched on. */
 .start {
   display: grid;
-  grid-template-rows: auto minmax(230px, 1fr) auto auto auto;
+  grid-template-rows: auto minmax(190px, 1fr) auto auto auto;
   justify-items: center;
   gap: 10px;
   padding-inline: 12px;
@@ -163,7 +163,7 @@ button:hover {
 }
 .hall {
   /* Size of the machine in the middle; everything else follows. */
-  --w: min(70vw, (100dvh - 435px) / 1.25, 620px);
+  --w: min(70vw, (100dvh - 465px) / 1.25, 620px);
   align-self: center;
   position: relative;
   display: grid;
@@ -265,7 +265,6 @@ button:hover {
   }
 }
 .info {
-  min-height: 58px;
   text-align: center;
 }
 .info h2 {
@@ -501,6 +500,14 @@ button:hover {
 .card .done:hover {
   background: #c02c20;
 }
+.info .best {
+  color: #ffc46b;
+  font-variant-numeric: tabular-nums;
+}
+.info .best b,
+.ranking b {
+  letter-spacing: 0.08em;
+}
 .ranking {
   margin: 0 auto;
   width: fit-content;
@@ -509,7 +516,20 @@ button:hover {
   font-variant-numeric: tabular-nums;
 }
 .ranking li {
-  padding: 3px 0 3px 10px;
+  padding: 3px 8px 3px 10px;
+}
+.ranking b {
+  display: inline-block;
+  min-width: 3.4em;
+  white-space: pre;
+}
+.ranking span {
+  float: right;
+  margin-left: 1.4em;
+}
+.ranking .newest {
+  border-radius: 6px;
+  background: #ffe08a;
 }
 .ranking li:first-child {
   font-size: 1.5rem;
@@ -613,22 +633,39 @@ kbd {
     min-width: 140px;
   }
 }
+/* A small phone: the name and the best score matter more than the description. */
+@media (max-height: 700px) and (max-width: 480px) {
+  .info p:not(.best) {
+    display: none;
+  }
+  .deck {
+    gap: 5px;
+  }
+  .deck button {
+    padding-inline: 10px;
+  }
+}
 /* Low windows, such as a phone lying down: machine left, buttons right. */
 @media (max-height: 560px) and (min-width: 600px) {
   .start {
-    grid-template: 1fr auto auto 1fr / 1fr 1fr;
-    column-gap: 20px;
+    grid-template: auto auto auto auto / 1fr 1fr;
+    align-content: center;
+    gap: 6px 20px;
+    padding-bottom: 6px;
   }
   .hall {
-    --w: min(34vw, (100dvh - 150px) / 1.25);
+    --w: min(34vw, (100dvh - 165px) / 1.25);
     grid-area: 1 / 1 / 5 / 2;
   }
   .left,
   .right {
     display: none;
   }
-  .info {
-    align-self: end;
+  .info p:not(.best) {
+    display: none;
+  }
+  .start .bar {
+    padding-block: 4px;
   }
 }
 .calm .bar .go,

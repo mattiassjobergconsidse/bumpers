@@ -12,6 +12,7 @@ const data = import.meta.glob<{
   description?: string;
   descriptionSv?: string;
   kids?: boolean;
+  startScores?: { name: string; score: number }[];
 }>("../../../tables/[!_]*/table.json", { eager: true, import: "default" });
 
 /** Addresses only; a picture is fetched when a menu shows it. */
@@ -26,6 +27,8 @@ export interface TableEntry {
   title: string;
   /** Made for children: has its own heading in the menu. */
   kids: boolean;
+  /** Made-up scores to beat. */
+  startScores: readonly { name: string; score: number }[];
   about: (language: Language) => string;
   load: () => Promise<TableModule>;
   /** Backglass and playfield of the look with this number. */
@@ -38,6 +41,7 @@ export const tables: TableEntry[] = Object.entries(data).flatMap(([path, info]) 
     id: info.id,
     title: info.title,
     kids: info.kids ?? false,
+    startScores: info.startScores ?? [],
     about: (language) => (language === "sv" && info.descriptionSv) || (info.description ?? ""),
     load: async () => (await load()).default,
     cover: (look) => {
